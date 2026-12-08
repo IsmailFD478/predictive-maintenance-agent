@@ -1,0 +1,114 @@
+# Infrastructure : broker MQTT, base séries temporelles, Grafana, ingestion.
+# Les variables viennent de .env (voir .env.example). Odoo arrivera au jalon 7.
+
+name: predictive-maintenance
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/broker/uptime", "-C", "1", "-W", "3"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - timescale-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    restart: unless-stopped
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # Lues par le provisioning de la source de données
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Initialisation ponctuelle : migrations + données de référence, puis s'arrête.
+  db-init:
+    build: .
+    command: ["sh", "-c", "python -m db.migrate && python -m db.seed"]
+    env_file: .env
+    environment: &internal-endpoints
+      POSTGRES_HOST: timescaledb
+      POSTGRES_PORT: "5432"
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
+  ingestion:
+    build: .
+    command: ["python", "-m", "ingestion.service"]
+    restart: unless-stopped
+    env_file: .env
+    environment: *internal-endpoints
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    healthcheck:
+      # le service touche ce fichier à chaque tour de boucle (au moins chaque seconde)
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/ingestion.alive') > 30)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # Diffusion d'un run généré : docker compose --profile sim run --rm simulator
+  simulator:
+    build: .
+    profiles: ["sim"]
+    command: ["python", "-m", "simulator.stream", "--latest"]
+    env_file: .env
+    environment: *internal-endpoints
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+
+volumes:
+  mosquitto-data:
+  timescale-data:
+  grafana-data:

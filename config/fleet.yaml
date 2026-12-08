@@ -1,0 +1,130 @@
+# Configuration du parc simulé — source unique de vérité.
+# Validée au chargement par common/config.py.
+# Ordres de grandeur vibratoires : ISO 10816 (vibration_rms en mm/s).
+
+site: site1
+
+schedule:
+  horizon_days: 30          # planning de production généré à partir d'aujourd'hui
+
+# Générateur synthétique (jalon 2)
+simulation:
+  sampling_period_s: 60     # 1 mesure / minute / machine
+  duration_days: 60         # historique généré, se terminant à l'heure courante
+  nominal_spread: 0.03      # les machines d'un même type diffèrent de ~3 %
+  ambient_c: 20.0
+  degradation:              # valeurs par défaut, surchargeables par machine
+    failure_after_end_days: [2.0, 10.0]
+    lead_days: [10.0, 25.0]
+
+# Défauts de qualité de données injectés dans la série diffusée
+data_quality:
+  spike_rate: 0.002                  # pics isolés (fraction de points par capteur)
+  impossible_rate: 0.0005            # valeurs physiquement impossibles
+  missing_burst_rate: 0.0005         # messages perdus (débuts de rafale par point)
+  missing_burst_len: [1, 5]
+  dropouts_per_machine: [0, 2]       # capteur déconnecté (valeurs nulles)
+  dropout_hours: [2.0, 12.0]
+  stuck_per_machine: [0, 1]          # capteur figé
+  stuck_hours: [1.0, 6.0]
+  calibration_drift_per_machine: [0, 1]
+  calibration_drift_ramp_days: [2.0, 7.0]
+  calibration_drift_offset: [0.05, 0.15]   # fraction du nominal
+  clock_skew_rate: 0.0005            # horodatage aberrant (horloge déréglée)
+  clock_skew_days: [1.0, 30.0]
+  duplicate_rate: 0.002              # message envoyé deux fois
+
+# Planning de production par ligne (jours : 0 = lundi … 6 = dimanche, heures UTC)
+lines:
+  L1:
+    working_days: [0, 1, 2, 3, 4]
+    shift_start: "06:00"
+    shift_end: "22:00"
+  L2:
+    working_days: [0, 1, 2, 3, 4, 5]
+    shift_start: "05:00"
+    shift_end: "21:00"
+
+machine_types:
+  pump:
+    label: Pompe centrifuge
+    nominal: {vibration_rms: 2.0, temperature_c: 60.0, current_a: 12.0, rpm: 1480}
+    bounds:                 # bornes physiques : au-delà, la mesure est impossible
+      vibration_rms: [0.0, 50.0]
+      temperature_c: [-20.0, 150.0]
+      current_a: [0.0, 60.0]
+      rpm: [0.0, 3600.0]
+    failure_modes: [bearing_defect, unbalance, overheating]
+
+  motor:
+    label: Moteur asynchrone
+    nominal: {vibration_rms: 1.8, temperature_c: 55.0, current_a: 18.0, rpm: 2950}
+    bounds:
+      vibration_rms: [0.0, 50.0]
+      temperature_c: [-20.0, 180.0]
+      current_a: [0.0, 90.0]
+      rpm: [0.0, 3600.0]
+    failure_modes: [bearing_defect, unbalance, overheating, wear]
+
+  compressor:
+    label: Compresseur à vis
+    nominal: {vibration_rms: 3.5, temperature_c: 75.0, current_a: 25.0, rpm: 2960}
+    bounds:
+      vibration_rms: [0.0, 60.0]
+      temperature_c: [-20.0, 200.0]
+      current_a: [0.0, 120.0]
+      rpm: [0.0, 3600.0]
+    failure_modes: [bearing_defect, overheating, wear]
+
+spare_parts:
+  - {part_id: PMP-BRG-6205, name: "Roulement 6205-2RS", machine_type: pump, failure_modes: [bearing_defect], stock_qty: 4, lead_time_days: 3}
+  - {part_id: PMP-IMP-150, name: "Roue (impulseur) Ø150", machine_type: pump, failure_modes: [unbalance], stock_qty: 1, lead_time_days: 10}
+  - {part_id: PMP-SEAL-35, name: "Garniture mécanique 35 mm", machine_type: pump, failure_modes: [overheating], stock_qty: 2, lead_time_days: 5}
+  - {part_id: MOT-BRG-6309, name: "Roulement 6309-C3", machine_type: motor, failure_modes: [bearing_defect], stock_qty: 2, lead_time_days: 4}
+  - {part_id: MOT-FAN-01, name: "Ventilateur de refroidissement", machine_type: motor, failure_modes: [overheating], stock_qty: 0, lead_time_days: 7}
+  - {part_id: MOT-BAL-KIT, name: "Kit d'équilibrage rotor", machine_type: motor, failure_modes: [unbalance], stock_qty: 1, lead_time_days: 2}
+  - {part_id: MOT-BRUSH-SET, name: "Jeu de balais / isolants", machine_type: motor, failure_modes: [wear], stock_qty: 3, lead_time_days: 6}
+  - {part_id: CMP-BRG-NU210, name: "Roulement NU210", machine_type: compressor, failure_modes: [bearing_defect], stock_qty: 1, lead_time_days: 8}
+  - {part_id: CMP-OIL-FLT, name: "Filtre à huile + séparateur", machine_type: compressor, failure_modes: [overheating], stock_qty: 6, lead_time_days: 2}
+  - {part_id: CMP-ELEM-KIT, name: "Kit de révision élément vis", machine_type: compressor, failure_modes: [wear], stock_qty: 0, lead_time_days: 21}
+
+# scenario.kind : healthy | degradation (utilisé par le générateur au jalon 2)
+machines:
+  - id: PUMP-01
+    type: pump
+    line: L1
+    criticality: high
+    install_date: 2021-03-15
+    scenario: {kind: degradation, failure_mode: bearing_defect, failure_after_end_days: [3.0, 6.0]}
+  - id: PUMP-02
+    type: pump
+    line: L2
+    criticality: medium
+    install_date: 2022-09-01
+    scenario: {kind: healthy}
+  - id: MOTOR-01
+    type: motor
+    line: L1
+    criticality: high
+    install_date: 2019-11-20
+    scenario: {kind: degradation, failure_mode: overheating}
+  - id: MOTOR-02
+    type: motor
+    line: L2
+    criticality: low
+    install_date: 2023-02-10
+    scenario: {kind: degradation, failure_mode: unbalance, failure_after_end_days: [25.0, 40.0], lead_days: [50.0, 60.0]}
+  - id: COMP-01
+    type: compressor
+    line: L1
+    criticality: medium
+    install_date: 2020-06-05
+    scenario: {kind: degradation, failure_mode: wear}
+  - id: COMP-02
+    type: compressor
+    line: L2
+    criticality: low
+    install_date: 2024-01-18
+    scenario:
+      kind: healthy
+      sensor_fault: {sensor: vibration_rms, fault: stuck}   # capteur figé → fausse alerte à éviter

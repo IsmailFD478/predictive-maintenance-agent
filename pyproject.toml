@@ -1,0 +1,45 @@
+[project]
+name = "predictive-maintenance-agent"
+version = "0.1.0"
+description = "Agent de maintenance prédictive : capteurs simulés → détection → RUL → OT GMAO"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "psycopg[binary]>=3.2",
+    "pyyaml>=6.0",
+    "paho-mqtt>=2.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.17.2",
+    "nbformat>=5.11.1",
+    "pandas-stubs>=3.1.2.261202",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "types-PyYAML>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*.ipynb"]  # notebooks générés par ml/notebooks/build_eda_notebook.py
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["integration: nécessite la stack docker compose démarrée"]
+addopts = "-m 'not integration'"
