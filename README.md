@@ -7,7 +7,8 @@ Brief détaillé : [`docs/PROJET_MAINTENANCE_PREDICTIVE.md`](docs/PROJET_MAINTEN
 |---|---|
 | 1. Cadrage (parc, schéma, docker-compose) | ✅ |
 | 2. Données (générateur, MQTT, ingestion, prétraitement) | ✅ |
-| 3. Détection d'anomalies | à venir |
+| 3. Détection d'anomalies (profil sain, score z + EWMA, MLflow, scorer continu) | ✅ — [résultats](docs/resultats_jalon3.md) |
+| 4. Estimation de la RUL | à venir |
 
 ## Prérequis
 
@@ -18,11 +19,15 @@ Brief détaillé : [`docs/PROJET_MAINTENANCE_PREDICTIVE.md`](docs/PROJET_MAINTEN
 
 ```bash
 make install                      # Python 3.12 + dépendances
-make up                           # stack complète : Mosquitto, TimescaleDB, Grafana, ingestion
+make up                           # stack complète : Mosquitto, TimescaleDB, Grafana, ingestion, MLflow, scorer
 make generate                     # 60 jours × 6 machines, nouvelle graine
 make replay                       # diffuse le dernier run via MQTT (~3 min)
 make evaluate                     # évalue le prétraitement contre les labels
+make train                        # entraîne les modèles d'anomalie, versionnés dans MLflow
+make score                        # score tout l'historique (le scorer continu prend le relais)
 ```
+
+Comparaison des détecteurs : `make anomaly-eval SEEDS=20` (≈ 5 min), notebook : `make eda-anomaly`.
 
 Puis ouvrir Grafana sur <http://localhost:3000> → tableau de bord « État du parc ».
 
@@ -32,6 +37,8 @@ Puis ouvrir Grafana sur <http://localhost:3000> → tableau de bord « État du 
 | TimescaleDB | `localhost:5433` (5433 pour ne pas gêner un PostgreSQL local) |
 | Grafana | <http://localhost:3000> |
 | Ingestion | conteneur `ingestion` (`docker compose logs -f ingestion`) |
+| MLflow (expériences, registre des modèles) | <http://localhost:5001> |
+| Scorer d'anomalies | conteneur `anomaly-scorer` (toutes les 5 min) |
 
 Autres commandes : `make test`, `make test-integration` (stack démarrée), `make lint`, `make eda` (notebook), `make down`, `make reset` (supprime les volumes).
 
@@ -62,6 +69,17 @@ simulator.generate ─▶ data/raw/<run> ─▶ simulator.stream ─MQTT─▶ i
 
 `preprocessing.evaluate` rejoue l'ingestion hors ligne (même code) et mesure précision, rappel, fausses alertes et erreur d'imputation par type de défaut.
 
+## Détection d'anomalies
+
+```
+télémétrie ─▶ nettoyage ─▶ indicateurs (fenêtres 1 h, pas 10 min, régime établi)
+           ─▶ profil sain (résidus de charge/heure, scores z robustes)
+           ─▶ score z ─▶ écrêtage + EWMA ─▶ seuil, persistance, hystérésis, sévérité
+           ─▶ anomaly_scores (chaque fenêtre) + anomalies (alertes machine / défauts capteur)
+```
+
+Un modèle par machine, versionné dans MLflow (`anomaly-<machine>`, alias `production`) et chargé par version par le scorer. Sur 20 graines : 100 % des machines franchement dégradées détectées, ~15 jours avant la panne, 0,03 fausse alerte par machine et par mois, aucune alerte machine sur un capteur défaillant. Détails, comparaison avec Isolation Forest et autoencodeur, limites : [`docs/resultats_jalon3.md`](docs/resultats_jalon3.md).
+
 ## Structure
 
 ```
@@ -71,7 +89,9 @@ db/              schéma SQL, migrations, seed
 simulator/       physique des machines, injection de défauts, générateur, diffusion MQTT
 ingestion/       règles de validation (pures) + service MQTT → TimescaleDB
 preprocessing/   nettoyage + évaluation contre les labels
-ml/notebooks/    exploration (notebook généré par build_eda_notebook.py)
+ml/features/     indicateurs par fenêtre glissante
+ml/anomaly/      profil sain, détecteurs, alertes, évaluation, entraînement, registre MLflow, scorer
+ml/notebooks/    notebooks (générés par build_*_notebook.py)
 infra/           configuration Mosquitto et Grafana
 tests/           tests unitaires et d'intégration
 ```

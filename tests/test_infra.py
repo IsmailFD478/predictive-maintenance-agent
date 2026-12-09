@@ -26,7 +26,7 @@ EXPECTED_TABLES = {
     "spare_parts",
     "work_orders",
 }
-EXPECTED_HYPERTABLES = {"telemetry", "features", "rul_predictions"}
+EXPECTED_HYPERTABLES = {"telemetry", "features", "rul_predictions", "anomaly_scores"}
 
 
 @pytest.fixture(scope="module")

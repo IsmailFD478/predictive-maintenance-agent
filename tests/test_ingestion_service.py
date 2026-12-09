@@ -61,16 +61,14 @@ def _body(ts: datetime, marker: str, **overrides: Any) -> str:
 
 
 def test_service_ingests_validates_and_rejects(conn: psycopg.Connection) -> None:
-    marker = uuid.uuid4().hex
-    last = conn.execute(
-        "SELECT coalesce(max(time), now() - interval '1 hour') FROM telemetry "
-        "WHERE machine_id = %s",
-        (MACHINE,),
-    ).fetchone()
-    assert last is not None
-    base = max(last[0], datetime.now(UTC) - timedelta(minutes=3)).replace(microsecond=0)
+    marker, sync_marker = uuid.uuid4().hex, uuid.uuid4().hex
+    base = (datetime.now(UTC) - timedelta(minutes=3)).replace(microsecond=0)
     t1, t2 = base + timedelta(seconds=1), base + timedelta(seconds=2)
-    messages = [
+    # Si la machine n'a rien envoyé depuis longtemps, le garde-fou d'horloge exige quelques
+    # messages cohérents avant d'accepter la nouvelle référence de temps (resynchronisation).
+    sync_times = [base - timedelta(seconds=s) for s in (30, 20, 10)]
+    messages = [(TOPIC, _body(t, sync_marker)) for t in sync_times]
+    messages += [
         (TOPIC, _body(t1, marker)),
         (TOPIC, _body(t1, marker)),  # doublon
         (TOPIC, _body(t2, marker, temperature_c=900.0)),  # valeur impossible
@@ -100,6 +98,8 @@ def test_service_ingests_validates_and_rejects(conn: psycopg.Connection) -> None
         assert [r[0] for r in rejects] == ["clock_future", "malformed_json", "out_of_bounds"]
     finally:
         conn.execute(
-            "DELETE FROM telemetry WHERE machine_id = %s AND time IN (%s, %s)", (MACHINE, t1, t2)
+            "DELETE FROM telemetry WHERE machine_id = %s AND time BETWEEN %s AND %s",
+            (MACHINE, sync_times[0], t2),
         )
-        conn.execute("DELETE FROM ingestion_rejects WHERE payload LIKE %s", (f"%{marker}%",))
+        for m in (marker, sync_marker):
+            conn.execute("DELETE FROM ingestion_rejects WHERE payload LIKE %s", (f"%{m}%",))

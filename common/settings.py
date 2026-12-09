@@ -24,6 +24,8 @@ class Settings(BaseSettings):
 
     fleet_config: str = "config/fleet.yaml"
 
+    mlflow_tracking_uri: str = "http://localhost:5001"
+
     @property
     def postgres_dsn(self) -> str:
         """Chaîne de connexion libpq (le mot de passe n'est jamais journalisé)."""

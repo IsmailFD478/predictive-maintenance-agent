@@ -58,12 +58,107 @@
       ]
     },
     {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Score d'anomalie / seuil (alerte au-dessus de 1)",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 16,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT time, machine_id AS metric, smoothed / threshold AS value FROM anomaly_scores WHERE $__timeFilter(time) AND machine_id IN ($machine) ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "État actuel par machine",
+      "gridPos": {
+        "x": 16,
+        "y": 7,
+        "w": 8,
+        "h": 9
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT DISTINCT ON (machine_id) machine_id AS \"Machine\", CASE WHEN alarm THEN 'ALERTE ' || coalesce(severity, '') ELSE 'normal' END AS \"État\", round((smoothed / threshold)::numeric, 2) AS \"Score/seuil\", nullif(dq_issue, '') AS \"Qualité capteur\", time AS \"Fenêtre\" FROM anomaly_scores WHERE machine_id IN ($machine) ORDER BY machine_id, time DESC"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Événements (alertes machine et défauts capteur)",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "timescaledb"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT time AS \"Instant\", machine_id AS \"Machine\", CASE kind WHEN 'machine' THEN 'Machine' ELSE 'Qualité capteur' END AS \"Type\", severity AS \"Sévérité\", top_contributors::text AS \"Principaux contributeurs\", model_version AS \"Version\" FROM anomalies WHERE $__timeFilter(time) AND machine_id IN ($machine) ORDER BY time DESC LIMIT 100"
+        }
+      ]
+    },
+    {
       "id": 2,
       "type": "timeseries",
       "title": "Vibration RMS (mm/s)",
       "gridPos": {
         "x": 0,
-        "y": 7,
+        "y": 24,
         "w": 12,
         "h": 8
       },
@@ -87,7 +182,7 @@
       "title": "Température (°C)",
       "gridPos": {
         "x": 12,
-        "y": 7,
+        "y": 24,
         "w": 12,
         "h": 8
       },
@@ -111,7 +206,7 @@
       "title": "Courant (A)",
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 32,
         "w": 12,
         "h": 8
       },
@@ -135,7 +230,7 @@
       "title": "Vibration 1× rotation (mm/s) — balourd",
       "gridPos": {
         "x": 12,
-        "y": 15,
+        "y": 32,
         "w": 12,
         "h": 8
       },
@@ -159,7 +254,7 @@
       "title": "Vibration haute fréquence (mm/s) — roulement",
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 40,
         "w": 12,
         "h": 8
       },
@@ -183,7 +278,7 @@
       "title": "Régime (tr/min)",
       "gridPos": {
         "x": 12,
-        "y": 23,
+        "y": 40,
         "w": 12,
         "h": 8
       },
@@ -207,7 +302,7 @@
       "title": "Rejets d'ingestion (par raison)",
       "gridPos": {
         "x": 0,
-        "y": 31,
+        "y": 48,
         "w": 12,
         "h": 7
       },
@@ -231,7 +326,7 @@
       "title": "Mesures reçues (période)",
       "gridPos": {
         "x": 12,
-        "y": 31,
+        "y": 48,
         "w": 12,
         "h": 7
       },
@@ -249,5 +344,26 @@
         }
       ]
     }
-  ]
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "Alertes machine",
+        "enable": true,
+        "iconColor": "red",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "timescaledb"
+        },
+        "rawQuery": "SELECT extract(epoch from time) * 1000 AS time, machine_id || ' : alerte ' || severity AS text, machine_id AS tags FROM anomalies WHERE kind = 'machine' AND $__timeFilter(time) AND machine_id IN ($machine)",
+        "target": {
+          "refId": "Anno",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT time, machine_id || ' : alerte ' || severity AS text FROM anomalies WHERE kind = 'machine' AND $__timeFilter(time) AND machine_id IN ($machine)"
+        }
+      }
+    ]
+  }
 }

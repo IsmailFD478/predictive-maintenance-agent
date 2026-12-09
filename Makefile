@@ -1,4 +1,4 @@
-.PHONY: env install up migrate seed down reset logs generate replay evaluate eda test test-integration lint format
+.PHONY: env install up migrate seed down reset logs generate replay evaluate eda test test-integration lint format anomaly-eval train score eda-anomaly
 
 env:  ## Crée .env à partir de .env.example (sans écraser)
 	@test -f .env || cp .env.example .env
@@ -55,3 +55,16 @@ format:
 eda:  ## Régénère et exécute le notebook d'exploration sur le run le plus récent
 	uv run python ml/notebooks/build_eda_notebook.py
 	uv run jupyter nbconvert --to notebook --execute --inplace ml/notebooks/01_eda_donnees_synthetiques.ipynb
+
+anomaly-eval:  ## Compare les détecteurs d'anomalies sur N graines (ex. make anomaly-eval SEEDS=20)
+	uv run python -W ignore -m ml.anomaly.evaluate --seeds $(or $(SEEDS),20)
+
+train:  ## Entraîne les modèles d'anomalie sur la base et les versionne dans MLflow (alias production)
+	uv run python -m ml.anomaly.train $(ARGS)
+
+score:  ## Score tout l'historique une fois (remplissage initial de Grafana)
+	uv run python -m ml.anomaly.scorer --backfill
+
+eda-anomaly:  ## Régénère et exécute le notebook comparatif des détecteurs
+	uv run python ml/notebooks/build_anomaly_notebook.py
+	uv run jupyter nbconvert --to notebook --execute --inplace ml/notebooks/02_detection_anomalies.ipynb

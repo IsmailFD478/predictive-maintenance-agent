@@ -302,7 +302,7 @@ predictive-maintenance-agent/
 
 1. **Cadrage** : configuration du parc (6 machines, 3 types), schéma de données, docker-compose (Mosquitto, TimescaleDB, Grafana).
 2. **Données** : générateur synthétique (dégradation + défauts injectés, graine aléatoire enregistrée), diffusion MQTT, ingestion, prétraitement évalué contre les labels. Commencer par PUMP-01.
-3. **Détection d'anomalies** : baseline, features, modèles, évaluation.
+3. **Détection d'anomalies** : baseline, features, modèles, évaluation. ✅ Retenu : score z robuste + EWMA (écrêtage, persistance, hystérésis), comparé à Isolation Forest et autoencodeur sur 20 graines — voir [`resultats_jalon3.md`](resultats_jalon3.md).
 4. **RUL** : modèle par type de machine, évaluation RMSE + score NASA, intervalles de confiance, validation externe sur C-MAPSS.
 5. **Explicabilité** : SHAP + diagnostic métier.
 6. **Agent** : graphe LangGraph, outils, planification, garde-fous.

@@ -13,6 +13,10 @@ dependencies = [
     "numpy>=2.5.5",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
+    "mlflow>=3.18.1",
+    "torch>=2.15.0",
 ]
 
 [dependency-groups]
@@ -43,3 +47,12 @@ pythonpath = ["."]
 testpaths = ["tests"]
 markers = ["integration: nécessite la stack docker compose démarrée"]
 addopts = "-m 'not integration'"
+
+# torch : roues CPU sous Linux (conteneurs), PyPI sous macOS
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

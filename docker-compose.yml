@@ -72,6 +72,7 @@ services:
       POSTGRES_PORT: "5432"
       MQTT_HOST: mosquitto
       MQTT_PORT: "1883"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
     depends_on:
       timescaledb:
         condition: service_healthy
@@ -108,7 +109,53 @@ services:
       mosquitto:
         condition: service_healthy
 
+  # Suivi des expériences et registre des modèles (base SQLite + artefacts sur volume)
+  mlflow:
+    build: .
+    restart: unless-stopped
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --artifacts-destination=/mlflow/artifacts
+      - --allowed-hosts=*
+    user: root
+    environment:
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+    ports:
+      - "${MLFLOW_PORT:-5001}:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Scoring continu : toutes les 5 min, indicateurs + modèle en production → anomaly_scores / anomalies
+  anomaly-scorer:
+    build: .
+    command: ["python", "-m", "ml.anomaly.scorer"]
+    restart: unless-stopped
+    env_file: .env
+    environment: *internal-endpoints
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/scorer.alive') > 900)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
 volumes:
+  mlflow-data:
   mosquitto-data:
   timescale-data:
   grafana-data:

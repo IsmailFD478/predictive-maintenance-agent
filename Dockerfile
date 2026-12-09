@@ -18,6 +18,8 @@ COPY common ./common
 COPY db ./db
 COPY ingestion ./ingestion
 COPY simulator ./simulator
+COPY preprocessing ./preprocessing
+COPY ml ./ml
 
 RUN useradd --create-home --uid 1000 app && mkdir -p /app/data && chown app /app/data
 USER app

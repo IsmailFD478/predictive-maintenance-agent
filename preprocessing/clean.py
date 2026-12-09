@@ -63,6 +63,10 @@ class CleaningConfig:
     # seuil de dérive : absolu (°C) pour la température, fraction du nominal pour le courant
     drift_threshold_temperature_c: float = 1.5
     drift_threshold_current_fraction: float = 0.02
+    # en dessous de cette fraction du seuil, l'écart est du bruit et n'est pas corrigé ;
+    # entre les deux, il est corrigé sans être signalé (sinon le reste de dérive pendant la
+    # rampe fausse les indicateurs de température / courant)
+    drift_correction_deadband: float = 0.25
 
 
 @dataclass
@@ -71,6 +75,7 @@ class CleaningResult:
 
     data: pd.DataFrame  # index = grille ; colonnes MEASURES, <col>_flag, <col>_imputed
     drift_offsets: dict[str, pd.Series] = field(default_factory=dict)  # offset estimé (index)
+    drift_reference: dict[str, float] = field(default_factory=dict)  # lecture « zéro » de référence
 
 
 def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
@@ -142,20 +147,28 @@ def estimate_drift(
     times: pd.DatetimeIndex,
     threshold: float,
     cfg: CleaningConfig,
-) -> tuple[np.ndarray, pd.Series]:
-    """Décalage estimé en chaque point (0 si sous le seuil) et lectures d'arrêt brutes."""
+    reference: float | None = None,
+) -> tuple[np.ndarray, pd.Series, float | None]:
+    """Décalage estimé en chaque point (0 dans la zone morte), lectures d'arrêt, référence.
+
+    ``reference`` : lecture « zéro » de référence connue (ex. apprise à l'entraînement et
+    stockée avec le modèle). Par défaut, médiane des lectures des ``reference_days`` premiers
+    jours de la série — à n'utiliser que sur un historique qui commence calibré.
+    """
     readings = idle_zero_readings(sensor, rpm, times, cfg)
     if readings.empty:
-        return np.zeros(len(times)), readings
-    ref_end = times[0] + pd.Timedelta(days=cfg.reference_days)
-    reference = readings[readings.index <= ref_end]
-    if reference.empty:
-        return np.zeros(len(times)), readings
-    offsets = readings - float(reference.median())
-    offsets[offsets.abs() <= threshold] = 0.0  # écart non significatif : pas de correction
+        return np.zeros(len(times)), readings, reference
+    if reference is None:
+        ref_end = times[0] + pd.Timedelta(days=cfg.reference_days)
+        first = readings[readings.index <= ref_end]
+        if first.empty:
+            return np.zeros(len(times)), readings, None
+        reference = float(first.median())
+    offsets = readings - reference
+    offsets[offsets.abs() <= cfg.drift_correction_deadband * threshold] = 0.0  # bruit
     t_points = np.asarray((offsets.index - times[0]) / pd.Timedelta(seconds=1), dtype=float)
     t_all = np.asarray((times - times[0]) / pd.Timedelta(seconds=1), dtype=float)
-    return np.interp(t_all, t_points, offsets.to_numpy()), offsets
+    return np.interp(t_all, t_points, offsets.to_numpy()), offsets, reference
 
 
 def interpolate_short_gaps(x: np.ndarray, max_points: int) -> tuple[np.ndarray, np.ndarray]:
@@ -180,6 +193,7 @@ def clean_machine(
     cfg: CleaningConfig | None = None,
     out_of_bounds: pd.DataFrame | None = None,
     grid: pd.DatetimeIndex | None = None,
+    drift_reference: dict[str, float] | None = None,
 ) -> CleaningResult:
     """Nettoie la télémétrie acceptée d'une machine.
 
@@ -191,6 +205,9 @@ def clean_machine(
         out_of_bounds: booléens (index ``time``, colonnes ``MEASURES``) des valeurs retirées
             par l'ingestion, pour les distinguer des valeurs simplement absentes.
         grid: grille cible ; par défaut du premier au dernier horodatage reçu.
+        drift_reference: lectures « zéro » de référence par capteur (température, courant),
+            indispensables quand la série ne commence pas par une période bien calibrée
+            (scoring en continu sur les derniers jours).
     """
     cfg = cfg or CleaningConfig()
     freq = pd.Timedelta(seconds=cfg.period_s)
@@ -225,15 +242,23 @@ def clean_machine(
         values[col], flags[col] = x, flag
 
     offsets: dict[str, pd.Series] = {}
+    references: dict[str, float] = {}
+    corrections: dict[str, np.ndarray] = {}
     for col in DRIFT_SENSORS:
         threshold = (
             cfg.drift_threshold_temperature_c
             if col == "temperature_c"
             else cfg.drift_threshold_current_fraction * nominal["current_a"]
         )
-        offset, readings = estimate_drift(values[col], values["rpm"], times, threshold, cfg)
-        drifting = (offset != 0) & (flags[col] == OK)
+        known = (drift_reference or {}).get(col)
+        offset, readings, ref = estimate_drift(
+            values[col], values["rpm"], times, threshold, cfg, reference=known
+        )
+        if ref is not None:
+            references[col] = ref
+        drifting = (np.abs(offset) > threshold) & (flags[col] == OK)  # signalé si significatif
         values[col] = values[col] - offset
+        corrections[col] = offset
         flags[col][drifting] = DRIFT
         offsets[col] = readings
 
@@ -244,4 +269,6 @@ def clean_machine(
         out[col] = filled
         out[f"{col}_flag"] = flags[col]
         out[f"{col}_imputed"] = imputed
-    return CleaningResult(out, offsets)
+        if col in corrections:
+            out[f"{col}_drift_offset"] = corrections[col]  # correction retranchée (0 = aucune)
+    return CleaningResult(out, offsets, references)
