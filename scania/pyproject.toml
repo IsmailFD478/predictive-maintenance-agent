@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "scania-maintenance-prototype"
+version = "0.1.0"
+description = "Censor-aware SCANIA repair risk, audited maintenance workflow and mock GMAO"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+[tool.setuptools]
+packages = ["scania"]
+package-dir = {scania = "."}
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

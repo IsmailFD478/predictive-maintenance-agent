@@ -1,0 +1,10 @@
+{
+  "accepted": false,
+  "reasons": [
+    "recall_below_requirement"
+  ],
+  "alias": "validation-qualified",
+  "scope": "RESEARCH_ONLY",
+  "min_recall": 0.8,
+  "min_precision": 0.2
+}

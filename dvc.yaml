@@ -1,0 +1,25 @@
+stages:
+  scania_prepare:
+    cmd: python -m scania.data --max-vehicles 5000
+    deps:
+      - data/raw/scania
+      - scania/data.py
+    outs:
+      - data/processed/scania
+  scania_train:
+    cmd: python -m scania.train
+    deps:
+      - data/processed/scania/train.parquet
+      - data/processed/scania/validation.parquet
+      - scania/train.py
+    outs:
+      - artifacts/scania
+  scania_test:
+    cmd: python -m scania.train --evaluate
+    deps:
+      - data/processed/scania/test.parquet
+      - artifacts/scania/selection.json
+      - scania/train.py
+    metrics:
+      - reports/scania-test.json:
+          cache: false

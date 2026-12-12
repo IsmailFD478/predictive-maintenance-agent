@@ -1,0 +1,179 @@
+"""LangGraph workflow with human calendar constraints; no step-to-hour conversion."""
+
+import hashlib
+import json
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+from typing import TypedDict
+
+from pydantic import BaseModel, Field, model_validator
+
+
+class Slot(BaseModel):
+    start: datetime
+    end: datetime
+    available: bool = True
+
+    @model_validator(mode="after")
+    def valid(self):
+        if self.start.tzinfo is None or self.end.tzinfo is None or self.end <= self.start:
+            raise ValueError("Timezone-aware, ordered slot required")
+        return self
+
+
+class Constraints(BaseModel):
+    slots: list[Slot] = Field(default_factory=list)
+    inspection_minutes: int = Field(default=60, ge=1, le=1440)
+    deadline: datetime | None = None
+    planning_source: str = Field(default="DEMONSTRATION_MANUAL", pattern="^DEMONSTRATION_MANUAL$")
+
+    @model_validator(mode="after")
+    def valid(self):
+        if self.deadline is not None and self.deadline.tzinfo is None:
+            raise ValueError("Timezone-aware manual deadline required")
+        return self
+
+
+class State(TypedDict, total=False):
+    prediction: dict
+    constraints: Constraints
+    now: datetime
+    decision: dict
+    plan: dict
+    draft: dict
+    trace: list[str]
+
+
+def decide(state):
+    p = state["prediction"]
+    risk = p["risk_within_48_steps"]
+    action = (
+        "DATA_REVIEW"
+        if p["data_incomplete"]
+        else ("INSPECTION_REVIEW" if risk >= p["threshold"] else "MONITOR")
+    )
+    return {
+        "decision": {"action": action, "automatic_maintenance_authorized": False},
+        "trace": state.get("trace", []) + ["evaluate_risk"],
+    }
+
+
+def plan(state):
+    c = state["constraints"]
+    now = state["now"]
+    slot = None
+    if state["decision"]["action"] == "INSPECTION_REVIEW" and c.deadline:
+        for s in sorted(c.slots, key=lambda x: x.start):
+            if (
+                s.available
+                and s.start >= now
+                and s.end <= c.deadline
+                and (s.end - s.start).total_seconds() >= 60 * c.inspection_minutes
+            ):
+                slot = {"start": s.start.isoformat(), "end": s.end.isoformat()}
+                break
+    status = "PROPOSED_MANUAL_CONSTRAINTS" if slot else "HUMAN_SCHEDULING_REQUIRED"
+    return {
+        "plan": {
+            "status": status,
+            "slot": slot,
+            "source": c.planning_source,
+            "deadline_source": "HUMAN_INPUT_NOT_MODEL",
+        },
+        "trace": state["trace"] + ["find_available_slot"],
+    }
+
+
+def draft(state):
+    p = state["prediction"]
+    proposal = {
+        "vehicle_id": p["vehicle_id"],
+        "observation_step": p["time_step"],
+        "model_version": p["model_version"],
+        "risk_within_48_steps": p["risk_within_48_steps"],
+        "action": state["decision"]["action"],
+        "plan": state["plan"],
+        "task": "Inspect anonymous Component X; technician determines cause and parts",
+        "parts": [],
+        "parts_status": "TO_BE_ASSESSED_BY_TECHNICIAN",
+        "gmao": "LOCAL_TEST_MOCK",
+        "status": "PENDING_HUMAN_APPROVAL",
+    }
+    return {"draft": proposal, "trace": state["trace"] + ["prepare_work_order"]}
+
+
+def run(prediction, constraints, now):
+    from langgraph.graph import END, START, StateGraph
+
+    graph = StateGraph(State)
+    for name, fn in [("assess", decide), ("schedule", plan), ("prepare", draft)]:
+        graph.add_node(name, fn)
+    graph.add_edge(START, "assess")
+    graph.add_edge("assess", "schedule")
+    graph.add_edge("schedule", "prepare")
+    graph.add_edge("prepare", END)
+    return graph.compile().invoke(
+        {"prediction": prediction, "constraints": constraints, "now": now, "trace": []}
+    )
+
+
+class Store:
+    """SQLite mock GMAO, persistent, approval audit and idempotent request keys."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with self.connect() as c:
+            c.execute(
+                "CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, payload TEXT NOT NULL)"
+            )
+            c.execute(
+                "CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, "
+                "draft_id TEXT UNIQUE NOT NULL, approver TEXT NOT NULL, "
+                "approved_at TEXT NOT NULL, payload TEXT NOT NULL)"
+            )
+
+    def connect(self):
+        return sqlite3.connect(self.path, timeout=15)
+
+    def save(self, payload):
+        body = json.dumps(payload, sort_keys=True)
+        key = hashlib.sha256(body.encode()).hexdigest()
+        with self.connect() as c:
+            c.execute("INSERT OR IGNORE INTO drafts VALUES (?,?)", (key, body))
+        return {"draft_id": key, **payload}
+
+    def approve(self, key, approver, now):
+        if not approver.strip():
+            raise ValueError("Named approver required")
+        with self.connect() as c:
+            c.execute("BEGIN IMMEDIATE")
+            row = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()
+            if not row:
+                raise KeyError(key)
+            p = json.loads(row[0])
+            slot = p["plan"]["slot"]
+            existing = c.execute("SELECT payload FROM orders WHERE draft_id=?", (key,)).fetchone()
+            if existing:
+                return json.loads(existing[0])
+            if (
+                p["action"] != "INSPECTION_REVIEW"
+                or not slot
+                or datetime.fromisoformat(slot["start"]) <= now
+            ):
+                raise ValueError("Only inspection proposals with future slot can be approved")
+            order = {
+                "id": "MOCK-" + key[:16],
+                "draft_id": key,
+                "status": "OPEN",
+                "approver": approver.strip(),
+                "approved_at": now.isoformat(),
+                **{k: v for k, v in p.items() if k != "status"},
+            }
+            body = json.dumps(order)
+            c.execute(
+                "INSERT INTO orders VALUES (?,?,?,?,?)",
+                (order["id"], key, approver.strip(), now.isoformat(), body),
+            )
+            return order

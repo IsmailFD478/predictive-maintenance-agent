@@ -1,0 +1,47 @@
+[
+  {
+    "algorithm": "majority",
+    "run_id": "f8cc5e9bd7f743a79df66c77f5db18e2",
+    "artifact": "majority.joblib",
+    "threshold": 0.04,
+    "average_precision": 0.026952041220768927,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "tn": 4910,
+    "fp": 0,
+    "fn": 136,
+    "tp": 0,
+    "cost_per_vehicle": 0.26952041220768924
+  },
+  {
+    "algorithm": "logistic",
+    "run_id": "f337fb3830d34630bfab60f1e2955d7e",
+    "artifact": "logistic.joblib",
+    "threshold": 0.99,
+    "average_precision": 0.06125098397536066,
+    "precision": 0.045171339563862926,
+    "recall": 0.6397058823529411,
+    "f1": 0.08438409311348205,
+    "tn": 3071,
+    "fp": 1839,
+    "fn": 49,
+    "tp": 87,
+    "cost_per_vehicle": 0.46155370590566785
+  },
+  {
+    "algorithm": "gradient",
+    "run_id": "91b976e1bd6346e18e27c25b447e3f1f",
+    "artifact": "gradient.joblib",
+    "threshold": 0.93,
+    "average_precision": 0.07230821235472651,
+    "precision": 0.2,
+    "recall": 0.051470588235294115,
+    "f1": 0.08187134502923976,
+    "tn": 4882,
+    "fp": 28,
+    "fn": 129,
+    "tp": 7,
+    "cost_per_vehicle": 0.26119698771304
+  }
+]

@@ -1,0 +1,24 @@
+name: SCANIA prototype
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scania/requirements.lock
+      - run: python -m pip install -r scania/requirements.lock pytest==9.2.0 ruff==0.17.7 build
+      - run: ruff check scania tests/test_scania.py
+      - run: python -m pytest -q tests/test_scania.py
+      - run: python -m build scania --wheel --outdir dist
+      - run: docker compose -f compose.scania.yml config --quiet
+      - run: docker build -f scania/Dockerfile -t scania-api:ci .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scania-wheel
+          path: dist/*.whl

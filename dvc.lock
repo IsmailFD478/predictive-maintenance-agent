@@ -1,0 +1,61 @@
+schema: '2.0'
+stages:
+  scania_prepare:
+    cmd: python -m scania.data --max-vehicles 5000
+    deps:
+    - path: data/raw/scania
+      hash: md5
+      md5: 4db5dbd5221d038f76e71f6c931f261a.dir
+      size: 1651669225
+      nfiles: 10
+    - path: scania/data.py
+      hash: md5
+      md5: a72592b1ca32c91f554dce4460d13e19
+      size: 5845
+    outs:
+    - path: data/processed/scania
+      hash: md5
+      md5: c6f63cc9ef44b2f5c8ca2ec5ae7dcbcd.dir
+      size: 91796754
+      nfiles: 4
+  scania_train:
+    cmd: python -m scania.train
+    deps:
+    - path: data/processed/scania/train.parquet
+      hash: md5
+      md5: 759836c61950bf6e612c627eb6e11cb9
+      size: 66837588
+    - path: data/processed/scania/validation.parquet
+      hash: md5
+      md5: 001d9cec940308c3c07e2faaf54f022c
+      size: 12562105
+    - path: scania/train.py
+      hash: md5
+      md5: 614709944e222380fe812bf3c14c36b8
+      size: 7121
+    outs:
+    - path: artifacts/scania
+      hash: md5
+      md5: ca5f1d60b9791eaaa7a7d4076cb40e00.dir
+      size: 927169
+      nfiles: 5
+  scania_test:
+    cmd: python -m scania.train --evaluate
+    deps:
+    - path: artifacts/scania/selection.json
+      hash: md5
+      md5: ea7741ac816fa58ab52c0a1c18228437
+      size: 335
+    - path: data/processed/scania/test.parquet
+      hash: md5
+      md5: 7af94f8f3b272cd62ef60cb8fcd90e46
+      size: 12389970
+    - path: scania/train.py
+      hash: md5
+      md5: 614709944e222380fe812bf3c14c36b8
+      size: 7121
+    outs:
+    - path: reports/scania-test.json
+      hash: md5
+      md5: fc4eb00f4eaab11423e0a4ec3d8d9ed5
+      size: 237

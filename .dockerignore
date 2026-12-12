@@ -7,3 +7,12 @@ mlruns
 .pytest_cache
 .ruff_cache
 ml/notebooks
+
+.venv-scania
+artifacts
+.dvc
+.dvc-cache
+.git-worktrees
+scania/build
+**/*.egg-info
+dist

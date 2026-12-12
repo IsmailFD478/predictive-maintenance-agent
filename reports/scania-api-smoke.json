@@ -1,0 +1,29 @@
+{
+  "health": {
+    "status": "OK",
+    "model_version": "1",
+    "gmao": "LOCAL_TEST_MOCK"
+  },
+  "prediction": {
+    "vehicle_id": 10841,
+    "time_step": 190.2,
+    "risk_within_48_steps": 0.967422374305183,
+    "threshold": 0.93,
+    "model_version": "1",
+    "status": "RESEARCH_ONLY",
+    "data_incomplete": false,
+    "missing_fraction": 0.0,
+    "rul": null,
+    "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+  },
+  "trace": [
+    "evaluate_risk",
+    "find_available_slot",
+    "prepare_work_order"
+  ],
+  "order_id": "MOCK-1764010c6040d5e5",
+  "idempotent": true,
+  "constraints_source": "DEMONSTRATION_MANUAL",
+  "selection_of_demo": "highest predicted risk in test, for UI exercise only; not used for model selection",
+  "docker_executed": false
+}

@@ -1,3 +1,5 @@
+> **Migration données réelles SCANIA (prototype)** : voir [le guide Windows et les limites](docs/SCANIA_DEMARRAGE.md). Les résultats synthétiques ci-dessous restent séparés.
+
 # Agent de maintenance prédictive
 
 Chaîne complète : capteurs simulés → détection de dérive → estimation de la RUL → planification → ordre de travail GMAO.

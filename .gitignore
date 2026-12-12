@@ -5,6 +5,7 @@
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
+!data/raw/scania.dvc
 !data/processed/.gitkeep
 
 # ML
@@ -23,3 +24,13 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# SCANIA artifacts and local services
+.venv-scania/
+artifacts/
+scania-mlflow.db*
+data/*.db*
+dist/
+*.egg-info/
+scania/build/
+build/
