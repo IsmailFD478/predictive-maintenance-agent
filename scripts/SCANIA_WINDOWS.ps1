@@ -4,6 +4,7 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 if ($Step -eq 'install') {
     py -3.12 -m venv .venv-scania
     & .\.venv-scania\Scripts\python.exe -m pip install -r scania\requirements.lock
+    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
     & .\.venv-scania\Scripts\python.exe -m pip install pytest==9.2.0 ruff==0.17.7 'dvc>=3,<4' build matplotlib
     exit $LASTEXITCODE
 }
