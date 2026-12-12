@@ -2,7 +2,9 @@
 
 Le brief de référence est [`docs/PROJET_MAINTENANCE_PREDICTIVE.md`](docs/PROJET_MAINTENANCE_PREDICTIVE.md) : **lis-le en entier avant de générer du code** (contexte, architecture, données synthétiques, jalons, consignes de la section 13).
 
-## Repères rapides
+**Périmètre actuel : données réelles SCANIA Component X** (exigence du professeur). Le choix « 100 % synthétique » du brief est historique (jalons 1 à 3). Chaîne SCANIA : `scania/` (v1 : `data.py`, `train.py` ; v2 : `v2.py`), environnement `.venv-scania`, docs [`docs/SCANIA_DEMARRAGE.md`](docs/SCANIA_DEMARRAGE.md), [`docs/SCANIA_RESULTATS_INITIAL.md`](docs/SCANIA_RESULTATS_INITIAL.md), [`README_SCANIA_V2.md`](README_SCANIA_V2.md). Le test officiel a déjà été consulté (v1) ; `data/processed/scania-v2/holdout.parquet` est réservé à l'évaluation finale et ne sert jamais au développement ni à la sélection. `scania.ablation` n'existe pas encore.
+
+## Repères rapides (chaîne synthétique historique)
 
 - Python 3.12 géré par `uv` (`uv sync`, `uv run …`). Ne pas utiliser le Python système.
 - `make up` démarre Mosquitto + TimescaleDB + Grafana + ingestion (le conteneur `db-init` applique migrations et seed) ; `make test` (unitaires), `make test-integration` (stack démarrée), `make lint`.

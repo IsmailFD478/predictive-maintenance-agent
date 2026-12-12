@@ -1,5 +1,23 @@
 # SCANIA — premier jalon exécuté le 12 décembre 2026
 
+> **Provenance.** Ce document et les fichiers versionnés `reports/scania-*.json` et
+> `reports/scania/summary.csv` proviennent d'une **première exécution sous Linux**
+> (commit `3fa1c18`), conservée comme preuve historique. Les identifiants de runs de
+> `reports/scania-validation.json` (`f8cc5e9b…`, `f337fb38…`, `91b976e1…`) appartiennent
+> à ce registre Linux, qui n'est pas dans le dépôt ; ils n'existent pas dans le MLflow Windows.
+>
+> **Ré-exécution Windows (12 décembre 2026, après-midi).** La v1 a été refaite sous Windows
+> dans `.venv-scania`, registre local `scania-mlflow.db` (non versionné) : runs `a749fb71…`
+> (majorité), `7c74c9fe…` (logistique), `5db3393c…` (gradient, `scania-risk48` version 1,
+> sans alias). Mesures de validation Windows lues dans MLflow : AP 0,0270 / 0,0613 / 0,0723,
+> gradient à 20,00 % de précision et 5,15 % de rappel, et AP test 0,0547 : identiques à
+> celles du tableau ci-dessous, à un écart près sur la logistique (AP 0,06129 sous Windows
+> contre 0,06125 sous Linux).
+> Les fichiers `reports/scania-test.json` et `reports/scania-promotion.json` ont été
+> réécrits sous Windows avec un contenu identique ; les autres rapports restent ceux de Linux.
+> Les deux commits SCANIA portent l'auteur « Codex » ; la répartition du travail entre
+> membres du groupe n'est pas déductible de l'historique Git et n'est pas indiquée ici.
+
 ## Exécution réelle
 
 Les neuf CSV officiels v2 ont été téléchargés, empreintes SHA-256 enregistrées.

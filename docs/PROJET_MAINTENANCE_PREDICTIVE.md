@@ -1,5 +1,7 @@
 # Agent de maintenance prédictive — Brief projet
 
+> **Mise à jour du périmètre (décembre 2026).** Le professeur exige des données réelles et un modèle entraîné par le groupe. La chaîne actuelle utilise **SCANIA Component X** (données réelles anonymisées, DOI 10.5878/jvb5-d390) : voir [`SCANIA_DEMARRAGE.md`](SCANIA_DEMARRAGE.md), [`SCANIA_RESULTATS_INITIAL.md`](SCANIA_RESULTATS_INITIAL.md) et [`../README_SCANIA_V2.md`](../README_SCANIA_V2.md). Les sections ci-dessous décrivent la **version synthétique historique** (jalons 1 à 3 : simulateur, MQTT, TimescaleDB, anomalies) ; elles restent valables pour ce code, mais leur décision « 100 % synthétique » (sections 1 et 7) est remplacée pour les modèles évalués du projet.
+
 > Document de référence pour Claude Code. Il décrit le contexte, les objectifs, l'architecture cible, la stack technique, les données et le plan de réalisation. **Lis ce fichier en entier avant de générer du code.**
 
 ---
@@ -10,7 +12,7 @@
 - **Niveau** : avancé — sujet professionnel recommandé
 - **Type** : industriel
 - **Cadre** : projet académique d'école d'ingénieurs (filière IA & Data Science)
-- **Données** : 100 % synthétiques (pas de machines réelles), parc simulé de 6 machines — voir section 7
+- **Données** : *(historique)* 100 % synthétiques, parc simulé de 6 machines — voir section 7 ; **actuel** : SCANIA Component X réel (voir l'encadré en tête)
 
 Dans une usine, les machines tournantes (moteurs, pompes, compresseurs) tombent en panne de façon progressive : la vibration augmente, la température monte, le courant consommé dérive. Aujourd'hui, la maintenance est souvent :
 
@@ -121,7 +123,9 @@ Bénéfices attendus : moins d'arrêts non planifiés, des coûts de maintenance
 
 ## 7. Données
 
-### Décision : données synthétiques
+### Décision historique : données synthétiques
+
+> Décision remplacée en décembre 2026 par l'utilisation de SCANIA Component X réel (voir l'encadré en tête du document). Le simulateur reste une démonstration séparée ; ses résultats ne valident pas les modèles SCANIA.
 
 Le projet n'utilise **pas de machines réelles**. Toutes les données de télémétrie viennent d'un **générateur synthétique** (`simulator/`). Avantage principal : la **vérité terrain est connue** (position exacte des défauts injectés, début de dérive, date de panne), ce qui permet d'évaluer précisément le prétraitement, la détection et la RUL.
 

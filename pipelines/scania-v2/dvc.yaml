@@ -1,0 +1,19 @@
+stages:
+  prepare:
+    wdir: ../..
+    cmd: python -m scania.v2 prepare --max-train-vehicles 5000
+    deps:
+      - data/raw/scania
+      - scania/v2.py
+    outs:
+      - data/processed/scania-v2
+  train:
+    wdir: ../..
+    cmd: python -m scania.v2 train
+    deps:
+      - data/processed/scania-v2/fit.parquet
+      - data/processed/scania-v2/validation.parquet
+      - data/processed/scania-v2/protocol.json
+      - scania/v2.py
+    outs:
+      - artifacts/scania-v2

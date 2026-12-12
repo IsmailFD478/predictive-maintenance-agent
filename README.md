@@ -1,4 +1,4 @@
-> **Migration données réelles SCANIA (prototype)** : voir [le guide Windows et les limites](docs/SCANIA_DEMARRAGE.md). Les résultats synthétiques ci-dessous restent séparés.
+> **Chaîne actuelle : données réelles SCANIA Component X (prototype de recherche)** : voir [le guide Windows et les limites](docs/SCANIA_DEMARRAGE.md), [les résultats v1](docs/SCANIA_RESULTATS_INITIAL.md) et [l'expérience v2](README_SCANIA_V2.md). Le reste de ce README décrit la **version synthétique historique** (jalons 1 à 3) ; ses résultats restent séparés et ne valident pas les modèles SCANIA.
 
 # Agent de maintenance prédictive
 
