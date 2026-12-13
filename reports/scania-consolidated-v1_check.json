@@ -1,0 +1,9 @@
+{
+  "rows_l0": 30821,
+  "rows_reference": 30821,
+  "same_column_order": true,
+  "nan_mismatches": 0,
+  "value_mismatches": 0,
+  "max_abs_diff": 0.0,
+  "identical": true
+}

@@ -1,0 +1,172 @@
+{
+  "protocol": "docs/SCANIA_PROTOCOLE_CONSOLIDE.md",
+  "allowed_vehicles": 19840,
+  "reserved_excluded": 3710,
+  "readouts": 945957,
+  "folds_sha256": "3f4f37beef6a8342ca8c27c7c4b885167abf3ca6d20f24ba3e5f1ce00a24f9d4",
+  "evaluation": {
+    "vehicles": 19839,
+    "positives": 531,
+    "rate": 0.026765461968849238,
+    "sha256": "c4b30ced03421dbd3abd1ed85bbbf6939b087ce141e9c31f69f77dc7b54355f4",
+    "vehicles_without_evaluable_instant": [
+      12105
+    ],
+    "positives_by_window_class": {
+      "1": 250,
+      "2": 124,
+      "3": 73,
+      "4": 84
+    },
+    "instant_is_last_readout": 77,
+    "age_quartile_bounds": [
+      0.0,
+      43.6,
+      82.6,
+      142.6,
+      441.6
+    ],
+    "per_age_quartile": {
+      "0": {
+        "vehicles": 4970,
+        "positives": 8,
+        "rate": 0.0016096579476861167
+      },
+      "1": {
+        "vehicles": 4965,
+        "positives": 60,
+        "rate": 0.012084592145015106
+      },
+      "2": {
+        "vehicles": 4955,
+        "positives": 177,
+        "rate": 0.03572149344096872
+      },
+      "3": {
+        "vehicles": 4949,
+        "positives": 286,
+        "rate": 0.05778945241462922
+      }
+    },
+    "v1_vehicles": {
+      "vehicles": 5000,
+      "positives": 136,
+      "rate": 0.0272
+    },
+    "other_vehicles": {
+      "vehicles": 14839,
+      "positives": 395,
+      "rate": 0.026619044410000674
+    },
+    "per_fold": {
+      "0": {
+        "vehicles": 3967,
+        "positives": 106,
+        "rate": 0.026720443660196623,
+        "positives_by_window_class": {
+          "1": 49,
+          "2": 21,
+          "3": 16,
+          "4": 20
+        }
+      },
+      "1": {
+        "vehicles": 3968,
+        "positives": 106,
+        "rate": 0.026713709677419355,
+        "positives_by_window_class": {
+          "1": 57,
+          "2": 22,
+          "3": 13,
+          "4": 14
+        }
+      },
+      "2": {
+        "vehicles": 3968,
+        "positives": 106,
+        "rate": 0.026713709677419355,
+        "positives_by_window_class": {
+          "1": 49,
+          "2": 31,
+          "3": 12,
+          "4": 14
+        }
+      },
+      "3": {
+        "vehicles": 3968,
+        "positives": 106,
+        "rate": 0.026713709677419355,
+        "positives_by_window_class": {
+          "1": 46,
+          "2": 24,
+          "3": 16,
+          "4": 20
+        }
+      },
+      "4": {
+        "vehicles": 3968,
+        "positives": 107,
+        "rate": 0.026965725806451613,
+        "positives_by_window_class": {
+          "1": 49,
+          "2": 26,
+          "3": 16,
+          "4": 16
+        }
+      }
+    }
+  },
+  "training_l0": {
+    "examples": 122127,
+    "positives": 4502,
+    "positive_rate": 0.03686326528941184,
+    "positive_rate_weighted": 0.028450814773210056,
+    "excluded_censored": 35686,
+    "vehicles_with_examples": 19839,
+    "vehicles_without_examples": [
+      12105
+    ],
+    "vehicles_with_positive": 1895,
+    "learning_set_per_fold": {
+      "0": {
+        "examples": 97726,
+        "vehicles": 15872,
+        "positives": 3555
+      },
+      "1": {
+        "examples": 97663,
+        "vehicles": 15871,
+        "positives": 3620
+      },
+      "2": {
+        "examples": 97680,
+        "vehicles": 15871,
+        "positives": 3619
+      },
+      "3": {
+        "examples": 97719,
+        "vehicles": 15871,
+        "positives": 3662
+      },
+      "4": {
+        "examples": 97720,
+        "vehicles": 15871,
+        "positives": 3552
+      }
+    }
+  },
+  "v1_consistency_check": {
+    "rows_l0": 30821,
+    "rows_reference": 30821,
+    "same_column_order": true,
+    "nan_mismatches": 0,
+    "value_mismatches": 0,
+    "max_abs_diff": 0.0,
+    "identical": true
+  },
+  "features_end_at_instant": true,
+  "evaluated_vehicles_in_their_training_set": 0,
+  "feature_rows": 136928,
+  "feature_columns": 422,
+  "peak_rss_mb_sampled": 719
+}

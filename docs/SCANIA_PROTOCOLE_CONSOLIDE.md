@@ -178,3 +178,78 @@ v1/v2, l'API, Docker.
 - **Sélection ≠ validation** : la configuration retenue n'est qu'une référence expérimentale ;
   sa performance devra être estimée une seule fois sur le holdout réservé, dans une étape
   finale séparée et décidée par l'équipe.
+
+## 8. Préparation et contrôles préalables (exécutés le 13/12/2026, aucun ajustement)
+
+Commande : `python -m scania.consolidated` ([`scania/consolidated.py`](../scania/consolidated.py)),
+relevés lus par blocs de véhicules complets. **Mesuré** : 212 s, pic de mémoire 1 751 Mo.
+Mémoire **disponible** sur la machine au départ : 1 913 Mo seulement (8 Go au total),
+minimum observé pendant la préparation 1 702 Mo ; garde-fou : arrêt si le processus dépasse
+6 Go **ou** si la mémoire disponible descend sous 1 500 Mo (non déclenché). Sorties dans
+`data/processed/scania-dev-consolidated/` (nouveau dossier, ignoré par Git) ; copies :
+[`reports/scania-consolidated-quality.json`](../reports/scania-consolidated-quality.json),
+[`reports/scania-consolidated-manifest.json`](../reports/scania-consolidated-manifest.json),
+[`reports/scania-consolidated-v1_check.json`](../reports/scania-consolidated-v1_check.json),
+[`reports/scania-dev-folds-consolidated.csv`](../reports/scania-dev-folds-consolidated.csv),
+journal `reports/scania-consolidated-preparation.log`.
+
+**Contrôles**
+
+| Contrôle | Résultat |
+|---|---|
+| 9 CSV officiels, SHA-256, avant et après | 9/9 et 9/9 |
+| Fichiers existants (33 empreintes) | inchangés |
+| Véhicules réservés au holdout dans les sorties (évaluation, instants, caractéristiques, plis) | 0 |
+| Véhicules hors train officiel | 0 |
+| L0 sur les 5 000 véhicules v1 contre `data/processed/scania/train.parquet` | identique (30 821 lignes, 0 écart, 0 NaN déplacé) |
+| Causalité : `age` = instant et `history_count` = position + 1, 136 928 lignes | vérifié |
+| Un pli par véhicule, identique pour l'évaluation et l'apprentissage | vérifié (19 840 véhicules) |
+| Véhicule évalué présent dans l'apprentissage de son propre pli | 0 |
+| Poids L0 : somme 1 par véhicule | vérifié |
+| Empreintes de toutes les sorties dans `manifest.json` | vérifiées |
+
+**Empreintes figées avant tout ajustement** : `evaluation.parquet`
+`c4b30ced03421dbd3abd1ed85bbbf6939b087ce141e9c31f69f77dc7b54355f4` ; `folds.csv`
+`3f4f37beef6a8342ca8c27c7c4b885167abf3ca6d20f24ba3e5f1ce00a24f9d4`.
+
+**Population** : 19 840 véhicules autorisés, 945 957 relevés, 3 710 réservés exclus.
+Exclusion : le véhicule **12105** n'a aucun instant évaluable ni aucun exemple
+d'apprentissage L0 (non réparé, suivi trop court) ; il a un pli mais n'intervient nulle part.
+
+**Évaluation** : 19 839 véhicules, **531 positifs (2,68 %)** ; 77 instants sont le dernier
+relevé. Positifs par écart à la réparation : 48–24 pas : 250 ; 24–12 : 124 ; 12–6 : 73 ;
+6–0 : 84. Véhicules v1 : 5 000 (136 positifs, 2,72 %) ; autres : 14 839 (395, 2,66 %).
+
+| Pli | Véhicules évalués | Positifs (taux) | 48–24 / 24–12 / 12–6 / 6–0 | Apprentissage : exemples / véhicules / positifs |
+|---|---|---|---|---|
+| 0 | 3 967 | 106 (2,67 %) | 49 / 21 / 16 / 20 | 97 726 / 15 872 / 3 555 |
+| 1 | 3 968 | 106 (2,67 %) | 57 / 22 / 13 / 14 | 97 663 / 15 871 / 3 620 |
+| 2 | 3 968 | 106 (2,67 %) | 49 / 31 / 12 / 14 | 97 680 / 15 871 / 3 619 |
+| 3 | 3 968 | 106 (2,67 %) | 46 / 24 / 16 / 20 | 97 719 / 15 871 / 3 662 |
+| 4 | 3 968 | 107 (2,70 %) | 49 / 26 / 16 / 16 | 97 720 / 15 871 / 3 552 |
+
+Par quartile d'âge de l'instant (bornes 0 ; 43,6 ; 82,6 ; 142,6 ; 441,6 pas) : 8 / 60 /
+177 / 286 positifs (0,16 / 1,21 / 3,57 / 5,78 %). Sur cette population, l'âge est donc
+fortement lié à la cible (constat descriptif).
+
+**Apprentissage L0 (tous véhicules)** : 122 127 exemples, 4 502 positifs (3,69 % brut ;
+2,85 % pondéré par véhicule), 35 686 instants censurés exclus, 19 839 véhicules, dont 1 895
+avec au moins un positif.
+
+**Pondération par véhicule et équilibrage des classes (vérifié dans scikit-learn 1.8.0)** :
+`class_weight="balanced"` ne se combine pas de la même façon dans les deux familles.
+`HistGradientBoostingClassifier` multiplie le poids par véhicule par n / (2 n_c), avec n_c le
+nombre **brut** de lignes de la classe c ; `LogisticRegression` calcule n_c à partir des
+lignes **déjà pondérées** par véhicule. Avec 3,69 % de positifs bruts contre 2,85 % pondérés,
+les deux modèles ne recevraient pas les mêmes poids. **Précision proposée avant exécution**
+(à approuver) : calculer explicitement, dans chaque pli et sur les seuls exemples
+d'apprentissage, poids final = poids par véhicule × n / (2 n_c) avec les effectifs bruts
+(règle actuelle de C1, résultat numériquement identique pour C1 et R), et le passer aux trois
+configurations avec `class_weight=None`.
+
+**Risque mémoire pour les ajustements** : la machine n'avait que 1,9 à 2,4 Go disponibles ;
+l'estimation non mesurée des ajustements (2 à 3 Go) dépasse cette marge. Avant les
+ajustements : libérer de la mémoire (fermer des applications), garder le garde-fou de
+mémoire disponible, et charger les caractéristiques en float32 si nécessaire (changement de
+précision à décider avant exécution, car il modifie C1 par rapport aux expériences
+précédentes).
