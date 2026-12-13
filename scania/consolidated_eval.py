@@ -131,6 +131,70 @@ def memory_guard(where: str) -> dict:
     return {"rss_mb": round(rss), "available_mb": round(available)}
 
 
+class Watchdog:
+    """Samples memory during fits; on breach, records the stop and ends the process.
+
+    Finished fits are already saved on disk (partial/), so an emergency stop keeps them.
+    """
+
+    def __init__(self, out: Path, period=0.2):
+        import threading
+
+        self.out, self.period = out, period
+        self.label, self.peak_rss, self.min_available = "start", 0.0, float("inf")
+        self.global_peak, self.global_min = 0.0, float("inf")
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+
+    def start(self):
+        self._thread.start()
+        return self
+
+    def reset(self, label):
+        self.label, self.peak_rss, self.min_available = label, 0.0, float("inf")
+
+    def window(self):
+        return {"peak_rss_mb": round(self.peak_rss), "min_available_mb": round(self.min_available)}
+
+    def stop(self):
+        self._stop.set()
+        self._thread.join()
+
+    def _run(self):
+        proc = psutil.Process()
+        while not self._stop.is_set():
+            rss = proc.memory_info().rss / 2**20
+            available = psutil.virtual_memory().available / 2**20
+            self.peak_rss, self.min_available = (
+                max(self.peak_rss, rss),
+                min(self.min_available, available),
+            )
+            self.global_peak = max(self.global_peak, rss)
+            self.global_min = min(self.global_min, available)
+            if rss > MEMORY_LIMIT_MB or available < MIN_AVAILABLE_MB:
+                (self.out / "STOPPED.json").write_text(
+                    json.dumps(
+                        {
+                            "during": self.label,
+                            "rss_mb": round(rss),
+                            "available_mb": round(available),
+                            "limits": {
+                                "process_mb": MEMORY_LIMIT_MB,
+                                "min_available_mb": MIN_AVAILABLE_MB,
+                            },
+                        },
+                        indent=2,
+                    ),
+                    newline="\n",
+                )
+                print(
+                    f"STOPPED during {self.label}: rss {rss:.0f} MB, available {available:.0f} MB",
+                    flush=True,
+                )
+                os._exit(3)
+            self._stop.wait(self.period)
+
+
 def top_k(y, p, share):
     k = int(np.ceil(share * len(y)))
     idx = np.argsort(-p, kind="stable")[:k]
@@ -279,6 +343,9 @@ def main():
     preds = {c: np.full(len(ev), np.nan) for c in CONFIGS}
     fits = []
     args.out.mkdir(parents=True, exist_ok=True)
+    partial = args.out / "partial"
+    partial.mkdir()
+    dog = Watchdog(args.out).start()
     with threadpool_limits(2):
         for c in CONFIGS:
             for f in range(FOLDS):
@@ -287,6 +354,7 @@ def main():
                 if set(inst.vehicle_id[learn]) & set(ev.vehicle_id[held]):
                     raise ValueError("Evaluated vehicle in its own training set")
                 before = memory_guard(f"{c} fold {f} start")
+                dog.reset(f"{c} fold {f}")
                 start = time.perf_counter()
                 m = fit(c, X_all[tr_rows[learn]], y_tr[learn], w_tr[learn])
                 preds[c][held] = m.predict_proba(X_all[ev_rows[held]])[:, 1]
@@ -300,16 +368,22 @@ def main():
                         "n_iter": int(np.max(est.n_iter_)),
                         **before,
                         **{f"after_{k}": v for k, v in memory_guard(f"{c} fold {f} end").items()},
+                        **dog.window(),
                     }
                 )
                 print(fits[-1], flush=True)
+                np.save(partial / f"{c}_fold{f}.npy", preds[c][held])
+                (partial / "fits.json").write_text(json.dumps(fits, indent=2), newline="\n")
                 del m
         # Determinism check: C1 with another seed on fold 0.
         learn, held = inst_fold != 0, (ev.fold == 0).to_numpy()
         memory_guard("determinism check")
+        dog.reset("determinism check")
         p_check = fit("C1", X_all[tr_rows[learn]], y_tr[learn], w_tr[learn], CHECK_SEED)
         p_check = p_check.predict_proba(X_all[ev_rows[held]])[:, 1]
         determinism = float(np.max(np.abs(p_check - preds["C1"][held])))
+        determinism_memory = dog.window()
+    dog.stop()
     if np.isnan(np.column_stack(list(preds.values()))).any():
         raise ValueError("Missing out-of-fold predictions")
     per_config = {c: metrics(ev, preds[c]) for c in CONFIGS}
@@ -349,6 +423,12 @@ def main():
             "converged_all": all(i < 1000 for i in lr_iter),
         },
         "fits": fits,
+        "determinism_check_memory": determinism_memory,
+        "memory_sampled_during_fits": {
+            "peak_rss_mb": round(dog.global_peak),
+            "min_available_mb": round(dog.global_min),
+            "sampling_period_s": dog.period,
+        },
         "total_seconds": round(time.perf_counter() - t0, 1),
         "official_validation_read": False,
         "official_test_read": False,

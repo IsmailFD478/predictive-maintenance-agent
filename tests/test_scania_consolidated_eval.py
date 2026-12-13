@@ -86,3 +86,15 @@ def test_load_features_matches_pandas(tmp_path):
     key, X = ce.load_features(tmp_path / "f.parquet", sorted(cols), batch=4)
     assert np.array_equal(X, df[sorted(cols)].to_numpy(), equal_nan=True)
     assert list(key) == list(zip(df.vehicle_id, df.pos, strict=True))
+
+
+def test_watchdog_samples_memory(tmp_path):
+    import time
+
+    dog = ce.Watchdog(tmp_path, period=0.01).start()
+    dog.reset("probe")
+    time.sleep(0.1)
+    w = dog.window()
+    dog.stop()
+    assert w["peak_rss_mb"] > 0 and w["min_available_mb"] > 0
+    assert not (tmp_path / "STOPPED.json").exists()
