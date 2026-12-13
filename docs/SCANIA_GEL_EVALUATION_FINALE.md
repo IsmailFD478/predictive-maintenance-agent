@@ -134,3 +134,40 @@ aucun accès à la validation officielle ni au test, aucun Docker, aucun push.
   final peut s'en écarter. La part d'alertes réelle est une mesure, pas une garantie.
 - Vocabulaire : dans les rapports JSON, la clé `never_repaired` désigne les véhicules **non
   réparés pendant le suivi**, et non des véhicules qui ne le seraient jamais.
+
+## 8. Entraînement final (exécuté le 13/12/2026)
+
+**Avant** : mémoire disponible mesurée à 3 210–3 217 Mo pendant 5 s (3 216 Mo au lancement).
+Avec le pic estimé (non mesuré) d'environ 1,6 Go, la réserve de 1,5 Go devait tenir. Base
+MLflow sauvegardée (`C:\IA-DEV\scania-backups\mlflow-before-final-c1-20261213`). 9/9 CSV
+conformes.
+
+**Première tentative refusée avant tout ajustement** : le contrôle « arbre de travail propre »
+a refusé de démarrer, car son propre journal avait été écrit dans `reports/` (fichier non
+suivi). Durée 4,3 s, aucune donnée d'apprentissage chargée, aucun modèle produit
+(`reports/scania-final-c1-training-refused-attempt.log`). Le journal a été déplacé hors du
+dépôt et l'entraînement relancé **une seule fois**, sans aucun changement de code, de données
+ni de paramètres.
+
+**Ajustement unique** (`python -m scania.final_model run`, journal
+`reports/scania-final-c1-training.log`) :
+
+- 19 839 véhicules (12105 n'a aucun instant d'apprentissage), 122 127 exemples, 4 502 positifs ;
+  ces effectifs sont conformes à la section 1 du protocole consolidé ;
+- 100 itérations (pas d'arrêt précoce) ; durée de l'ajustement 24,8 s, du processus 34,7 s ;
+- superviseur : pic de mémoire du processus 1 414 Mo, **minimum disponible 1 878 Mo** (réserve
+  respectée, garde-fou non déclenché) ;
+- provenance : commit `621ee14` (arbre propre), scikit-learn 1.8.0, NumPy 2.3.5, pandas 2.2.3,
+  SciPy 1.17.0, pyarrow 26.0.1, joblib 1.5.3, Python 3.12.0 ;
+- modèle : `artifacts/scania-final-c1/model.joblib` (non versionné), SHA-256
+  `75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243` ; métadonnées
+  copiées dans `reports/scania-final-c1-metadata.json` (paramètres, versions, empreintes des
+  entrées, seuil 0,657407128264385, `registered: false`, `alias: null`, `deployed: false`).
+
+**Après** : 9/9 CSV conformes ; les 33 fichiers de référence sont inchangés ; la base MLflow est
+identique à sa sauvegarde (aucun run, aucun enregistrement, aucun alias) ; le modèle V1
+déployé n'est pas modifié. Aucune lecture des véhicules réservés, de la validation officielle
+ni du test ; aucun Docker, aucun push.
+
+**Pas encore exécutés** : la préparation du holdout (étape 2 de la section 6) et l'évaluation
+unique (étape 3).

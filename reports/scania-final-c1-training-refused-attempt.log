@@ -1,0 +1,16 @@
+available before launch MB 3236
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\IA-DEV\predictive-maintenance-agent-scania\scania\final_model.py", line 195, in <module>
+    main()
+  File "C:\IA-DEV\predictive-maintenance-agent-scania\scania\final_model.py", line 189, in main
+    fit_child(a.prep, a.out)
+  File "C:\IA-DEV\predictive-maintenance-agent-scania\scania\final_model.py", line 137, in fit_child
+    provenance = check_inputs(prep)
+                 ^^^^^^^^^^^^^^^^^^
+  File "C:\IA-DEV\predictive-maintenance-agent-scania\scania\final_model.py", line 120, in check_inputs
+    raise PermissionError("Working tree not clean; commit the frozen code first")
+PermissionError: Working tree not clean; commit the frozen code first
+Final training stopped: {'returncode': 1, 'seconds': 4.3, 'peak_tree_rss_mb': 164, 'min_available_mb': 2998, 'breach': None}
+EXIT 1

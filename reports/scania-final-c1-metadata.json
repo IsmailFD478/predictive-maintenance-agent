@@ -1,0 +1,80 @@
+{
+  "git": {
+    "commit": "621ee145d459cb46f0406574fee152545a65fdb0",
+    "dirty": false
+  },
+  "preparation_manifest_sha256": "6be59e7c0fe6045da36e819c6fd72e5201d073e0520d08617ba5617459495ba4",
+  "preparation_outputs_sha256": {
+    "evaluation.parquet": "c4b30ced03421dbd3abd1ed85bbbf6939b087ce141e9c31f69f77dc7b54355f4",
+    "features.parquet": "9d21622fdabff09168a5c816c5eca81e554eed217e29835d0c2298a8decf48e5",
+    "folds.csv": "3f4f37beef6a8342ca8c27c7c4b885167abf3ca6d20f24ba3e5f1ce00a24f9d4",
+    "instants.parquet": "b88eb7eecda0d8b6b094d0b329f3180c07e334fc0cfe37a15ecc5342d3b219c8",
+    "quality.json": "35b3f25505551da5fced1747fc232d904311cbedfab08fa890944c79fbcb3695",
+    "v1_check.json": "abdb4daec4afa6c309134fed9d572b774602d21e4f4f44419fb6065ec1d03a32"
+  },
+  "sources_sha256": {
+    "train_operational_readouts.csv": "e01cb0bd87dfab4c9dbad215d51d81282fc0d413be96d6f819ea872fb7a3c715",
+    "train_tte.csv": "d8c2379ed7c95a575dd869730b2b3b96d660317f49e57de300518ff3b08d53a5"
+  },
+  "freeze_document_sha256": "0515d24e5b06992804f28dd16f03cc8c40fa2d80847e90933eef1053734de805",
+  "finalization_report_sha256": "807f8b00aacb9f0ce39fb9bde0460ab0af179094bd380252817bfbc0e86c8db8",
+  "training": {
+    "vehicles": 19839,
+    "examples": 122127,
+    "positives": 4502,
+    "rule": "L0 instants, vehicle weight 1/included, x n/(2 n_c) raw counts",
+    "fit_seconds": 24.8
+  },
+  "command": "C:\\IA-DEV\\predictive-maintenance-agent-scania\\scania\\final_model.py fit --prep data\\processed\\scania-dev-consolidated --out artifacts\\scania-final-c1",
+  "candidate": "C1",
+  "pipeline": "Pipeline(steps=[('simpleimputer', SimpleImputer(keep_empty_features=True)),\n                ('histgradientboostingclassifier',\n                 HistGradientBoostingClassifier(early_stopping=False,\n                                                l2_regularization=1,\n                                                max_leaf_nodes=15,\n                                                random_state=42))])",
+  "estimator_params": {
+    "categorical_features": "'from_dtype'",
+    "class_weight": "None",
+    "early_stopping": "False",
+    "interaction_cst": "None",
+    "l2_regularization": "1",
+    "learning_rate": "0.1",
+    "loss": "'log_loss'",
+    "max_bins": "255",
+    "max_depth": "None",
+    "max_features": "1.0",
+    "max_iter": "100",
+    "max_leaf_nodes": "15",
+    "min_samples_leaf": "20",
+    "monotonic_cst": "None",
+    "n_iter_no_change": "10",
+    "random_state": "42",
+    "scoring": "'loss'",
+    "tol": "1e-07",
+    "validation_fraction": "0.1",
+    "verbose": "0",
+    "warm_start": "False"
+  },
+  "n_iter": 100,
+  "columns": 422,
+  "columns_sha256": "881f677f5b6c331013859dd5d216868fbe03378ddfd6f66c6e33e921045569b1",
+  "threshold": 0.657407128264385,
+  "alert_budget_dev": 0.1,
+  "output": "risk score, no calibration",
+  "versions": {
+    "python": "3.12.0",
+    "scikit-learn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "pyarrow": "26.0.1",
+    "joblib": "1.5.3"
+  },
+  "model_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243",
+  "registered": false,
+  "alias": null,
+  "deployed": false,
+  "supervisor": {
+    "returncode": 0,
+    "seconds": 34.7,
+    "peak_tree_rss_mb": 1414,
+    "min_available_mb": 1878,
+    "breach": null
+  }
+}

@@ -1,0 +1,3 @@
+available before launch MB 3216
+{"training": {"vehicles": 19839, "examples": 122127, "positives": 4502, "rule": "L0 instants, vehicle weight 1/included, x n/(2 n_c) raw counts", "fit_seconds": 24.8}, "n_iter": 100, "model_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243", "supervisor": {"returncode": 0, "seconds": 34.7, "peak_tree_rss_mb": 1414, "min_available_mb": 1878, "breach": null}}
+EXIT 0
