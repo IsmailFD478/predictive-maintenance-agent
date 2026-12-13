@@ -1,0 +1,38 @@
+2026/12/13 14:24:59 INFO mlflow.tracking.fluent: Experiment with name 'scania-risk48-age-ablation' does not exist. Creating a new experiment.
+A_seed42 {"average_precision": 0.07230821235472651, "roc_auc": 0.674315622379298, "seconds": 11.6}
+B_seed42 {"average_precision": 0.07447564233793863, "roc_auc": 0.6542994489037979, "seconds": 10.9}
+A_seed1 {"average_precision": 0.054941213195470684, "roc_auc": 0.6632322990295915, "seconds": 10.9}
+B_seed1 {"average_precision": 0.05974782676828205, "roc_auc": 0.6579968851084221, "seconds": 10.5}
+A_seed2 {"average_precision": 0.07044149159320673, "roc_auc": 0.6915673295794896, "seconds": 10.8}
+B_seed2 {"average_precision": 0.06186357938514524, "roc_auc": 0.6627500898526417, "seconds": 9.1}
+A_seed3 {"average_precision": 0.05789383773017727, "roc_auc": 0.6422262489517192, "seconds": 7.6}
+B_seed3 {"average_precision": 0.06373164983108884, "roc_auc": 0.6531343596501737, "seconds": 8.1}
+A_seed4 {"average_precision": 0.06553897408581923, "roc_auc": 0.6496810231220799, "seconds": 8.4}
+B_seed4 {"average_precision": 0.0701131838213741, "roc_auc": 0.6587546423864862, "seconds": 8.5}
+{
+  "reproduction_of_registered_A": {
+    "max_abs_diff": 0.0,
+    "tolerance": 1e-09,
+    "reproduced": true
+  },
+  "delta_ap_B_minus_A": {
+    "point": 0.0021674299832121213,
+    "ci95": [
+      -0.01987947661442315,
+      0.023894678101222967
+    ],
+    "resamples": 1000,
+    "verdict": "inconclusive"
+  },
+  "sensitivity_delta_ap_point_by_seed": {
+    "1": 0.004806613572811369,
+    "2": -0.008577912208061492,
+    "3": 0.0058378121009115685,
+    "4": 0.004574209735554877
+  }
+}
+
+real	1m52.163s
+user	0m0.015s
+sys	0m0.015s
+exit=0

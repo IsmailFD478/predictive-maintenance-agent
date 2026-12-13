@@ -216,3 +216,68 @@ mémoire compatible avec 8 Go ; expérience MLflow distincte (`scania-risk48-age
 aucun modèle enregistré ni promu, aucune sélection v1/v2 modifiée ; sorties dans un nouveau
 dossier `artifacts/scania-age-ablation/` qui refuse l'écrasement. Exécution seulement après
 accord explicite.
+
+## 7. Résultats de la comparaison A/B (exécutée le 13/12/2026)
+
+Exécution selon la section 6, règle d'interprétation corrigée et commitée **avant**
+l'exécution (commit `492f236`). Script [`scania/age_ablation.py`](../scania/age_ablation.py),
+durée 1 min 52 s, deux threads. Résultats : `artifacts/scania-age-ablation/summary.json`,
+copie identique [`reports/scania-age-ablation.json`](../reports/scania-age-ablation.json),
+journal `reports/scania-age-ablation.log`. Expérience MLflow `scania-risk48-age-ablation`
+(11 runs : 10 ajustements + résumé), base MLflow sauvegardée avant exécution hors du dépôt.
+Aucun modèle enregistré ni promu ; registre inchangé (`scania-risk48` v1,
+`scania-risk48-v2` v1, aucun alias) ; données, modèles et sélections v1/v2 inchangés
+(empreintes vérifiées). Docker n'a pas été démarré.
+
+**Contrôle de reproduction** : A (graine 42) reproduit les prédictions de validation du
+modèle v1 enregistré avec un écart maximal de **0** (tolérance 1e-9).
+
+**Résultat principal (graine 42, 5 046 véhicules, 136 positifs)**
+
+| | A (avec `age`, `history_count`) | B (sans) |
+|---|---|---|
+| AP | 0,0723 | 0,0745 |
+| ROC AUC | 0,674 | 0,654 |
+| Vrais positifs dans les top 1 / 5 / 10 / 20 % | 8 / 17 / 33 / 55 | 8 / 19 / 33 / 50 |
+| Corrélation de Spearman score–`age` | 0,43 | 0,38 |
+| AP en échantillon (pondérée, indicatif) | 0,677 | 0,698 |
+
+ΔAP = AP(B) − AP(A) = **+0,0022**, IC 95 % **[−0,0199 ; +0,0239]** (1 000 tirages
+appariés) → **non concluant**. Cette expérience ne montre ni que B est meilleur, ni que B est
+équivalent à A, ni que B n'est pas moins bon : des écarts d'environ ±0,02 d'AP dans un sens
+comme dans l'autre restent compatibles avec les données.
+
+**Sensibilité aux graines (non décisionnelle)** : ΔAP ponctuel = +0,0048, −0,0086,
++0,0058, +0,0046 pour les graines 1 à 4 (signe variable).
+
+| Graines 42, 1, 2, 3, 4 | AP moyenne (écart-type) | min – max | ROC AUC moyenne |
+|---|---|---|---|
+| A | 0,0642 (0,0076) | 0,0549 – 0,0723 | 0,664 |
+| B | 0,0660 (0,0061) | 0,0597 – 0,0745 | 0,657 |
+
+**Constats (prouvés sur ces exécutions)**
+
+- La graine ne change, dans cette configuration, que le tirage interne de l'arrêt précoce
+  (10 % des lignes retirées) : elle fait varier l'AP de A de 0,055 à 0,072, soit une
+  amplitude **plus grande que l'écart A/B**. La graine 3 s'arrête à 84 itérations.
+- L'AP 0,0723 du modèle v1 est la **plus élevée des cinq graines** de A. La graine 42 avait
+  été fixée avant l'entraînement initial (pas de sélection sur la graine), mais ce chiffre
+  est instable : réentraîné avec une autre graine, le même modèle donne en moyenne 0,064.
+- **Sans les colonnes explicites, le score reste corrélé à l'âge** (Spearman 0,38 à 0,51
+  pour B, contre 0,43 à 0,52 pour A) : l'information d'âge reste disponible implicitement,
+  probablement via les compteurs cumulatifs (hypothèse).
+
+**Lecture pour l'hypothèse du raccourci lié à l'âge** : **ouverte**. Le résultat est non
+concluant, et retirer `age`/`history_count` ne retire pas la dépendance du score à l'âge :
+cette expérience ne pouvait donc pas, à elle seule, tester l'hypothèse. Un test plus direct
+passe par la construction des exemples (expérience séparée), ou par une neutralisation de
+l'âge implicite, à définir.
+
+**Limites** : une seule configuration de modèle ; 136 positifs ; validation officielle
+utilisée à nouveau (risque de sur-ajustement des choix à cet ensemble) ; métriques par
+classe sur 14 à 76 positifs ; l'AP en échantillon n'est pas une mesure de généralisation.
+
+**Conséquences pour la suite (propositions, non exécutées)** : rapporter désormais les
+performances sur plusieurs graines (moyenne et dispersion) plutôt qu'une seule ; traiter
+l'arrêt précoce interne tiré par ligne dans une expérience séparée ; tester ensuite la
+construction des exemples, un seul facteur à la fois.
