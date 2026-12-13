@@ -55,12 +55,63 @@ MIN_AVAILABLE_MB = 1500
 EXPERIMENT = "scania-risk48-dev-consolidated"
 
 
-def make_model(name: str, seed: int = SEED):
-    """Fixed configurations; class_weight=None everywhere (weights passed explicitly)."""
+class BlockMedianImputer:
+    """SimpleImputer(strategy="median", keep_empty_features=True) fitted on column blocks.
+
+    Column medians are independent, so fitting the same SimpleImputer on blocks of columns
+    gives the same statistics and the same output (tested bit for bit) while the temporary
+    masked-sort memory of np.ma.median is bounded by one block instead of the whole matrix.
+    Transformation is done in place on the caller's (private) array.
+    """
+
+    def __init__(self, block: int = 40):
+        self.block = block
+
+    def get_params(self, deep=True):
+        return {"block": self.block}
+
+    def set_params(self, **params):
+        self.block = params.get("block", self.block)
+        return self
+
+    def _blocks(self, n):
+        return [slice(i, min(i + self.block, n)) for i in range(0, n, self.block)]
+
+    def fit(self, X, y=None):
+        X = np.asarray(X)
+        self.parts_ = [
+            SimpleImputer(strategy="median", keep_empty_features=True).fit(X[:, s])
+            for s in self._blocks(X.shape[1])
+        ]
+        self.statistics_ = np.concatenate([p.statistics_ for p in self.parts_])
+        self.n_features_in_ = X.shape[1]
+        return self
+
+    def transform(self, X):
+        X = np.asarray(X)
+        if X.dtype != np.float64 or X.shape[1] != self.n_features_in_:
+            raise ValueError("Expected the float64 matrix seen in fit")
+        for s, part in zip(self._blocks(X.shape[1]), self.parts_, strict=True):
+            X[:, s] = part.transform(X[:, s])
+        return X
+
+    def fit_transform(self, X, y=None):
+        return self.fit(X).transform(X)
+
+
+def make_model(name: str, seed: int = SEED, low_copy: bool = False):
+    """Fixed configurations; class_weight=None everywhere (weights passed explicitly).
+
+    low_copy (amendment, LR only): median imputation fitted by column blocks and applied in
+    place, standardisation in place; same statistics, solver, precision and parameters,
+    identical results (tested).
+    """
     if name == "LR":
         return make_pipeline(
-            SimpleImputer(strategy="median", keep_empty_features=True),
-            StandardScaler(),
+            BlockMedianImputer()
+            if low_copy
+            else SimpleImputer(strategy="median", keep_empty_features=True),
+            StandardScaler(copy=not low_copy),
             LogisticRegression(C=1.0, solver="lbfgs", max_iter=1000),
         )
     params = {
@@ -94,8 +145,8 @@ def fit_weights(vehicle_weight, y) -> np.ndarray:
     return np.asarray(vehicle_weight, dtype=float) * (len(y) / (2 * counts))[y]
 
 
-def fit(name, X, y, w, seed=SEED):
-    m = make_model(name, seed)
+def fit(name, X, y, w, seed=SEED, low_copy=False):
+    m = make_model(name, seed, low_copy)
     m.fit(X, y, **{f"{m.steps[-1][0]}__sample_weight": fit_weights(w, y)})
     return m
 

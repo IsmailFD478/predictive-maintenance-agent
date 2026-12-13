@@ -315,3 +315,56 @@ l'arrêt ; une nouvelle exécution écrira dans un autre dossier (`--out`), sans
 disponible : au moins ≈ 2,1 Go pour le processus (valeur atteinte, non finale) plus la réserve
 de 1,5 Go, soit **au moins ≈ 4 Go disponibles au départ**, sans garantie puisque le pic de LR
 reste inconnu.
+
+## 11. Amendement d'exécution (enregistré le 13/12/2026, avant toute relance)
+
+**La question scientifique ne change pas** : mêmes configurations LR, C1 et R (paramètres,
+solveur lbfgs, précision float64), mêmes exemples L0, plis, poids explicites communs,
+ensemble d'évaluation figé, métriques, comparaisons corrigées et règle de sélection (sections
+3 à 5 et 8). Seule l'exécution change, pour tenir dans la mémoire disponible.
+
+1. **Ordre** : C1 (plis 0 à 4), puis le contrôle de déterminisme de C1 (graine 1, pli 0), puis
+   R (plis 0 à 4), puis LR (plis 0 à 4). Ainsi, les résultats de C1 et R sont conservés même
+   si LR ne peut pas être ajusté.
+2. **Un processus par ajustement** (`python -m scania.consolidated_run fit …`), qui charge
+   uniquement les lignes de caractéristiques nécessaires à ce pli et enregistre
+   immédiatement ses prédictions (`<config>_fold<f>_seed<s>.npz` et `.json`). La mémoire est
+   rendue au système entre deux ajustements ; une relance reprend après le dernier ajustement
+   terminé, sans le refaire.
+3. **Superviseur** (`python -m scania.consolidated_run run`) : il lance les ajustements un
+   par un (deux threads au plus) et mesure toutes les 0,2 s la mémoire de l'arbre de processus
+   de l'ajustement et la mémoire disponible sur la machine. Si moins de **1,5 Go** restent
+   disponibles (ou si l'ajustement dépasse 6 Go), il arrête l'ajustement en cours. Il
+   enregistre ses mesures (`supervisor.json`) après chaque ajustement et à l'arrêt, donc
+   aussi en cas d'arrêt.
+4. **Réduction des copies pour LR, sans changer le solveur, la précision ni les paramètres.**
+   Le profilage de la mémoire sur des données fictives a montré que l'essentiel du coût ne
+   venait ni de la standardisation (≈ 1,1 fois la taille des données) ni du solveur (≈ 0,1
+   fois), mais du calcul des médianes par `SimpleImputer`, qui masque puis trie toute la
+   matrice (≈ 3,4 fois la taille des données). Modifications :
+   - les médianes sont calculées par `SimpleImputer(strategy="median",
+     keep_empty_features=True)` **identique**, appliqué par blocs de 40 colonnes : les médianes
+     étant indépendantes d'une colonne à l'autre, statistiques et sortie sont **identiques au
+     bit près** (test sur données fictives, avec une colonne entièrement vide et des effectifs
+     pairs et impairs) ; le remplacement des valeurs manquantes se fait sur place ;
+   - `StandardScaler(copy=False)` : standardisation sur place, mêmes valeurs ;
+   - test sur données fictives : coefficients et prédictions de LR **identiques** à la
+     configuration d'origine, même solveur et mêmes paramètres ; mémoire allouée pendant
+     l'ajustement réduite (sous 1,5 fois la taille des données, contre plus de 3 fois).
+   C1 et R ne sont pas modifiés (test : configurations identiques).
+5. **Si LR reste impossible**, cette limite sera rapportée : sa configuration ne sera pas
+   remplacée, et le résumé sera marqué **incomplet** (`complete: false`, ajustements
+   manquants listés). Les métriques de C1 et R et la comparaison R − C1 seront rapportées,
+   mais **aucune sélection** ne sera faite et la comparaison ne sera pas présentée comme
+   terminée.
+
+**Résultats** : dans un nouveau dossier, `artifacts/scania-dev-consolidated-run2/` (celui de la
+première exécution, qui garde la trace de l'arrêt, n'est pas réutilisé). Le résumé
+(`summarize`) n'est produit qu'à la fin ; les runs MLflow ne sont enregistrés qu'à ce
+moment-là, base sauvegardée avant.
+
+**Estimation (non mesurée)** par ajustement : C1 et R ≈ 0,8 à 0,9 Go (lignes du pli 315 Mo,
+copie de l'imputation moyenne 315 Mo, discrétisation 40 Mo, bibliothèques ≈ 160 Mo) ; LR
+≈ 0,9 à 1 Go (lignes du pli, médianes par blocs ≈ 100 Mo, standardisation ≈ 350 Mo
+temporaires). Avec ≈ 3,3 Go disponibles, il devrait rester plus de 2 Go pendant chaque
+ajustement ; les mesures réelles seront rapportées.
