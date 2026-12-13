@@ -1,0 +1,88 @@
+"""Demonstration UI and frozen demonstration set (no model, no holdout)."""
+
+import json
+from pathlib import Path
+
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+
+from scania.api import create_app
+from scania.demo import PER_CATEGORY, choose
+from tests.test_scania_api_c1 import REQ, bundle
+
+STATIC = Path(__file__).resolve().parents[1] / "scania" / "static"
+
+
+def client(tmp_path, demo=None):
+    return TestClient(create_app(bundle(0.5), "1", tmp_path / "o.db", demo or tmp_path / "none"))
+
+
+def test_ui_served_with_notice_and_strict_headers(tmp_path):
+    with client(tmp_path) as c:
+        r = c.get("/ui")
+        assert r.status_code == 200 and "default-src 'self'" in r.headers["content-security-policy"]
+        assert "Score non calibré, ce n'est pas une probabilité" in r.text
+        assert "servi à l'entraînement" in r.text
+        assert c.get("/ui/app.js").status_code == 200 and c.get("/ui/style.css").status_code == 200
+
+
+def test_ui_never_stores_or_embeds_tokens():
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    for bad in ("localStorage", "sessionStorage", "document.cookie", "console.", "?token"):
+        assert bad not in js
+    html = (STATIC / "ui.html").read_text(encoding="utf-8")
+    assert 'type="password"' in html and "value=" not in html.split("agent-token")[1][:80]
+
+
+def test_demo_endpoints_check_manifest_hash(tmp_path):
+    demo = tmp_path / "demo"
+    (demo / "vehicles").mkdir(parents=True)
+    path = demo / "vehicles" / "1.json"
+    path.write_text(json.dumps(REQ))
+    import hashlib
+
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    (demo / "manifest.json").write_text(json.dumps({"notice": "n", "vehicles": [
+        {"vehicle_id": 1, "payload_sha256": sha}]}))
+    with client(tmp_path, demo) as c:
+        assert c.get("/demo/vehicles").json()["vehicles"][0]["vehicle_id"] == 1
+        assert c.get("/demo/vehicles/1").json() == REQ
+        assert c.get("/demo/vehicles/2").status_code == 404
+        path.write_text(json.dumps({**REQ, "vehicle_id": 9}))
+        assert c.get("/demo/vehicles/1").status_code == 500
+
+
+def test_status_endpoint_is_read_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("SCANIA_WRITE_TOKEN", "agent-test-token")
+    with client(tmp_path) as c:
+        assert c.get("/gmao-mock/drafts/" + "0" * 64).status_code == 404
+        assert c.get("/gmao-mock/drafts/bad").status_code == 404
+        d = c.post("/agent/proposals", json={**REQ, "constraints": {}},
+                   headers={"x-write-token": "agent-test-token"}).json()["proposal"]
+        s = c.get(f"/gmao-mock/drafts/{d['draft_id']}").json()
+        assert s["work_order"] is None and s["draft"]["status"] == "PENDING_HUMAN_APPROVAL"
+        assert c.get(f"/gmao-mock/drafts/{d['draft_id']}").json()["work_order"] is None
+
+
+def test_choose_is_fixed_and_refuses_reserved():
+    ev = pd.DataFrame({"vehicle_id": range(60), "pos": [3] * 60,
+                       "repaired": [1] * 40 + [0] * 20, "target": [1] * 20 + [0] * 40})
+    a, b = choose(ev, set()), choose(ev, set())
+    assert a.vehicle_id.tolist() == b.vehicle_id.tolist()
+    assert (a.category.value_counts() == PER_CATEGORY).all() and len(a) == 3 * PER_CATEGORY
+    with pytest.raises(ValueError):
+        choose(ev, {0})
+
+
+MANIFEST = Path(__file__).resolve().parents[1] / "data/processed/scania-demo/manifest.json"
+
+
+@pytest.mark.skipif(not MANIFEST.exists(), reason="demonstration set not built")
+def test_real_demo_set_has_no_reserved_vehicle():
+    from scania.holdout_v1 import reserved_ids
+
+    m = json.loads(MANIFEST.read_text())
+    ids = {v["vehicle_id"] for v in m["vehicles"]}
+    assert len(ids) == 6 and not ids & set(reserved_ids())
+    assert all(v["training_vehicle"] for v in m["vehicles"]) and m["sources_unchanged_after"]

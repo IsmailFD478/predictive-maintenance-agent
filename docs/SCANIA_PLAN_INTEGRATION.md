@@ -337,5 +337,113 @@ Les règles existantes sont inchangées :
 imputeur ajusté sans noms de colonnes. Les colonnes sont réindexées dans l'ordre du modèle ;
 le test de cohérence montre des scores identiques. Le comportement est le même qu'avec V1.
 
-**Reste à faire** : la page `/ui` et le jeu de démonstration (étapes 3 et 4), puis
-l'import Docker et la recette (étape 5, avec accord).
+**Reste à faire** : la page `/ui` et le jeu de démonstration (section 9), puis l'import
+Docker et la recette (étape 5, avec accord).
+
+## 9. Page `/ui` et jeu de démonstration (14/12/2026, sans Docker ni déploiement)
+
+Le service actuel et le modèle par défaut (V1) sont inchangés. Il n'y a eu ni entraînement, ni
+accès au holdout, ni Docker.
+
+**Jeu de démonstration** (`python -m scania.demo build`) :
+
+- Sortie dans `data/processed/scania-demo/`, non versionnée. Le script refuse d'écraser un
+  dossier existant et vérifie la réserve mémoire avant de démarrer.
+- 6 véhicules de l'ensemble d'évaluation de développement (`scania-dev-consolidated`), tirés
+  avec la graine 20261225, 2 par catégorie :
+  - réparé dans les 48 pas : 2745, 29151 ;
+  - réparé plus tard : 9495, 33023 ;
+  - non réparé pendant le suivi : 13414, 29118.
+- Relevés bruts jusqu'à l'instant évalué ; 0 véhicule réservé (vérifié à la construction et
+  par un test) ; sources vérifiées inchangées après la construction.
+- **Ces véhicules ont servi à l'entraînement du modèle final** : la démonstration vérifie le
+  fonctionnement, pas la performance. La page l'indique.
+- Point à signaler : la construction (48 s) a été lancée avec 1 333 Mo disponibles, sous la
+  réserve de 1,5 Go. Le contrôle mémoire a été ajouté au script après coup. Le jeu n'a pas
+  été reconstruit.
+
+**API**, ajouts en lecture seule :
+
+- `GET /demo/vehicles` : manifeste du jeu de démonstration ;
+- `GET /demo/vehicles/{id}` : requête d'un véhicule, refusée si son empreinte diffère du
+  manifeste ;
+- `GET /gmao-mock/drafts/{id}` : statut du brouillon et de l'ordre de travail (`null` avant
+  approbation) ;
+- `GET /ui`, `/ui/app.js`, `/ui/style.css` : page servie avec une CSP stricte (`'self'`
+  uniquement, sans script ni style en ligne), `nosniff`, `no-referrer` et `no-store`.
+
+**Page `/ui`**, en français :
+
+- choix d'un véhicule de démonstration et résumé de son historique (pas de temps anonymisés,
+  pas des heures) ;
+- score de risque, seuil figé, alerte, nom et version du modèle, `RESEARCH_ONLY`, et la
+  mention « Score non calibré, ce n'est pas une probabilité » ;
+- proposition d'inspection à partir de créneaux et d'une date limite **saisis manuellement**,
+  sans conversion des 48 pas en heures ;
+- tâche : « le technicien détermine la cause et les pièces ». Aucun diagnostic physique n'est
+  déduit des variables anonymisées ;
+- validation par un approbateur et consultation du statut de l'ordre ;
+- rappel des limites de l'évaluation finale.
+
+**Jetons** : ils sont saisis dans des champs de type mot de passe et gardés uniquement en
+mémoire. Ils ne sont écrits ni dans le stockage du navigateur ni dans un cookie, ne figurent
+dans aucune URL ni aucun journal, et aucun jeton n'est intégré au code.
+
+**Tests automatisés** (`tests/test_scania_ui.py`, 6 tests) :
+
+- en-têtes de la page et mentions obligatoires ;
+- absence de stockage navigateur, de cookie et de journalisation dans le JavaScript ;
+- contrôle d'empreinte des véhicules de démonstration ;
+- statut en lecture seule, sans ordre avant approbation ;
+- tirage figé et refus d'un véhicule réservé ;
+- absence de véhicule réservé dans le jeu réel.
+
+Résultats : **tous les tests SCANIA réussissent (147)** et `ruff check scania tests` ne
+signale aucune erreur.
+
+**Vérification réelle dans le navigateur intégré** (14/12/2026). Elle est distincte des tests
+automatisés.
+
+Conditions :
+
+- API locale de test sur `127.0.0.1:8765`, avec la sélection C1 ;
+- base GMAO temporaire hors dépôt ;
+- jetons jetables générés pour la session, hors dépôt ;
+- 2 836 Mo disponibles au départ.
+
+Le service actuel n'a pas été touché, la base MLflow est restée inchangée (empreinte
+vérifiée) et le serveur de test a été arrêté ensuite.
+
+Sur ordinateur :
+
+- chargement de la page et du modèle `scania-risk48-c1-final v1` ;
+- véhicule 2745 : score 0,619, sous le seuil, « surveillance » ;
+- véhicule 29151 : score 0,791, au-dessus du seuil 0,657407 ;
+- refus de la proposition sans jeton (message dans la page) et avec un jeton invalide (403) ;
+- proposition « Inspection à examiner » sur le créneau saisi, statut « En attente de
+  validation humaine », **0 ordre de travail dans la base** ;
+- jeton de l'agent refusé comme approbateur (403) ;
+- validation par l'approbateur : ordre `MOCK-68daa7c51b3967d4` ouvert, approbateur
+  `DEMO_APPROVER` (identifié par le serveur) ;
+- statut consulté.
+
+Sur mobile (375 × 812) :
+
+- aucun débordement horizontal ;
+- champs de jeton vides après rechargement ;
+- même parcours : proposition, puis validation qui renvoie le même ordre (idempotence :
+  1 brouillon, 1 ordre).
+
+Contrôles complémentaires :
+
+- stockage local et de session vides, aucun cookie ;
+- aucun jeton dans les URL de ressources ni dans le journal du serveur ;
+- aucune violation CSP dans la console. Les seules erreurs sont les deux réponses 403
+  provoquées volontairement.
+
+Les styles et les scripts sont bien appliqués. Le rendu n'a été vérifié qu'avec le moteur
+du navigateur intégré (Chromium) ; aucun autre navigateur n'a été testé.
+
+**Limites de la suite complète** : inchangées depuis la section 8 (`psycopg`, `paho` et
+`torch` absents ; `postgres_password` requis par l'ancienne chaîne synthétique). **La suite
+complète du dépôt n'est pas validée dans cet environnement.**

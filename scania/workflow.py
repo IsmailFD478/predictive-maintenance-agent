@@ -157,6 +157,19 @@ class Store:
         # Replaying an approved proposal returns its current (approved) state.
         return {"draft_id": key, **json.loads(stored)}
 
+    def get(self, key):
+        """Current state of a draft and its work order, if one exists (read-only)."""
+        with self.connect() as c:
+            row = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()
+            if not row:
+                raise KeyError(key)
+            order = c.execute("SELECT payload FROM orders WHERE draft_id=?", (key,)).fetchone()
+        return {
+            "draft_id": key,
+            "draft": json.loads(row[0]),
+            "work_order": json.loads(order[0]) if order else None,
+        }
+
     def _mark_approved(self, c, key, order):
         p = json.loads(c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()[0])
         if p.get("status") != "APPROVED":

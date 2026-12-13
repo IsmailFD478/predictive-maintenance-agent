@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Maintenance prédictive SCANIA — prototype de recherche</title>
+  <link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div>
+        <p class="eyebrow">Composant X · véhicules SCANIA</p>
+        <h1>Maintenance prédictive</h1>
+      </div>
+      <div class="badges" aria-label="Statut du système">
+        <span class="badge badge-warn" id="model-status">RESEARCH_ONLY</span>
+        <span class="badge">GMAO simulée</span>
+        <span class="badge badge-model" id="model-badge">Modèle : chargement…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="notice" id="demo-notice" role="note">
+      Les véhicules proposés ont servi à l'entraînement du modèle : cette démonstration vérifie
+      le fonctionnement de l'application, pas sa performance.
+    </p>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="h-vehicle">
+        <h2 id="h-vehicle"><span class="step">1</span>Véhicule de démonstration</h2>
+        <label for="vehicle">Véhicule</label>
+        <select id="vehicle"><option value="">Chargement…</option></select>
+        <dl class="facts" id="history" hidden>
+          <div><dt>Relevés transmis</dt><dd id="f-readouts"></dd></div>
+          <div><dt>Premier relevé</dt><dd id="f-first"></dd></div>
+          <div><dt>Dernier relevé</dt><dd id="f-last"></dd></div>
+          <div><dt>Variables anonymisées</dt><dd id="f-sensors"></dd></div>
+          <div><dt>Manquantes au dernier relevé</dt><dd id="f-missing"></dd></div>
+        </dl>
+        <p class="muted small" id="f-context" hidden></p>
+        <p class="muted small">Les instants sont des pas de temps anonymisés, pas des heures.</p>
+        <button type="button" id="btn-score" class="primary" disabled>Calculer le score</button>
+      </section>
+
+      <section class="card" aria-labelledby="h-score" aria-live="polite">
+        <h2 id="h-score"><span class="step">2</span>Score de risque</h2>
+        <p class="calib" role="note">Score non calibré, ce n'est pas une probabilité.</p>
+        <div id="score-empty" class="empty">Sélectionnez un véhicule puis calculez le score.</div>
+        <div id="score-box" hidden>
+          <div class="score-row">
+            <div>
+              <div class="score-label">Score de risque</div>
+              <div class="score" id="s-value"></div>
+            </div>
+            <div id="s-alert" class="chip"></div>
+          </div>
+          <div class="gauge" aria-hidden="true">
+            <div class="gauge-fill" id="s-fill"></div>
+            <div class="gauge-mark" id="s-mark"></div>
+          </div>
+          <div class="gauge-legend"><span>0</span><span id="s-threshold-label"></span><span>1</span></div>
+          <dl class="facts">
+            <div><dt>Seuil figé</dt><dd id="s-threshold"></dd></div>
+            <div><dt>Modèle</dt><dd id="s-model"></dd></div>
+            <div><dt>Statut</dt><dd id="s-status"></dd></div>
+            <div><dt>Instant évalué</dt><dd id="s-step"></dd></div>
+          </dl>
+          <p class="warn" id="s-incomplete" hidden>
+            Données incomplètes : l'agent proposera une revue des données plutôt qu'une inspection.
+          </p>
+        </div>
+      </section>
+
+      <section class="card wide" aria-labelledby="h-plan">
+        <h2 id="h-plan"><span class="step">3</span>Proposition d'inspection</h2>
+        <p class="muted">
+          Disponibilités saisies manuellement pour la démonstration. Aucune conversion des
+          48 pas de temps en heures ou en jours : le délai et les créneaux sont des choix humains.
+        </p>
+        <div class="slots" id="slots"></div>
+        <button type="button" id="btn-add-slot" class="ghost">Ajouter un créneau</button>
+        <div class="row">
+          <div>
+            <label for="minutes">Durée d'inspection (minutes)</label>
+            <input id="minutes" type="number" min="1" max="1440" value="60">
+          </div>
+          <div>
+            <label for="deadline">Date limite (saisie humaine)</label>
+            <input id="deadline" type="datetime-local">
+          </div>
+          <div>
+            <label for="agent-token">Jeton de l'agent (droit de proposition)</label>
+            <input id="agent-token" type="password" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <button type="button" id="btn-propose" class="primary" disabled>Préparer la proposition</button>
+        <div id="proposal" class="result" hidden>
+          <dl class="facts">
+            <div><dt>Action proposée</dt><dd id="p-action"></dd></div>
+            <div><dt>Planification</dt><dd id="p-plan"></dd></div>
+            <div><dt>Créneau</dt><dd id="p-slot"></dd></div>
+            <div><dt>Tâche</dt><dd id="p-task"></dd></div>
+            <div><dt>Pièces</dt><dd>À évaluer par le technicien</dd></div>
+            <div><dt>Statut</dt><dd id="p-status"></dd></div>
+            <div><dt>Référence du brouillon</dt><dd class="mono" id="p-draft"></dd></div>
+          </dl>
+          <p class="muted small">Aucun diagnostic physique n'est déduit des variables anonymisées.
+            Aucun ordre de travail n'est créé à cette étape.</p>
+        </div>
+      </section>
+
+      <section class="card wide" aria-labelledby="h-approve">
+        <h2 id="h-approve"><span class="step">4</span>Validation humaine</h2>
+        <p class="muted">Seul un approbateur déclaré peut transformer la proposition en ordre de
+          travail. Le nom enregistré est celui identifié par le serveur à partir de son jeton.</p>
+        <div class="row">
+          <div>
+            <label for="approver-token">Jeton de l'approbateur (droit de validation)</label>
+            <input id="approver-token" type="password" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" id="btn-approve" class="primary" disabled>Valider la proposition</button>
+          <button type="button" id="btn-status" class="ghost" disabled>Consulter le statut</button>
+        </div>
+        <div id="order" class="result" hidden>
+          <dl class="facts">
+            <div><dt>Statut du brouillon</dt><dd id="o-draft"></dd></div>
+            <div><dt>Ordre de travail</dt><dd id="o-order"></dd></div>
+            <div><dt>Approbateur</dt><dd id="o-approver"></dd></div>
+            <div><dt>Validé le</dt><dd id="o-date"></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card wide limits" aria-labelledby="h-limits">
+        <h2 id="h-limits">Limites à connaître</h2>
+        <ul>
+          <li>Évaluation finale unique sur 3 710 véhicules réservés : environ 11 % d'alertes,
+            environ 1 alerte sur 9 suivie d'une réparation dans les 48 pas, environ 4 réparations
+            sur 10 signalées.</li>
+          <li>Le seuil correspond à 10 % d'alertes visées sur les données de développement :
+            convention de démonstration, sans garantie sur de nouvelles données.</li>
+          <li>Le score classe les véhicules ; il n'est pas calibré et n'est pas une probabilité
+            de panne ni une durée de vie restante.</li>
+          <li>Résultats établis pour un instant par véhicule, pas pour une surveillance continue.</li>
+          <li>Aucune intervention sans validation humaine ; GMAO simulée, prototype de recherche.</li>
+        </ul>
+      </section>
+    </div>
+
+    <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+  </main>
+  <script src="/ui/app.js"></script>
+</body>
+</html>

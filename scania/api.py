@@ -25,6 +25,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from scania.data import features
@@ -53,6 +54,16 @@ class Approval(BaseModel):
     approver: str | None = Field(default=None, min_length=1, max_length=100)
 
 
+STATIC = Path(__file__).resolve().parent / "static"
+DRAFT_KEY = re.compile(r"^[0-9a-f]{64}$")
+UI_HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; "
+    "frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+}
 APPROVER = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -171,7 +182,7 @@ def predict(request, bundle, version, name=None):
     }
 
 
-def create_app(bundle=None, version=None, db_path=None):
+def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
     @asynccontextmanager
     async def lifespan(app):
         if bundle is None:
@@ -191,6 +202,9 @@ def create_app(bundle=None, version=None, db_path=None):
             app.state.info = {"model_name": None, "model_version": version}
         app.state.store = Store(
             Path(db_path or os.environ.get("SCANIA_DB", "data/scania-orders.db"))
+        )
+        app.state.demo = Path(
+            demo_dir or os.environ.get("SCANIA_DEMO_DIR", "data/processed/scania-demo")
         )
         yield
 
@@ -251,6 +265,57 @@ def create_app(bundle=None, version=None, db_path=None):
             "trace": state["trace"],
             "agent_type": "DETERMINISTIC_LANGGRAPH_NO_LLM",
         }
+
+    @app.get("/gmao-mock/drafts/{key}")
+    def draft_status(key: str):
+        """Read-only status of a draft and of its work order (None before approval)."""
+        if not DRAFT_KEY.match(key):
+            raise HTTPException(404, "Unknown draft")
+        try:
+            return app.state.store.get(key)
+        except KeyError as e:
+            raise HTTPException(404, "Unknown draft") from e
+
+    def demo_manifest():
+        path = app.state.demo / "manifest.json"
+        if not path.exists():
+            return {"vehicles": [], "notice": None}
+        return json.loads(path.read_text())
+
+    @app.get("/demo/vehicles")
+    def demo_vehicles():
+        """Frozen demonstration set (development vehicles used for training)."""
+        m = demo_manifest()
+        return {
+            "notice": m.get("notice"),
+            "purpose": m.get("purpose"),
+            "time_unit": m.get("time_unit"),
+            "vehicles": m.get("vehicles", []),
+        }
+
+    @app.get("/demo/vehicles/{vehicle_id}")
+    def demo_payload(vehicle_id: int):
+        known = {v["vehicle_id"]: v for v in demo_manifest().get("vehicles", [])}
+        if vehicle_id not in known:
+            raise HTTPException(404, "Not a demonstration vehicle")
+        path = app.state.demo / "vehicles" / f"{vehicle_id}.json"
+        if file_sha256(path) != known[vehicle_id]["payload_sha256"]:
+            raise HTTPException(500, "Demonstration payload differs from its manifest")
+        return json.loads(path.read_text())
+
+    @app.get("/ui", response_class=HTMLResponse)
+    def ui():
+        return FileResponse(STATIC / "ui.html", media_type="text/html", headers=UI_HEADERS)
+
+    @app.get("/ui/app.js")
+    def ui_js():
+        return FileResponse(
+            STATIC / "app.js", media_type="text/javascript", headers=UI_HEADERS
+        )
+
+    @app.get("/ui/style.css")
+    def ui_css():
+        return FileResponse(STATIC / "style.css", media_type="text/css", headers=UI_HEADERS)
 
     @app.post("/gmao-mock/drafts/{key}/approve")
     def approve(key: str, body: Approval, approver: str = Depends(approver_access)):
