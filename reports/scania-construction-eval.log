@@ -1,0 +1,180 @@
+{'rule': 'L0', 'fold': 0, 'train_examples': 24633, 'train_vehicles': 4000, 'n_iter': 100, 'seconds': 7.1, 'rss_mb': 1084}
+{'rule': 'L0', 'fold': 1, 'train_examples': 24675, 'train_vehicles': 4000, 'n_iter': 100, 'seconds': 6.3, 'rss_mb': 1085}
+{'rule': 'L0', 'fold': 2, 'train_examples': 24678, 'train_vehicles': 4000, 'n_iter': 100, 'seconds': 6.3, 'rss_mb': 1084}
+{'rule': 'L0', 'fold': 3, 'train_examples': 24633, 'train_vehicles': 4000, 'n_iter': 100, 'seconds': 7.4, 'rss_mb': 1081}
+{'rule': 'L0', 'fold': 4, 'train_examples': 24665, 'train_vehicles': 4000, 'n_iter': 100, 'seconds': 6.9, 'rss_mb': 1081}
+{'rule': 'L1_s1', 'fold': 0, 'train_examples': 25128, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 7.3, 'rss_mb': 1078}
+{'rule': 'L1_s1', 'fold': 1, 'train_examples': 25173, 'train_vehicles': 4000, 'n_iter': 100, 'seconds': 7.1, 'rss_mb': 1078}
+{'rule': 'L1_s1', 'fold': 2, 'train_examples': 25170, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 6.9, 'rss_mb': 1078}
+{'rule': 'L1_s1', 'fold': 3, 'train_examples': 25093, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 6.8, 'rss_mb': 1078}
+{'rule': 'L1_s1', 'fold': 4, 'train_examples': 25172, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 6.8, 'rss_mb': 1078}
+{'rule': 'L1_s2', 'fold': 0, 'train_examples': 25218, 'train_vehicles': 3998, 'n_iter': 100, 'seconds': 6.8, 'rss_mb': 1078}
+{'rule': 'L1_s2', 'fold': 1, 'train_examples': 25228, 'train_vehicles': 3997, 'n_iter': 100, 'seconds': 6.7, 'rss_mb': 1078}
+{'rule': 'L1_s2', 'fold': 2, 'train_examples': 25183, 'train_vehicles': 3997, 'n_iter': 100, 'seconds': 7.0, 'rss_mb': 1078}
+{'rule': 'L1_s2', 'fold': 3, 'train_examples': 25190, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 7.1, 'rss_mb': 1077}
+{'rule': 'L1_s2', 'fold': 4, 'train_examples': 25209, 'train_vehicles': 3997, 'n_iter': 100, 'seconds': 6.8, 'rss_mb': 1077}
+{'rule': 'L1_s3', 'fold': 0, 'train_examples': 25134, 'train_vehicles': 4000, 'n_iter': 100, 'seconds': 9.9, 'rss_mb': 975}
+{'rule': 'L1_s3', 'fold': 1, 'train_examples': 25105, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 8.7, 'rss_mb': 974}
+{'rule': 'L1_s3', 'fold': 2, 'train_examples': 25077, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 9.4, 'rss_mb': 973}
+{'rule': 'L1_s3', 'fold': 3, 'train_examples': 25044, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 14.1, 'rss_mb': 660}
+{'rule': 'L1_s3', 'fold': 4, 'train_examples': 25108, 'train_vehicles': 3999, 'n_iter': 100, 'seconds': 14.3, 'rss_mb': 582}
+2026/12/13 15:37:19 INFO mlflow.tracking.fluent: Experiment with name 'scania-risk48-construction' does not exist. Creating a new experiment.
+{
+ "per_rule": {
+  "L0": {
+   "ap": 0.1702259217878939,
+   "roc_auc": 0.8317466493044527,
+   "spearman_score_age": 0.7843864419046557,
+   "top1": {
+    "precision": 0.3,
+    "recall": 0.09615384615384616,
+    "k": 50
+   },
+   "top5": {
+    "precision": 0.168,
+    "recall": 0.2692307692307692,
+    "k": 250
+   },
+   "top10": {
+    "precision": 0.138,
+    "recall": 0.4423076923076923,
+    "k": 500
+   },
+   "top20": {
+    "precision": 0.103,
+    "recall": 0.6602564102564102,
+    "k": 1000
+   },
+   "roc_auc_window1": 0.8173751826208474,
+   "positives_window1": 52,
+   "roc_auc_window2": 0.8358122251454688,
+   "positives_window2": 43,
+   "roc_auc_window3": 0.8398018166804293,
+   "positives_window3": 25,
+   "roc_auc_window4": 0.8420554638040187,
+   "positives_window4": 36
+  },
+  "L1_s1": {
+   "ap": 0.15110702278244675,
+   "roc_auc": 0.8146636600393828,
+   "spearman_score_age": 0.7574387984336542,
+   "top1": {
+    "precision": 0.24,
+    "recall": 0.07692307692307693,
+    "k": 50
+   },
+   "top5": {
+    "precision": 0.148,
+    "recall": 0.23717948717948717,
+    "k": 250
+   },
+   "top10": {
+    "precision": 0.122,
+    "recall": 0.391025641025641,
+    "k": 500
+   },
+   "top20": {
+    "precision": 0.101,
+    "recall": 0.6474358974358975,
+    "k": 1000
+   },
+   "roc_auc_window1": 0.8060606301213238,
+   "positives_window1": 52,
+   "roc_auc_window2": 0.803789871910587,
+   "positives_window2": 43,
+   "roc_auc_window3": 0.8166391412056152,
+   "positives_window3": 25,
+   "roc_auc_window4": 0.8387065327094227,
+   "positives_window4": 36
+  },
+  "L1_s2": {
+   "ap": 0.15923549247489313,
+   "roc_auc": 0.820867475491753,
+   "spearman_score_age": 0.7534404346114723,
+   "top1": {
+    "precision": 0.24,
+    "recall": 0.07692307692307693,
+    "k": 50
+   },
+   "top5": {
+    "precision": 0.18,
+    "recall": 0.28846153846153844,
+    "k": 250
+   },
+   "top10": {
+    "precision": 0.132,
+    "recall": 0.4230769230769231,
+    "k": 500
+   },
+   "top20": {
+    "precision": 0.101,
+    "recall": 0.6474358974358975,
+    "k": 1000
+   },
+   "roc_auc_window1": 0.7985811154163756,
+   "positives_window1": 52,
+   "roc_auc_window2": 0.8451836844429935,
+   "positives_window2": 43,
+   "roc_auc_window3": 0.8205697770437655,
+   "positives_window3": 25,
+   "roc_auc_window4": 0.8242212588310853,
+   "positives_window4": 36
+  },
+  "L1_s3": {
+   "ap": 0.15522766473834712,
+   "roc_auc": 0.8232375764890215,
+   "spearman_score_age": 0.764250110308464,
+   "top1": {
+    "precision": 0.28,
+    "recall": 0.08974358974358974,
+    "k": 50
+   },
+   "top5": {
+    "precision": 0.16,
+    "recall": 0.2564102564102564,
+    "k": 250
+   },
+   "top10": {
+    "precision": 0.128,
+    "recall": 0.41025641025641024,
+    "k": 500
+   },
+   "top20": {
+    "precision": 0.102,
+    "recall": 0.6538461538461539,
+    "k": 1000
+   },
+   "roc_auc_window1": 0.8106102712316584,
+   "positives_window1": 52,
+   "roc_auc_window2": 0.8229264686113725,
+   "positives_window2": 43,
+   "roc_auc_window3": 0.8036085879438482,
+   "positives_window3": 25,
+   "roc_auc_window4": 0.8554798605376639,
+   "positives_window4": 36
+  }
+ },
+ "delta_ap_by_seed_descriptive": {
+  "L1_s1": -0.019118899005447137,
+  "L1_s2": -0.01099042931300076,
+  "L1_s3": -0.01499825704954677
+ },
+ "l1_seed_variability_descriptive": {
+  "min": 0.15110702278244675,
+  "max": 0.15923549247489313,
+  "mean": 0.15519005999856236,
+  "sd": 0.004064365322236122
+ },
+ "primary_delta_mean_over_l1_seeds_vehicle_bootstrap": {
+  "point": -0.015035861789331556,
+  "ci95": [
+   -0.040349849780160194,
+   0.009305493925902537
+  ],
+  "resamples": 1000,
+  "verdict": "inconclusive"
+ },
+ "total_seconds": 169.7
+}
+MESURE duree_s=182.7 pic_memoire_Mo=1582
+exit=0

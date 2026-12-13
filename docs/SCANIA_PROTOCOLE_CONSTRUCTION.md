@@ -179,3 +179,64 @@ censurés) ; le nombre de véhicules ayant au moins un positif baisse de 47 à 5
 officielle ; ses positifs se répartissent 33 / 28 / 16 / 23 % sur les quatre fenêtres, contre
 12 / 10 / 22 / 56 % en validation officielle (diagnostic). Les AP de ces trois populations ne
 sont pas directement comparables.
+
+## 9. Résultats (exécution du 13/12/2026, après le commit `f562833`)
+
+Script [`scania/construction_eval.py`](../scania/construction_eval.py). Rien n'a été modifié
+après lecture des résultats (exemples, graines, plis, paramètres). **Mesuré** : 183 s,
+pic de mémoire 1 582 Mo, deux threads, 20 ajustements (100 itérations chacun). Préparation
+vérifiée par SHA-256 avant les ajustements et intacte après ; fichiers existants inchangés ;
+registre inchangé (`scania-risk48` v1, `scania-risk48-v2` v1, aucun alias), aucun modèle
+enregistré. Expérience MLflow `scania-risk48-construction` (5 runs, base sauvegardée avant).
+Résultats : `artifacts/scania-construction/` ; copie
+[`reports/scania-construction-eval.json`](../reports/scania-construction-eval.json), journal
+`reports/scania-construction-eval.log`. Ni validation officielle, ni test, ni holdout, ni Docker.
+
+**Exclusions d'apprentissage sous L1** (tous les instants tirés censurés) : graine 1 :
+véhicule 29948 ; graine 2 : 11824, 32562, 32936 ; graine 3 : 33164. Ces véhicules restent
+dans l'évaluation (tous négatifs) et sont prédits par le modèle de leur pli : 5 000
+prédictions hors pli par règle, aucune manquante.
+
+**Évaluation** : 5 000 véhicules, 156 positifs (3,12 %), ensemble figé `5eda4be4…`.
+
+| Métrique | L0 | L1 graine 1 | L1 graine 2 | L1 graine 3 |
+|---|---|---|---|---|
+| **AP** | **0,1702** | 0,1511 | 0,1592 | 0,1552 |
+| L1 − L0 (descriptif) | | −0,0191 | −0,0110 | −0,0150 |
+| ROC AUC | 0,832 | 0,815 | 0,821 | 0,823 |
+| Précision / rappel top 1 % (50) | 0,30 / 0,10 | 0,24 / 0,08 | 0,24 / 0,08 | 0,28 / 0,09 |
+| Top 5 % (250) | 0,168 / 0,27 | 0,148 / 0,24 | 0,180 / 0,29 | 0,160 / 0,26 |
+| Top 10 % (500) | 0,138 / 0,44 | 0,122 / 0,39 | 0,132 / 0,42 | 0,128 / 0,41 |
+| Top 20 % (1 000) | 0,103 / 0,66 | 0,101 / 0,65 | 0,101 / 0,65 | 0,102 / 0,65 |
+| ROC AUC 48–24 pas (52 positifs) | 0,817 | 0,806 | 0,799 | 0,811 |
+| ROC AUC 24–12 (43) | 0,836 | 0,804 | 0,845 | 0,823 |
+| ROC AUC 12–6 (25) | 0,840 | 0,817 | 0,821 | 0,804 |
+| ROC AUC 6–0 (36) | 0,842 | 0,839 | 0,824 | 0,856 |
+| Spearman score–âge | 0,78 | 0,76 | 0,75 | 0,76 |
+
+**Résultat principal (règle fixée d'avance)** : Δ = moyenne sur les 3 graines de
+[AP(L1) − AP(L0)] = **−0,0150**, IC 95 % apparié par véhicule **[−0,0403 ; +0,0093]**
+(1 000 tirages) → **non concluant**. Le résultat ne montre ni que L1 est moins bon, ni qu'il
+est équivalent ; aucune autre graine ni aucun autre tirage n'ont été essayés.
+
+**Variabilité des graines L1 (descriptive)** : AP de 0,1511 à 0,1592 (moyenne 0,1552,
+écart-type 0,0041). Les trois graines partagent les mêmes véhicules d'évaluation : ce ne sont
+pas des observations indépendantes. Les trois écarts sont négatifs, ce qui ne suffit pas à
+établir un effet : l'incertitude liée aux véhicules (IC) est bien plus large que l'écart.
+
+**Observations (descriptives, non testées)** : la corrélation score–âge reste élevée
+(0,75–0,78) avec les deux règles sur cette population ; sur l'ensemble d'évaluation, l'âge
+peut lui-même être informatif, ce qui n'éclaire pas l'écart d'âge entre train et
+validation officielle observé dans le diagnostic. La présence systématique du dernier relevé
+dans L0 ne s'accompagne pas d'un avantage visible limité à la fenêtre 6–0 pas.
+
+**Ce que l'on peut conclure** : avec 156 positifs, cette expérience ne permet pas de
+départager L0 et L1. La règle v1 (L0) reste en place ; aucune modification n'est justifiée
+par ce résultat.
+
+**Limites** : un seul ensemble d'évaluation et un seul découpage ; 156 positifs (25 à 43 par
+pli) ; population de développement différente de la validation officielle (section 5) ; L1
+change à la fois la position des instants et la présence du dernier relevé ; un seul modèle
+(C1) et un seul jeu de caractéristiques. Une comparaison plus précise demanderait davantage
+de véhicules d'évaluation, par exemple parmi les 19 840 véhicules autorisés : ce serait une
+nouvelle expérience, avec un protocole fixé avant exécution.
