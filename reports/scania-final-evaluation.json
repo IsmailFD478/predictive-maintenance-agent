@@ -1,0 +1,126 @@
+{
+  "candidate": "C1",
+  "model_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243",
+  "holdout_manifest_sha256": "a95d4f2dbda333216adcd7e2cb3c461853ff318c671c5dfd15cf792076f73d05",
+  "excluded_no_evaluable_instant": 0,
+  "metrics": {
+    "vehicles": 3710,
+    "positives": 108,
+    "rate": 0.029110512129380053,
+    "ap": 0.12926185416069408,
+    "ap_bootstrap": {
+      "ci": [
+        0.09397159360484135,
+        0.18939652913716565
+      ],
+      "ci_level": 95.0,
+      "resamples": 2000
+    },
+    "roc_auc": 0.8262899212371728,
+    "threshold": {
+      "value": 0.657407128264385,
+      "alert_budget_dev": 0.1,
+      "alert_share": 0.10862533692722372,
+      "alerts": 403,
+      "precision": 0.10918114143920596,
+      "recall": 0.4074074074074074,
+      "recall_by_window": {
+        "1": 0.40425531914893614,
+        "2": 0.2962962962962963,
+        "3": 0.5,
+        "4": 0.5
+      },
+      "positives_by_window": {
+        "1": 47,
+        "2": 27,
+        "3": 16,
+        "4": 18
+      }
+    },
+    "top5": {
+      "precision": 0.15053763440860216,
+      "recall": 0.25925925925925924
+    },
+    "top10": {
+      "precision": 0.1105121293800539,
+      "recall": 0.37962962962962965
+    },
+    "top20": {
+      "precision": 0.09568733153638814,
+      "recall": 0.6574074074074074
+    },
+    "by_age_quartile": {
+      "0": {
+        "vehicles": 929,
+        "positives": 1,
+        "ap": 0.00819672131147541
+      },
+      "1": {
+        "vehicles": 926,
+        "positives": 13,
+        "ap": 0.13434119256424534
+      },
+      "2": {
+        "vehicles": 927,
+        "positives": 42,
+        "ap": 0.13410075529684906
+      },
+      "3": {
+        "vehicles": 928,
+        "positives": 52,
+        "ap": 0.1481614800699104
+      }
+    },
+    "reliability_descriptive": {
+      "mean_score": 0.2526316666031442,
+      "brier": 0.12581627611626145,
+      "brier_constant_rate": 0.028263090212945277,
+      "deciles": [
+        {
+          "mean_score": 0.0015379883794938408,
+          "observed_rate": 0.0
+        },
+        {
+          "mean_score": 0.006508094436356955,
+          "observed_rate": 0.0
+        },
+        {
+          "mean_score": 0.027358304242248044,
+          "observed_rate": 0.008086253369272238
+        },
+        {
+          "mean_score": 0.06082356410270396,
+          "observed_rate": 0.0
+        },
+        {
+          "mean_score": 0.11639800152930103,
+          "observed_rate": 0.01078167115902965
+        },
+        {
+          "mean_score": 0.19653110500891185,
+          "observed_rate": 0.016172506738544475
+        },
+        {
+          "mean_score": 0.31262496473392726,
+          "observed_rate": 0.02425876010781671
+        },
+        {
+          "mean_score": 0.44479166534042636,
+          "observed_rate": 0.04043126684636118
+        },
+        {
+          "mean_score": 0.594481301853441,
+          "observed_rate": 0.08086253369272237
+        },
+        {
+          "mean_score": 0.7652616764046314,
+          "observed_rate": 0.1105121293800539
+        }
+      ]
+    }
+  },
+  "output": "risk score, not a calibrated probability",
+  "comparator": null,
+  "official_validation_read": false,
+  "official_test_read": false
+}

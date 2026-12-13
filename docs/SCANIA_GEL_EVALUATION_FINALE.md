@@ -171,3 +171,107 @@ ni du test ; aucun Docker, aucun push.
 
 **Pas encore exécutés** : la préparation du holdout (étape 2 de la section 6) et l'évaluation
 unique (étape 3).
+
+## 9. Préparation du holdout et évaluation unique (exécutées le 13/12/2026)
+
+**Contrôles avant toute lecture** :
+
+- scripts (`scania/`, `tests/`) inchangés depuis le commit de gel `621ee14` ;
+- sections 1 à 7 de ce document inchangées (ajouts seulement) ; empreinte du document au
+  commit de gel identique à celle enregistrée avec le modèle ;
+- empreinte du modèle conforme à ses métadonnées ; modèle entraîné au commit `621ee14`, arbre
+  propre ;
+- code de préparation identique à celui de la vérification sur le développement ;
+- seuil 0,657407128264385 (configuration et modèle sauvegardé), graine d'observation 20261221,
+  graine du bootstrap 20261223 ;
+- séparation : 3 710 véhicules réservés, 0 en commun avec l'ensemble d'évaluation et 0 avec les
+  instants d'apprentissage du développement ;
+- 9/9 CSV conformes ; 3 172 Mo disponibles.
+
+**Préparation** (`python -m scania.holdout_v1 prepare-holdout --confirm-final-evaluation`,
+journal `reports/scania-holdout-v1-preparation.log`, manifeste copié dans
+`reports/scania-holdout-v1-manifest.json`) :
+
+- **3 710 véhicules, 3 710 évalués, aucune exclusion** (tous ont un instant évaluable),
+  **108 positifs (2,91 %)** ;
+- positifs par fenêtre : 47 (48–24), 27 (24–12), 16 (12–6), 18 (6–0) ;
+- durée 36 s, pic de mémoire échantillonné 210 Mo ; sources inchangées après ;
+- sorties dans `data/processed/scania-holdout-v1/` (non versionnées) : `evaluation.parquet`
+  (SHA-256 `afbcacef…44cea2fd`), `features.parquet` (`cc874e6f…f620f246`).
+
+**Évaluation unique** (`python -m scania.final_evaluation --confirm-final-evaluation`, rapport
+`reports/scania-final-evaluation.json`, journal `reports/scania-final-evaluation.log`, marqueur
+`reports/scania-final-evaluation.started` conservé) : modèle sauvegardé
+`75fa3c55…a2a44e9243`, sans réentraînement.
+
+| Métrique | Holdout (3 710 véhicules, 108 positifs) |
+|---|---|
+| **AP** | **0,129**, IC à 95 % [0,094 ; 0,189] (2 000 tirages) |
+| Taux de positifs (AP d'un classement aléatoire) | 0,029 |
+| ROC AUC | 0,826 |
+
+**Au seuil figé 0,657407128264385** :
+
+| | Positif réel | Négatif réel | Total |
+|---|---|---|---|
+| Alerte | 44 (VP) | 359 (FP) | 403 |
+| Pas d'alerte | 64 (FN) | 3 243 (VN) | 3 307 |
+| Total | 108 | 3 602 | 3 710 |
+
+- **proportion réelle d'alertes : 10,86 %** (403 / 3 710), pour un budget visé de 10 % sur le
+  développement ;
+- **précision 0,109** (44 / 403) ; **rappel 0,407** (44 / 108) ;
+- rappel par fenêtre : 0,40 (48–24, 19/47), 0,30 (24–12, 8/27), 0,50 (12–6, 8/16), 0,50
+  (6–0, 9/18) ;
+- la matrice de confusion est déduite exactement des effectifs du rapport (alertes, rappel,
+  positifs, véhicules).
+
+**Secondaires (descriptifs)** :
+
+- top 5 % : précision 0,151, rappel 0,259 ; top 10 % : 0,111, 0,380 ; top 20 % : 0,096, 0,657 ;
+- AP par quartile d'âge : 0,008 (1 positif) / 0,134 (13) / 0,134 (42) / 0,148 (52), effectifs
+  trop faibles pour conclure ;
+- fiabilité : score moyen 0,253 pour un taux observé de 0,029 ; décile supérieur 0,765 contre
+  0,111 ; Brier 0,126 contre 0,028 pour une constante. Les scores sont des **scores de
+  risque**, pas des probabilités.
+
+**Lecture** :
+
+- C1 classe les véhicules nettement mieux qu'au hasard : AP 0,129, environ 4,4 fois le taux de
+  positifs, avec un IC entièrement au-dessus de 0,029 ; ROC AUC 0,83.
+- Avec 10 % d'alertes environ, il signale 4 pannes sur 10 dans les 48 pas, avec environ
+  1 alerte utile sur 9.
+- Les valeurs sont **inférieures aux estimations hors pli du développement** (AP 0,152, ROC AUC
+  0,842, rappel ≈ 0,50 au même budget). L'AP de développement reste à l'intérieur de l'IC du
+  holdout ; aucun test de différence n'était prévu et aucune conclusion sur l'écart n'est
+  tirée.
+- La part d'alertes (10,86 %) est proche du budget visé, sans être garantie.
+
+**Limites** :
+
+- 108 positifs seulement : intervalle large ; les métriques par fenêtre (16 à 47 positifs) et
+  par quartile sont descriptives.
+- Une population d'un instant évaluable par véhicule ; ces résultats ne décrivent pas
+  directement une surveillance à chaque relevé.
+- Une seule estimation, sur un seul tirage d'instants fixé à l'avance ; la variabilité liée au
+  choix des instants n'est pas mesurée.
+- Le holdout est désormais consulté : il ne peut plus servir à choisir ni à régler un modèle
+  sans perdre son rôle d'estimation indépendante.
+- La cible est la nôtre (`target48` sur le suivi du train officiel), pas les étiquettes de la
+  validation officielle ; les valeurs ne sont pas comparables aux AP de la validation
+  officielle.
+
+**Aucun ajustement après lecture** : modèle, seuil, tirage et métriques inchangés ; aucune
+seconde exécution.
+
+**Intégrité après** :
+
+- 9/9 CSV conformes ;
+- les 33 fichiers de référence de `pre-deploy.md5` sont inchangés, dont
+  `data/processed/scania-v2/holdout.parquet` (non lu) ;
+- l'instantané plus ancien `v2-before.md5` (13/12, 01:16:08) signale 4 fichiers JSON V2. Ils
+  ont été modifiés à 01:16:13 le même jour, lors d'une étape antérieure, et sont conformes au
+  contrôle de référence plus récent ; ils n'ont pas été modifiés à cette étape ;
+- base MLflow identique à sa sauvegarde ; empreinte du modèle inchangée ; aucun déploiement,
+  aucun enregistrement, aucun Docker, aucun push, aucune lecture de la validation officielle
+  ni du test.
