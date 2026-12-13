@@ -17,3 +17,13 @@ stages:
       - scania/v2.py
     outs:
       - artifacts/scania-v2
+  ablation:
+    wdir: ../..
+    cmd: python -m scania.ablation
+    deps:
+      - data/processed/scania-v2/fit.parquet
+      - data/processed/scania-v2/validation.parquet
+      - scania/ablation.py
+      - scania/v2.py
+    outs:
+      - artifacts/scania-ablation

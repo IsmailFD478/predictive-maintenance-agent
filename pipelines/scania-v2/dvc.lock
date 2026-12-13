@@ -43,3 +43,28 @@ stages:
       md5: dc61a4279ae442ea63d8fd8875bb52dd.dir
       size: 3411406
       nfiles: 4
+  ablation:
+    cmd: python -m scania.ablation
+    deps:
+    - path: data/processed/scania-v2/fit.parquet
+      hash: md5
+      md5: d74648e42d22b9cc703d9388b5ab4ca3
+      size: 72420927
+    - path: data/processed/scania-v2/validation.parquet
+      hash: md5
+      md5: bc118236a6d596d874616a4b9ad40adb
+      size: 24368436
+    - path: scania/ablation.py
+      hash: md5
+      md5: e3ca91c0ad646370c40b9d1ec8bdf6c6
+      size: 10060
+    - path: scania/v2.py
+      hash: md5
+      md5: 1adbad2293425233127c43d15a85ff77
+      size: 15971
+    outs:
+    - path: artifacts/scania-ablation
+      hash: md5
+      md5: 759c9b133c4cff457830d0ee26d14d59.dir
+      size: 537134
+      nfiles: 4

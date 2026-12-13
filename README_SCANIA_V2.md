@@ -34,9 +34,9 @@ Une transformation de compteurs anonymisés est une hypothèse à évaluer : les
 n'ont pas toutes nécessairement le même sens industriel. Aucune amélioration n'est garantie.
 Il faudra ensuite comparer des ablations, sans toucher au nouveau jeu réservé.
 
-**État de l'ablation :** le module `scania.ablation` n'existe pas encore dans le dépôt
-(ni code, ni commande, ni résultat). Son absence est normale à ce stade : c'est une étape
-prévue, pas une étape exécutée. Aucune conclusion d'ablation ne doit être citée.
+**État de l'ablation :** `scania.ablation` a été ajouté et exécuté le 13 décembre 2026
+(familles de caractéristiques, validation seule, holdout non lu). Protocole, résultats et
+limites : [docs/SCANIA_ABLATION.md](docs/SCANIA_ABLATION.md).
 
 ## Nouveau groupe réservé
 
@@ -115,7 +115,8 @@ Candidat retenu par la règle fixée : 31 feuilles, enregistré `scania-risk48-v
 `accepted=false`, sans alias. Pour comparaison sur la même validation, le gradient boosting
 v1 (run Windows `5db3393c…`) obtient une AP de 0,0723 et la régression logistique v1 0,0613 :
 **la v2 ne fait pas mieux que la v1**. Avec 136 positifs, l'incertitude de ces écarts n'est
-pas encore estimée ; l'ablation prévue doit en identifier les causes.
+pas encore estimée. L'ablation par familles (docs/SCANIA_ABLATION.md) montre que les
+histogrammes et les spécifications aident, mais n'explique pas à elle seule l'écart avec la v1.
 
 ## Vérifications du correctif
 
