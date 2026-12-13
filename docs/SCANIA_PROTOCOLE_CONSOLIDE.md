@@ -246,6 +246,14 @@ les deux modèles ne recevraient pas les mêmes poids. **Précision proposée av
 d'apprentissage, poids final = poids par véhicule × n / (2 n_c) avec les effectifs bruts
 (règle actuelle de C1, résultat numériquement identique pour C1 et R), et le passer aux trois
 configurations avec `class_weight=None`.
+**Décision (13/12/2026, avant tout ajustement) : adoptée.** Pour les trois configurations,
+dans chaque pli : poids final = poids par véhicule × n / (2 n_c), n et n_c comptés en lignes
+brutes sur les seuls exemples d'apprentissage du pli ; `class_weight=None` dans les trois
+modèles. Cette règle remplace `class_weight="balanced"` de la section 4 ; pour C1 et R elle
+donne exactement les mêmes poids (vérifié par un test unitaire : prédictions identiques). Les
+poids ne sont ni renormalisés ni modifiés par modèle : la même échelle est passée aux trois
+configurations (pour LR, cette échelle interagit avec C=1, identique pour tous les plis).
+Ajustements **séquentiels**, deux threads au plus.
 
 **Risque mémoire pour les ajustements** : la machine n'avait que 1,9 à 2,4 Go disponibles ;
 l'estimation non mesurée des ajustements (2 à 3 Go) dépasse cette marge. Avant les
