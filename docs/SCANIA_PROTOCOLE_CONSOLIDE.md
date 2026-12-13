@@ -261,3 +261,32 @@ ajustements : libérer de la mémoire (fermer des applications), garder le garde
 mémoire disponible, et charger les caractéristiques en float32 si nécessaire (changement de
 précision à décider avant exécution, car il modifie C1 par rapport aux expériences
 précédentes).
+
+## 9. Vérification de la mémoire avant les ajustements (13/12/2026, aucun ajustement)
+
+Script prêt, non exécuté : [`scania/consolidated_eval.py`](../scania/consolidated_eval.py).
+Il applique la pondération commune (test : poids **identiques** à
+`class_weight="balanced"` de scikit-learn, et **prédictions de C1 identiques** sur un jeu
+contrôlé), ajuste les configurations l'une après l'autre avec deux threads, et s'arrête si la
+mémoire disponible descend sous 1 500 Mo ou si le processus dépasse 6 Go (contrôle avant et
+après chaque ajustement).
+
+**Mesures de chargement (sans entraînement)** : chargement des caractéristiques par lots
+dans une matrice float64 de 136 928 × 422 (441 Mo), mémoire Arrow libérée ensuite.
+
+| Étape | Mémoire du processus | Mémoire disponible sur la machine |
+|---|---|---|
+| Départ (bibliothèques chargées) | 158 Mo | 2 169 Mo |
+| Caractéristiques chargées | 636 Mo | 1 707 Mo |
+| + copie d'un pli d'apprentissage (97 700 lignes, 315 Mo) | 952 Mo | 1 396 Mo |
+| Pic pendant le chargement | 1 497 Mo | |
+
+(Un premier chargement direct par pandas montait à 1 886 Mo et laissait 232 Mo disponibles :
+remplacé par la lecture par lots.)
+
+**Estimation pour l'ajustement le plus coûteux (LR, non mesurée)** : imputation puis
+standardisation ajoutent deux copies de 315 Mo, soit environ 1,6 Go pour le processus. Avec
+≈ 2,1 Go disponibles au départ, il resterait ≈ 0,5 Go : **la réserve de 1,5 Go ne peut pas être
+respectée dans l'état actuel de la machine** ; le garde-fou arrêterait l'exécution dès le
+premier pli. Il faut environ **3,5 Go disponibles au départ** (≈ 1,4 Go de plus qu'aujourd'hui),
+par exemple en fermant d'autres applications, avant de lancer les 16 ajustements.
