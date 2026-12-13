@@ -290,3 +290,28 @@ standardisation ajoutent deux copies de 315 Mo, soit environ 1,6 Go pour le proc
 respectée dans l'état actuel de la machine** ; le garde-fou arrêterait l'exécution dès le
 premier pli. Il faut environ **3,5 Go disponibles au départ** (≈ 1,4 Go de plus qu'aujourd'hui),
 par exemple en fermant d'autres applications, avant de lancer les 16 ajustements.
+
+## 10. Première exécution : arrêt de sécurité (13/12/2026)
+
+Lancée après fermeture d'applications avec **3 264 Mo disponibles** (un peu moins que les
+3,5 Go visés, au-dessus du besoin estimé d'environ 3,1 Go), commit `ef35f33`, surveillance de
+la mémoire toutes les 0,2 s pendant chaque ajustement.
+
+**Résultat** : le garde-fou a arrêté l'exécution **pendant le premier ajustement (LR, pli 0)** :
+processus à 2 044 Mo, mémoire disponible tombée à 1 472 Mo (< réserve de 1 500 Mo)
+([`reports/scania-consolidated-stopped.json`](../reports/scania-consolidated-stopped.json),
+journal `reports/scania-consolidated-eval.log`). **Aucun ajustement n'est terminé** : il n'y a
+aucun résultat à conserver ni à interpréter. L'estimation de 1,6 Go pour LR était trop basse :
+le processus a dépassé 2 Go avant la fin du premier ajustement (pic final de LR inconnu).
+Durée et pic final non enregistrés (arrêt immédiat du processus).
+
+**Contrôles après l'arrêt** : 9 CSV conformes avant et après ; fichiers existants inchangés ;
+préparation consolidée intacte (empreintes du manifeste) ; base MLflow identique à sa
+sauvegarde (aucun run enregistré) ; registre inchangé. Ni validation officielle, ni test, ni
+holdout, ni Docker. Le dossier `artifacts/scania-dev-consolidated/` conserve la trace de
+l'arrêt ; une nouvelle exécution écrira dans un autre dossier (`--out`), sans l'écraser.
+
+**Aucune configuration, donnée ou pli n'a été modifié.** Pour relancer, il faut plus de mémoire
+disponible : au moins ≈ 2,1 Go pour le processus (valeur atteinte, non finale) plus la réserve
+de 1,5 Go, soit **au moins ≈ 4 Go disponibles au départ**, sans garantie puisque le pic de LR
+reste inconnu.

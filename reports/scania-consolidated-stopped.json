@@ -1,0 +1,9 @@
+{
+  "during": "LR fold 0",
+  "rss_mb": 2044,
+  "available_mb": 1472,
+  "limits": {
+    "process_mb": 6000,
+    "min_available_mb": 1500
+  }
+}
