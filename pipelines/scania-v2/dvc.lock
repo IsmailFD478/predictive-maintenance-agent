@@ -1,0 +1,45 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m scania.v2 prepare --max-train-vehicles 5000
+    deps:
+    - path: data/raw/scania
+      hash: md5
+      md5: 4db5dbd5221d038f76e71f6c931f261a.dir
+      size: 1651669225
+      nfiles: 10
+    - path: scania/v2.py
+      hash: md5
+      md5: 1adbad2293425233127c43d15a85ff77
+      size: 15971
+    outs:
+    - path: data/processed/scania-v2
+      hash: md5
+      md5: 7dc05879bbe4bad90bf1eec7df732a6c.dir
+      size: 110554749
+      nfiles: 5
+  train:
+    cmd: python -m scania.v2 train
+    deps:
+    - path: data/processed/scania-v2/fit.parquet
+      hash: md5
+      md5: d74648e42d22b9cc703d9388b5ab4ca3
+      size: 72420927
+    - path: data/processed/scania-v2/protocol.json
+      hash: md5
+      md5: 3b081a200eec26408c55dc6aecc27010
+      size: 93212
+    - path: data/processed/scania-v2/validation.parquet
+      hash: md5
+      md5: bc118236a6d596d874616a4b9ad40adb
+      size: 24368436
+    - path: scania/v2.py
+      hash: md5
+      md5: 1adbad2293425233127c43d15a85ff77
+      size: 15971
+    outs:
+    - path: artifacts/scania-v2
+      hash: md5
+      md5: dc61a4279ae442ea63d8fd8875bb52dd.dir
+      size: 3411406
+      nfiles: 4
