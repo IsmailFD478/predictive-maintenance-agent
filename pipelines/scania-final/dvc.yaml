@@ -1,0 +1,75 @@
+# Final SCANIA chain (consolidated comparison -> final C1 -> single holdout evaluation).
+# Outputs were produced on 13/12/2026 by the direct commands below and recorded with
+# `dvc commit` only (never `dvc repro`): the lock photographs existing outputs, it does not
+# prove that a new execution would reproduce them. See docs/SCANIA_DVC_PROVENANCE.md.
+# `frozen: true` stops DVC from re-running a stage; it does not replace the guards in the
+# code (overwrite refusals, clean-tree checks, --confirm-final-evaluation, start marker).
+stages:
+  consolidated_prepare:
+    wdir: ../..
+    frozen: true
+    cmd: python -m scania.consolidated
+    deps:
+      - data/raw/scania
+      - data/processed/scania-v2/protocol.json
+      - data/processed/scania/train.parquet
+      - scania/consolidated.py
+      - scania/construction.py
+      - scania/data.py
+      - scania/diagnose.py
+    outs:
+      - data/processed/scania-dev-consolidated
+  consolidated_run:
+    wdir: ../..
+    frozen: true
+    # summarize also logs metric runs to the local MLflow experiment
+    # scania-risk48-dev-consolidated (no model registered).
+    cmd: python -m scania.consolidated_run run && python -m scania.consolidated_run summarize
+    deps:
+      - data/processed/scania-dev-consolidated
+      - artifacts/scania/gradient.joblib
+      - scania/consolidated_eval.py
+      - scania/consolidated_run.py
+    outs:
+      - artifacts/scania-dev-consolidated-run2
+  final_model:
+    wdir: ../..
+    frozen: true
+    cmd: python -m scania.final_model run
+    deps:
+      - data/processed/scania-dev-consolidated
+      - artifacts/scania/gradient.joblib
+      - reports/scania-finalization-analysis.json
+      - scania/final_model.py
+      - scania/final_config.py
+      - scania/consolidated_eval.py
+    outs:
+      - artifacts/scania-final-c1
+  holdout_v1:
+    wdir: ../..
+    frozen: true
+    cmd: python -m scania.holdout_v1 prepare-holdout --confirm-final-evaluation
+    deps:
+      - data/raw/scania
+      - data/processed/scania-v2/protocol.json
+      - artifacts/scania-final-c1
+      - reports/scania-holdout-v1-dev-check.json
+      - scania/holdout_v1.py
+      - scania/final_config.py
+      - scania/data.py
+      - scania/construction.py
+    outs:
+      - data/processed/scania-holdout-v1
+  final_evaluation:
+    wdir: ../..
+    frozen: true
+    # Runs once: the code refuses any second start (reports/scania-final-evaluation.started).
+    cmd: python -m scania.final_evaluation --confirm-final-evaluation
+    deps:
+      - artifacts/scania-final-c1
+      - data/processed/scania-holdout-v1
+      - scania/final_evaluation.py
+      - scania/final_config.py
+    metrics:
+      - reports/scania-final-evaluation.json:
+          cache: false

@@ -1,0 +1,170 @@
+schema: '2.0'
+stages:
+  consolidated_prepare:
+    cmd: python -m scania.consolidated
+    deps:
+    - path: data/processed/scania-v2/protocol.json
+      hash: md5
+      md5: 3b081a200eec26408c55dc6aecc27010
+      size: 93212
+    - path: data/processed/scania/train.parquet
+      hash: md5
+      md5: 759836c61950bf6e612c627eb6e11cb9
+      size: 66837588
+    - path: data/raw/scania
+      hash: md5
+      md5: 4db5dbd5221d038f76e71f6c931f261a.dir
+      size: 1651669225
+      nfiles: 10
+    - path: scania/consolidated.py
+      hash: md5
+      md5: 945d5f9eb55a25bb8d17d21923a3dfe6
+      size: 13760
+    - path: scania/construction.py
+      hash: md5
+      md5: 566994ae0cc8af796d155c000afb9b2e
+      size: 15058
+    - path: scania/data.py
+      hash: md5
+      md5: fa36f3ab0795ee70d492b6bafe5806ec
+      size: 5859
+    - path: scania/diagnose.py
+      hash: md5
+      md5: 75eec5a09a670a2aadf305be9e17ea21
+      size: 15228
+    outs:
+    - path: data/processed/scania-dev-consolidated
+      hash: md5
+      md5: 4c631019117607c17d0532b00e595577.dir
+      size: 292307666
+      nfiles: 7
+  consolidated_run:
+    cmd: python -m scania.consolidated_run run && python -m 
+      scania.consolidated_run summarize
+    deps:
+    - path: artifacts/scania/gradient.joblib
+      hash: md5
+      md5: ecdd4859ea5c494d2c8a2d55d215af02
+      size: 874754
+    - path: data/processed/scania-dev-consolidated
+      hash: md5
+      md5: 4c631019117607c17d0532b00e595577.dir
+      size: 292307666
+      nfiles: 7
+    - path: scania/consolidated_eval.py
+      hash: md5
+      md5: fdc0dc74968d8b9b96d5317b46abca94
+      size: 21238
+    - path: scania/consolidated_run.py
+      hash: md5
+      md5: d4ea5b475e6debebf759a5be324e83f6
+      size: 14692
+    outs:
+    - path: artifacts/scania-dev-consolidated-run2
+      hash: md5
+      md5: 107925289f739aefcbff4e4082e5d006.dir
+      size: 1802334
+      nfiles: 35
+  final_model:
+    cmd: python -m scania.final_model run
+    deps:
+    - path: artifacts/scania/gradient.joblib
+      hash: md5
+      md5: ecdd4859ea5c494d2c8a2d55d215af02
+      size: 874754
+    - path: data/processed/scania-dev-consolidated
+      hash: md5
+      md5: 4c631019117607c17d0532b00e595577.dir
+      size: 292307666
+      nfiles: 7
+    - path: reports/scania-finalization-analysis.json
+      hash: md5
+      md5: ab2d81b0cf5f17ce61269483168dfe0a
+      size: 54385
+    - path: scania/consolidated_eval.py
+      hash: md5
+      md5: fdc0dc74968d8b9b96d5317b46abca94
+      size: 21238
+    - path: scania/final_config.py
+      hash: md5
+      md5: d487741bbf5daee139d2328d97dc4afc
+      size: 1627
+    - path: scania/final_model.py
+      hash: md5
+      md5: a254c68d206e8ba335a24ec53427bb6a
+      size: 6711
+    outs:
+    - path: artifacts/scania-final-c1
+      hash: md5
+      md5: 6f56a05263fdbfb7176553726d1392fa.dir
+      size: 871649
+      nfiles: 2
+  holdout_v1:
+    cmd: python -m scania.holdout_v1 prepare-holdout --confirm-final-evaluation
+    deps:
+    - path: artifacts/scania-final-c1
+      hash: md5
+      md5: 6f56a05263fdbfb7176553726d1392fa.dir
+      size: 871649
+      nfiles: 2
+    - path: data/processed/scania-v2/protocol.json
+      hash: md5
+      md5: 3b081a200eec26408c55dc6aecc27010
+      size: 93212
+    - path: data/raw/scania
+      hash: md5
+      md5: 4db5dbd5221d038f76e71f6c931f261a.dir
+      size: 1651669225
+      nfiles: 10
+    - path: reports/scania-holdout-v1-dev-check.json
+      hash: md5
+      md5: 32ab6d9dc0379ef18c7617c8452c0dbd
+      size: 2071
+    - path: scania/construction.py
+      hash: md5
+      md5: 566994ae0cc8af796d155c000afb9b2e
+      size: 15058
+    - path: scania/data.py
+      hash: md5
+      md5: fa36f3ab0795ee70d492b6bafe5806ec
+      size: 5859
+    - path: scania/final_config.py
+      hash: md5
+      md5: d487741bbf5daee139d2328d97dc4afc
+      size: 1627
+    - path: scania/holdout_v1.py
+      hash: md5
+      md5: 2985196f2b5fcddda96b3f45e9971344
+      size: 12641
+    outs:
+    - path: data/processed/scania-holdout-v1
+      hash: md5
+      md5: 2dada33cb2fa10ec5f11f1e7a7f97afe.dir
+      size: 8812800
+      nfiles: 3
+  final_evaluation:
+    cmd: python -m scania.final_evaluation --confirm-final-evaluation
+    deps:
+    - path: artifacts/scania-final-c1
+      hash: md5
+      md5: 6f56a05263fdbfb7176553726d1392fa.dir
+      size: 871649
+      nfiles: 2
+    - path: data/processed/scania-holdout-v1
+      hash: md5
+      md5: 2dada33cb2fa10ec5f11f1e7a7f97afe.dir
+      size: 8812800
+      nfiles: 3
+    - path: scania/final_config.py
+      hash: md5
+      md5: d487741bbf5daee139d2328d97dc4afc
+      size: 1627
+    - path: scania/final_evaluation.py
+      hash: md5
+      md5: f17eb9eb7c1b9b799b58460f3db7a602
+      size: 5976
+    outs:
+    - path: reports/scania-final-evaluation.json
+      hash: md5
+      md5: 03a101efbb08bc5e217a53b5276c3c05
+      size: 3206

@@ -77,3 +77,58 @@ outre une nouvelle version dans le registre MLflow.
 
 Après l'opération, `dvc status` indique « Data and pipelines are up to date » pour les
 étapes v1 et v2. Le cache local occupe environ 1,8 Go ; aucun remote n'est configuré.
+
+# SCANIA — provenance DVC de la chaîne finale (13 décembre 2026)
+
+**Ce que fait cet enregistrement** : il photographie des sorties **préexistantes**, produites
+le 13/12/2026 par les commandes Python directes (préparation consolidée, 16 ajustements,
+entraînement final unique, préparation du holdout V1, évaluation finale unique). Le fichier
+`pipelines/scania-final/dvc.yaml` décrit ces étapes ; `dvc commit
+pipelines/scania-final/dvc.yaml` (**jamais `dvc repro`**) a créé
+`pipelines/scania-final/dvc.lock` et copié les fichiers dans le cache local (type copie).
+**Il ne prouve pas qu'une nouvelle exécution reproduirait ces sorties.**
+
+| Étape | Sortie enregistrée | Empreinte DVC | Fichiers |
+|---|---|---|---|
+| `consolidated_prepare` | `data/processed/scania-dev-consolidated` | `4c631019….dir` | 7 |
+| `consolidated_run` | `artifacts/scania-dev-consolidated-run2` | `10792528….dir` | 35 |
+| `final_model` | `artifacts/scania-final-c1` (modèle SHA-256 `75fa3c55…a2a44e9243`) | `6f56a052….dir` | 2 |
+| `holdout_v1` | `data/processed/scania-holdout-v1` | `2dada33c….dir` | 3 |
+| `final_evaluation` | `reports/scania-final-evaluation.json` (métrique, `cache: false`, reste versionné par Git) | md5 `03a101ef…` | 1 |
+
+Dépendance `data/raw/scania` : `4db5dbd5….dir`, identique à `data/raw/scania.dvc`.
+
+**Protection contre une relance** : les cinq étapes sont `frozen: true`, donc DVC ne les
+relance pas. Cela **ne remplace pas** les garde-fous du code :
+
+- refus d'écraser un dossier ou un rapport existant ;
+- arbre Git propre exigé pour l'entraînement final et la préparation du holdout ;
+- option `--confirm-final-evaluation` ;
+- contrôle des empreintes de la préparation et du modèle ;
+- marqueur exclusif `reports/scania-final-evaluation.started`, qui refuse toute seconde
+  évaluation.
+
+Ces garde-fous s'appliquent aussi en cas d'appel direct des commandes, hors DVC. Une étape
+gelée n'affiche plus l'état de ses dépendances dans `dvc status` (avertissement de DVC) ;
+seules ses sorties restent contrôlées.
+
+**Contrôles** :
+
+- les empreintes SHA-256 de 50 fichiers (sorties des quatre dossiers, rapport et marqueur
+  d'évaluation, `scania-mlflow.db`) sont identiques avant et après ;
+- 9/9 CSV conformes au manifeste ; les 33 fichiers de référence sont inchangés ;
+- présence dans le cache vérifiée pour le modèle et les principaux Parquet ;
+- `dvc status` : « Data and pipelines are up to date » pour V1, V2 et la chaîne finale ;
+- aucun modèle, Parquet, `.npz` ni base de données versionné dans Git : seuls `dvc.yaml`,
+  `dvc.lock` et cette documentation le sont. Les dossiers enregistrés étaient déjà ignorés
+  par Git ; aucun `.gitignore` n'a été modifié.
+
+**Limites** :
+
+- le lock enregistre l'état actuel des fichiers de code ; par exemple, la commande de
+  `consolidated_run` inclut `summarize`, qui a aussi écrit des runs de métriques MLflow, un
+  état externe non couvert par DVC ;
+- le cache occupe environ 2,1 Go, uniquement sur ce poste ; **aucun remote n'est configuré**
+  (décision de l'équipe) ;
+- le registre MLflow ne contient toujours pas le modèle final (étape 2 du plan
+  d'intégration).

@@ -163,7 +163,7 @@ utilise les points d'accès existants (`/health`, `/predict`, `/agent/proposals`
 
 | Étape | Contenu | Accord nécessaire |
 |---|---|---|
-| 1 | Pipeline DVC `scania-final` + `dvc commit` (sans repro) | oui (modifie le cache DVC) |
+| 1 | Pipeline DVC `scania-final` + `dvc commit` (sans repro) | **fait le 13/12/2026** (voir `SCANIA_DVC_PROVENANCE.md`) |
 | 2 | Enregistrement MLflow local `scania-risk48-c1-final` v1, sans alias | oui (modifie le registre ; sauvegarde avant) |
 | 3 | API : contrôles au chargement, champs ajoutés, `/ui`, sélection par configuration ; tests | oui (code) |
 | 4 | Jeu de démonstration (développement uniquement) | avec l'étape 3 |
