@@ -1,0 +1,16 @@
+C1_fold0_seed42 {'returncode': 0, 'seconds': 26.7, 'peak_tree_rss_mb': 1343, 'min_available_mb': 1732, 'breach': None}
+C1_fold1_seed42 {'returncode': 0, 'seconds': 26.7, 'peak_tree_rss_mb': 1317, 'min_available_mb': 1898, 'breach': None}
+C1_fold2_seed42 {'returncode': 0, 'seconds': 26.5, 'peak_tree_rss_mb': 1328, 'min_available_mb': 1921, 'breach': None}
+C1_fold3_seed42 {'returncode': 0, 'seconds': 27.1, 'peak_tree_rss_mb': 1331, 'min_available_mb': 1890, 'breach': None}
+C1_fold4_seed42 {'returncode': 0, 'seconds': 26.5, 'peak_tree_rss_mb': 1351, 'min_available_mb': 1922, 'breach': None}
+C1_fold0_seed1 {'returncode': 0, 'seconds': 27.1, 'peak_tree_rss_mb': 1329, 'min_available_mb': 1979, 'breach': None}
+R_fold0_seed42 {'returncode': 0, 'seconds': 33.9, 'peak_tree_rss_mb': 1316, 'min_available_mb': 1972, 'breach': None}
+R_fold1_seed42 {'returncode': 0, 'seconds': 35.3, 'peak_tree_rss_mb': 1302, 'min_available_mb': 1986, 'breach': None}
+R_fold2_seed42 {'returncode': 0, 'seconds': 34.7, 'peak_tree_rss_mb': 1311, 'min_available_mb': 1960, 'breach': None}
+R_fold3_seed42 {'returncode': 0, 'seconds': 35.5, 'peak_tree_rss_mb': 1339, 'min_available_mb': 1951, 'breach': None}
+R_fold4_seed42 {'returncode': 0, 'seconds': 36.7, 'peak_tree_rss_mb': 1337, 'min_available_mb': 1954, 'breach': None}
+LR_fold0_seed42 {'returncode': 0, 'seconds': 29.9, 'peak_tree_rss_mb': 1319, 'min_available_mb': 2000, 'breach': None}
+LR_fold1_seed42 {'returncode': 0, 'seconds': 33.1, 'peak_tree_rss_mb': 1339, 'min_available_mb': 1968, 'breach': None}
+LR_fold2_seed42 {'returncode': 0, 'seconds': 30.6, 'peak_tree_rss_mb': 1304, 'min_available_mb': 1977, 'breach': None}
+LR_fold3_seed42 {'returncode': 0, 'seconds': 34.0, 'peak_tree_rss_mb': 1317, 'min_available_mb': 1955, 'breach': None}
+LR_fold4_seed42 {'returncode': 0, 'seconds': 35.2, 'peak_tree_rss_mb': 1324, 'min_available_mb': 2337, 'breach': None}

@@ -368,3 +368,105 @@ copie de l'imputation moyenne 315 Mo, discrétisation 40 Mo, bibliothèques ≈ 
 ≈ 0,9 à 1 Go (lignes du pli, médianes par blocs ≈ 100 Mo, standardisation ≈ 350 Mo
 temporaires). Avec ≈ 3,3 Go disponibles, il devrait rester plus de 2 Go pendant chaque
 ajustement ; les mesures réelles seront rapportées.
+
+## 12. Résultats de l'exécution amendée (13/12/2026)
+
+Exécution selon la section 11, sans changement de configuration, d'exemples, de plis, de
+poids ni de règle : `python -m scania.consolidated_run run`, puis `summarize`. Avant le
+lancement : 9/9 CSV conformes aux empreintes de référence, mémoire disponible 3 044 Mo
+(2 880 Mo mesurés par le superviseur à son démarrage), base MLflow sauvegardée
+(`C:\IA-DEV\scania-backups\mlflow-before-consolidated-run2-20261213`).
+Journaux : `reports/scania-consolidated-run2.log`, `reports/scania-consolidated-summary.log` ;
+résumé : `reports/scania-consolidated-summary.json` ; mesures du superviseur :
+`reports/scania-consolidated-supervisor.json`.
+
+**Exécution complète** : 16/16 ajustements terminés (`complete: true`, aucun ajustement
+manquant), garde-fou jamais déclenché, aucune relance.
+
+### 12.1 Critère principal (AP hors pli, 19 839 véhicules, 531 positifs, taux 2,68 %)
+
+| Configuration | AP | ROC AUC | Précision top 1 % | Rappel top 5 % | Rappel top 20 % |
+|---|---|---|---|---|---|
+| LR | 0,1086 | 0,821 | 0,186 | 0,279 | 0,648 |
+| C1 | **0,1517** | 0,842 | 0,266 | 0,326 | 0,682 |
+| R | 0,1443 | 0,837 | 0,276 | 0,305 | 0,669 |
+
+Comparaisons appariées (bootstrap par véhicule, 2 000 tirages, graine 20261222, IC 97,5 %) :
+
+| Comparaison | Δ AP | IC 97,5 % | Verdict |
+|---|---|---|---|
+| (a) R − C1 | −0,0074 | [−0,0201 ; +0,0047] | non concluant |
+| (b) C1 − LR | +0,0430 | [+0,0219 ; +0,0679] | C1 supérieur à LR |
+| R − LR (descriptif) | +0,0357 | [+0,0162 ; +0,0578] | descriptif seulement |
+
+**Application de la règle (section 5)** : l'IC de (a) n'est pas entièrement positif, donc R ne
+remplace pas C1 ; (b) ne montre pas LR meilleur que C1, donc aucune décision d'équipe n'est
+requise. **C1 reste la référence expérimentale.** Le résultat (a) ne prouve ni l'équivalence
+ni la non-infériorité de R. Rien n'est promu ni enregistré comme modèle ; V1 reste le modèle
+de démonstration.
+
+### 12.2 Critères secondaires
+
+- **AP par pli** : LR 0,095 à 0,129 ; C1 0,146 à 0,162 ; R 0,141 à 0,160. C1 ≥ LR dans les
+  5 plis.
+- **Fenêtres (ROC AUC / rappel top 10 %)** : C1 0,804 / 0,412 (48–24), 0,869 / 0,565
+  (24–12), 0,870 / 0,562 (12–6), 0,892 / 0,595 (6–0). Les trois modèles détectent mieux les
+  pannes proches que la fenêtre 48–24.
+- **Quartiles d'âge (AP)** : C1 0,162 / 0,043 / 0,135 / 0,187 ; le premier quartile ne compte
+  que 8 positifs, son AP est très instable.
+- **Véhicules V1 / autres (AP)** : LR 0,118 / 0,107 ; C1 0,150 / 0,154 ; R 0,152 / 0,145.
+- **Corrélation de Spearman score-âge** : LR 0,74 ; C1 0,81 ; R 0,83. Les scores suivent
+  fortement l'âge (hypothèse : une part du signal est l'âge, voir `SCANIA_DIAGNOSTIC.md`).
+- **Analyse des erreurs (C1)** : 819 faux positifs dans le top 5 %, d'âge médian 196 contre
+  78 pour les vrais négatifs hors top 5 % ; 98 d'entre eux sont réparés plus tard (hors de
+  48 pas). 169 positifs hors du top 20 %, dont 101 dans la fenêtre 48–24.
+- **Recouvrement des top 5 %** : C1/R 80 % ; LR/C1 54 % ; LR/R 58 %.
+- **Déterminisme de C1** : graine 1 contre graine 42 sur le pli 0, écart maximal des
+  prédictions 0,0 (confirme la section 8 du protocole d'arrêt précoce).
+
+### 12.3 Convergence de la régression logistique
+
+Itérations lbfgs par pli : 409, 476, 409, 472, 417, toutes sous `max_iter=1000`
+(`converged_all: true`). Configuration inchangée (C=1, lbfgs, précision float64), seules les
+copies ont été réduites (section 11).
+
+### 12.4 Mesures réelles (superviseur, échantillonnage 0,2 s)
+
+| Configuration | Durée par processus (s) | Pic RSS de l'arbre de processus (Mo) | Minimum disponible (Mo) |
+|---|---|---|---|
+| C1 (5 plis + contrôle) | 26,5 à 27,1 | 1 317 à 1 351 | 1 732 à 1 979 |
+| R | 33,9 à 36,7 | 1 302 à 1 339 | 1 951 à 1 986 |
+| LR | 29,9 à 35,2 | 1 304 à 1 339 | 1 955 à 2 337 |
+
+Durée totale des 16 ajustements ≈ 500 s (≈ 8 min 20 s). Les pics mesurés (≈ 1,3 Go)
+**dépassent l'estimation** de la section 11 (0,8 à 1 Go). La marge la plus faible au-dessus de
+la réserve de 1,5 Go a été de 232 Mo (C1, pli 0).
+
+### 12.5 Contrôles d'intégrité après exécution
+
+- 9/9 CSV de `data/raw/scania/` conformes aux empreintes de référence (avant et après).
+- Sorties de préparation (`data/processed/scania-dev-consolidated/`) identiques à leur
+  manifeste (vérifié au lancement par `run` et après).
+- 33 fichiers existants de référence (données V1/V2, modèles, sélections) inchangés (MD5).
+- Registre MLflow : `scania-risk48` v1 et `scania-risk48-v2` v1 inchangés, aucun alias. La base
+  contient désormais l'expérience `scania-risk48-dev-consolidated` avec trois runs de
+  métriques (LR, C1, R ; aucun modèle enregistré).
+- Aucune lecture de la validation officielle, du test officiel ni du holdout ; aucun Docker,
+  aucun push.
+
+### 12.6 Limites
+
+- Résultats de développement hors pli, sur notre cible `target48` et un instant évaluable
+  tiré par véhicule : ils ne sont pas comparables aux AP mesurées sur la validation
+  officielle (≈ 0,07), ni à l'AP L0 de la section 9 du protocole de construction (ensemble de
+  5 000 véhicules différent).
+- Une seule graine par configuration : C1 est déterministe (vérifié) ; R n'utilise pas non
+  plus l'arrêt précoce, mais son déterminisme n'a pas été testé séparément.
+- Les intervalles reflètent l'incertitude sur les véhicules d'évaluation, pas la variabilité
+  du découpage en plis.
+- Sous-groupes à faibles effectifs (premier quartile d'âge : 8 positifs ; fenêtres 12–6 et
+  6–0 : 73 et 84 positifs) : métriques secondaires descriptives seulement.
+- La forte corrélation score-âge laisse ouverte la question de la part du signal propre au
+  composant (hypothèse, non testée ici).
+- Marge mémoire faible (232 Mo au-dessus de la réserve) : une reproduction sur une machine
+  plus chargée pourrait être arrêtée par le garde-fou.

@@ -1,0 +1,149 @@
+{
+  "jobs": [
+    {
+      "job": "C1_fold0_seed42",
+      "available_before_mb": 2880,
+      "returncode": 0,
+      "seconds": 26.7,
+      "peak_tree_rss_mb": 1343,
+      "min_available_mb": 1732,
+      "breach": null
+    },
+    {
+      "job": "C1_fold1_seed42",
+      "available_before_mb": 3155,
+      "returncode": 0,
+      "seconds": 26.7,
+      "peak_tree_rss_mb": 1317,
+      "min_available_mb": 1898,
+      "breach": null
+    },
+    {
+      "job": "C1_fold2_seed42",
+      "available_before_mb": 3191,
+      "returncode": 0,
+      "seconds": 26.5,
+      "peak_tree_rss_mb": 1328,
+      "min_available_mb": 1921,
+      "breach": null
+    },
+    {
+      "job": "C1_fold3_seed42",
+      "available_before_mb": 3200,
+      "returncode": 0,
+      "seconds": 27.1,
+      "peak_tree_rss_mb": 1331,
+      "min_available_mb": 1890,
+      "breach": null
+    },
+    {
+      "job": "C1_fold4_seed42",
+      "available_before_mb": 3164,
+      "returncode": 0,
+      "seconds": 26.5,
+      "peak_tree_rss_mb": 1351,
+      "min_available_mb": 1922,
+      "breach": null
+    },
+    {
+      "job": "C1_fold0_seed1",
+      "available_before_mb": 3229,
+      "returncode": 0,
+      "seconds": 27.1,
+      "peak_tree_rss_mb": 1329,
+      "min_available_mb": 1979,
+      "breach": null
+    },
+    {
+      "job": "R_fold0_seed42",
+      "available_before_mb": 3227,
+      "returncode": 0,
+      "seconds": 33.9,
+      "peak_tree_rss_mb": 1316,
+      "min_available_mb": 1972,
+      "breach": null
+    },
+    {
+      "job": "R_fold1_seed42",
+      "available_before_mb": 3228,
+      "returncode": 0,
+      "seconds": 35.3,
+      "peak_tree_rss_mb": 1302,
+      "min_available_mb": 1986,
+      "breach": null
+    },
+    {
+      "job": "R_fold2_seed42",
+      "available_before_mb": 3208,
+      "returncode": 0,
+      "seconds": 34.7,
+      "peak_tree_rss_mb": 1311,
+      "min_available_mb": 1960,
+      "breach": null
+    },
+    {
+      "job": "R_fold3_seed42",
+      "available_before_mb": 3221,
+      "returncode": 0,
+      "seconds": 35.5,
+      "peak_tree_rss_mb": 1339,
+      "min_available_mb": 1951,
+      "breach": null
+    },
+    {
+      "job": "R_fold4_seed42",
+      "available_before_mb": 3228,
+      "returncode": 0,
+      "seconds": 36.7,
+      "peak_tree_rss_mb": 1337,
+      "min_available_mb": 1954,
+      "breach": null
+    },
+    {
+      "job": "LR_fold0_seed42",
+      "available_before_mb": 3250,
+      "returncode": 0,
+      "seconds": 29.9,
+      "peak_tree_rss_mb": 1319,
+      "min_available_mb": 2000,
+      "breach": null
+    },
+    {
+      "job": "LR_fold1_seed42",
+      "available_before_mb": 3246,
+      "returncode": 0,
+      "seconds": 33.1,
+      "peak_tree_rss_mb": 1339,
+      "min_available_mb": 1968,
+      "breach": null
+    },
+    {
+      "job": "LR_fold2_seed42",
+      "available_before_mb": 3221,
+      "returncode": 0,
+      "seconds": 30.6,
+      "peak_tree_rss_mb": 1304,
+      "min_available_mb": 1977,
+      "breach": null
+    },
+    {
+      "job": "LR_fold3_seed42",
+      "available_before_mb": 3213,
+      "returncode": 0,
+      "seconds": 34.0,
+      "peak_tree_rss_mb": 1317,
+      "min_available_mb": 1955,
+      "breach": null
+    },
+    {
+      "job": "LR_fold4_seed42",
+      "available_before_mb": 3394,
+      "returncode": 0,
+      "seconds": 35.2,
+      "peak_tree_rss_mb": 1324,
+      "min_available_mb": 2337,
+      "breach": null
+    }
+  ],
+  "start_available_mb": 2880
+}

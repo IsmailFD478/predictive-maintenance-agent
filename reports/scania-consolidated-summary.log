@@ -1,0 +1,54 @@
+2026/12/13 21:29:27 INFO mlflow.tracking.fluent: Experiment with name 'scania-risk48-dev-consolidated' does not exist. Creating a new experiment.
+{
+ "complete": true,
+ "missing_fits": [],
+ "comparisons": {
+  "R_minus_C1": {
+   "point": -0.0073785173568707285,
+   "ci": [
+    -0.020082010540040274,
+    0.0047003567701713565
+   ],
+   "ci_level": 97.5,
+   "resamples": 2000,
+   "verdict": "inconclusive"
+  },
+  "C1_minus_LR": {
+   "point": 0.043030412165757065,
+   "ci": [
+    0.021880629016793614,
+    0.06794327828058504
+   ],
+   "ci_level": 97.5,
+   "resamples": 2000,
+   "verdict": "positive"
+  },
+  "R_minus_LR_descriptive": {
+   "point": 0.035651894808886336,
+   "ci": [
+    0.016186984409519375,
+    0.05778273460651376
+   ],
+   "ci_level": 97.5,
+   "resamples": 2000,
+   "verdict": "positive"
+  }
+ },
+ "selection": {
+  "experimental_reference": "C1",
+  "notes": [],
+  "promoted_or_registered": false
+ },
+ "lr_convergence": {
+  "n_iter": [
+   409,
+   476,
+   409,
+   472,
+   417
+  ],
+  "max_iter": 1000,
+  "converged_all": true
+ },
+ "c1_determinism_max_abs_diff_fold0": 0.0
+}
