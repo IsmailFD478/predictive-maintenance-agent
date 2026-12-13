@@ -47,7 +47,8 @@ class State(TypedDict, total=False):
 
 def decide(state):
     p = state["prediction"]
-    risk = p["risk_within_48_steps"]
+    # Uncalibrated risk score compared with the threshold of the loaded model (no constant).
+    risk = p.get("risk_score", p["risk_within_48_steps"])
     action = (
         "DATA_REVIEW"
         if p["data_incomplete"]
@@ -92,6 +93,16 @@ def draft(state):
         "observation_step": p["time_step"],
         "model_version": p["model_version"],
         "risk_within_48_steps": p["risk_within_48_steps"],
+        **(
+            {
+                "model_name": p["model_name"],
+                "risk_score": p["risk_score"],
+                "score_type": p["score_type"],
+                "threshold": p["threshold"],
+            }
+            if p.get("model_name")
+            else {}
+        ),
         "action": state["decision"]["action"],
         "plan": state["plan"],
         "task": "Inspect anonymous Component X; technician determines cause and parts",

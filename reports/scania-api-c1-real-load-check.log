@@ -1,0 +1,3 @@
+config/scania/selection-c1-final.json {"model_name": "scania-risk48-c1-final", "model_version": "1", "run_id": "9d7a9606e57e4aed9bf70ba97e132a4e", "model_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243", "sha256_verified": true} threshold 0.657407128264385 columns 422
+artifacts/scania/selection.json {"model_name": "scania-risk48", "model_version": "1", "run_id": "5db3393ccf9543b5b52019d3f1d285ab", "model_sha256": "c78adf5a9dbe49cc8f2a7c882c4d8a9418b1bd80933500393319f9d8a3bd2d8a", "sha256_verified": false} threshold 0.93 columns 422
+bad sha refused: Registry version tag differs from the selection SHA-256

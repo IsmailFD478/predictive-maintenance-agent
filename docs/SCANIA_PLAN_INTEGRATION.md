@@ -165,7 +165,7 @@ utilise les points d'accès existants (`/health`, `/predict`, `/agent/proposals`
 |---|---|---|
 | 1 | Pipeline DVC `scania-final` + `dvc commit` (sans repro) | **fait le 13/12/2026** (voir `SCANIA_DVC_PROVENANCE.md`) |
 | 2 | Enregistrement MLflow local `scania-risk48-c1-final` v1, sans alias | **fait le 13/12/2026** (section 7) |
-| 3 | API : contrôles au chargement, champs ajoutés, `/ui`, sélection par configuration ; tests | oui (code) |
+| 3 | API : contrôles au chargement, champs ajoutés, `/ui`, sélection par configuration ; tests | **intégration et tests faits le 14/12/2026, sans déploiement** (section 8) ; `/ui` reste à faire |
 | 4 | Jeu de démonstration (développement uniquement) | avec l'étape 3 |
 | 5 | Import dans MLflow Docker + sélection séparée ; recette Docker V1 → C1 → V1 | oui (démarrage de Docker) |
 | 6 | Bascule de la démonstration sur C1 | décision de l'équipe |
@@ -233,3 +233,109 @@ un second run (sans version en double).
   sur le disque C:).
 
 Journaux : `reports/scania-c1-final-registration.log` et `...-rerun.log`.
+
+## 8. Étape 3 exécutée : intégration de C1 dans l'API (14/12/2026, sans déploiement)
+
+Le service actuel n'a pas été changé : aucun conteneur ni processus redémarré, et la sélection
+V1 (`artifacts/scania/selection.json`, ainsi que celle de Docker) n'a pas été modifiée. Pas
+d'entraînement, pas d'accès au holdout, pas de Docker.
+
+**Sélection distincte** : `config/scania/selection-c1-final.json` (versionnée, sans secret).
+Elle contient le nom `scania-risk48-c1-final`, la version 1, le run `9d7a9606…`, l'artefact
+`model/model.joblib`, le SHA-256 `75fa3c55…a2a44e9243`, le seuil 0.657407128264385, 422
+colonnes, `RESEARCH_ONLY`, aucun alias, et la sélection de retour arrière. Activation :
+`SCANIA_SELECTION=config/scania/selection-c1-final.json`. **Retour arrière** : remettre
+`SCANIA_SELECTION` sur la sélection V1 (valeur par défaut), puis redémarrer.
+
+**Chargement vérifié** (`scania.api.load_selected`, qui remplace `load_version` dans l'API) :
+
+- la sélection doit être complète, `RESEARCH_ONLY` et sans alias ;
+- la version doit exister dans le registre et pointer vers le run de la sélection ;
+- l'étiquette `model_sha256` de la version, si elle existe, doit être égale à celle de la
+  sélection ;
+- le SHA-256 du fichier téléchargé est calculé et doit être égal à celui de la sélection
+  (`model_sha256`, ou `import_verified_sha256` pour la sélection Docker V1). Une empreinte
+  déclarée vide est refusée ;
+- le seuil et le nombre de colonnes du paquet doivent correspondre à la sélection ;
+- **toute erreur lève `ModelLoadError` et bloque le démarrage**, sans repli vers un autre
+  modèle.
+
+La sélection Windows V1 ne contient pas d'empreinte ; elle n'est pas modifiée. Le chargement
+V1 calcule et expose quand même l'empreinte (`sha256_verified: false`).
+
+**Réponse de `/predict`** (champs ajoutés ; anciens champs conservés) :
+
+- `risk_score`, `score_type: "RISK_SCORE_NOT_PROBABILITY"` ;
+- `threshold` (celui du modèle chargé), `alert` (score ≥ seuil) ;
+- `model_name`, `model_version`, `status: "RESEARCH_ONLY"`.
+
+`risk_within_48_steps` est conservé pour les clients existants (même score). Aucun champ ne
+contient « probabilité ».
+
+**`/health`** : nom, version, run, empreinte calculée, `sha256_verified`, seuil, type de
+score, `RESEARCH_ONLY`.
+
+**Agent** : `scania/workflow.py` compare `risk_score` au seuil du modèle chargé ; aucune
+constante (un test vérifie l'absence de 0,93). Le brouillon reprend le nom du modèle, le
+score, le type de score et le seuil.
+
+Les règles existantes sont inchangées :
+
+- droits séparés : jeton de l'agent pour proposer, jeton d'un approbateur pour valider ;
+- idempotence des propositions et des validations ;
+- **aucun ordre de travail avant validation humaine** (`PENDING_HUMAN_APPROVAL`, 0 ordre
+  avant l'approbation, 1 après).
+
+**Tests** (`tests/test_scania_api_c1.py`, 16 tests, registres temporaires avec
+`monkeypatch.chdir`) :
+
+- chargement C1 vérifié, champs exposés, aucun champ « probabilité » ;
+- **refus explicite au démarrage** dans 10 cas :
+  - empreinte fausse ou vide ;
+  - run, version ou nom erronés ;
+  - seuil ou colonnes différents ;
+  - statut autre que `RESEARCH_ONLY` ;
+  - alias présent ;
+  - artefact absent ;
+- sélection incomplète refusée ;
+- **retour arrière** : même score 0,7 ; alerte et `INSPECTION_REVIEW` avec C1 (seuil
+  0,657…), pas d'alerte et `MONITOR` avec V1 (seuil 0,93) ;
+- droits, idempotence et absence d'ordre avant approbation, avec C1 chargé ;
+- **cohérence `/predict` / prédiction directe avec le vrai modèle final**, sur 6 véhicules de
+  développement (lus dans les premiers relevés du train, véhicules réservés exclus et
+  vérifiés). Le score de l'API, calculé à partir des relevés bruts, est égal au score direct
+  calculé sur les caractéristiques figées de `scania-dev-consolidated`, à 1e-12 près. Ce test
+  est ignoré si les données ou le modèle sont absents. Ces scores sont des scores
+  d'apprentissage, sans valeur de performance.
+
+**Vérification réelle, en lecture seule** (`reports/scania-api-c1-real-load-check.log`) :
+
+- la sélection C1 charge le modèle depuis le registre Windows avec empreinte vérifiée (seuil
+  0.657407128264385, 422 colonnes) ;
+- la sélection V1 charge `scania-risk48` v1 (empreinte calculée `c78adf5a…`, égale à la
+  référence V1 connue, seuil 0,93) ;
+- une empreinte fausse est refusée ;
+- base MLflow et `mlruns/` inchangés.
+
+**Résultats** :
+
+- tests SCANIA : **141 réussis** ;
+- `ruff check scania tests` : aucune erreur.
+
+**Limites de la suite complète, signalées séparément** :
+
+- dans `.venv-scania`, trois modules de tests de l'ancienne chaîne synthétique ne se chargent
+  pas (`psycopg`, `paho` absents) ;
+- parmi les autres tests non SCANIA, 68 réussissent et 2 échouent pour des raisons
+  d'environnement :
+  - `test_anomaly.py` (autoencodeur) : `torch` absent ;
+  - `test_generator.py` : `postgres_password` requis dans la configuration ;
+- ces fichiers n'ont pas été modifiés. **La suite complète du dépôt n'est donc pas validée
+  dans cet environnement.**
+
+**Avertissement non bloquant** : scikit-learn signale que l'API passe un DataFrame nommé à un
+imputeur ajusté sans noms de colonnes. Les colonnes sont réindexées dans l'ordre du modèle ;
+le test de cohérence montre des scores identiques. Le comportement est le même qu'avec V1.
+
+**Reste à faire** : la page `/ui` et le jeu de démonstration (étapes 3 et 4), puis
+l'import Docker et la recette (étape 5, avec accord).

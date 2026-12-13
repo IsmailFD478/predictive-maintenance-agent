@@ -1,5 +1,13 @@
 """Read-only predictions; token-protected writes to a clearly labelled mock GMAO.
 
+The model is chosen by a selection file (SCANIA_SELECTION): V1 by default
+(artifacts/scania/selection.json), or the final C1 candidate
+(config/scania/selection-c1-final.json). Loading checks the registry name, version and run,
+the SHA-256 of the downloaded file when the selection gives one (mandatory for C1), the
+threshold and the column count; any mismatch stops the start-up, with no fallback to another
+model. Rollback = point SCANIA_SELECTION back to the V1 selection and restart. The output is
+an uncalibrated risk score, never a probability.
+
 Two distinct rights: SCANIA_WRITE_TOKEN lets the (deterministic) agent create proposals;
 SCANIA_APPROVERS ("NAME=sha256(token);NAME2=...") lists the human approvers. The approver
 recorded on a work order is the one identified from the token, never a declared name.
@@ -20,7 +28,6 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from scania.data import features
-from scania.train import load_version
 from scania.workflow import Constraints, Store, run
 
 
@@ -62,7 +69,76 @@ def approvers_from_env(raw: str) -> dict[str, str]:
     return out
 
 
-def predict(request, bundle, version):
+SCORE_TYPE = "RISK_SCORE_NOT_PROBABILITY"
+
+
+class ModelLoadError(RuntimeError):
+    """The selected model cannot be loaded exactly as selected."""
+
+
+def file_sha256(path: Path) -> str:
+    with Path(path).open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def load_selected(s: dict, tmp_dir: str | None = None) -> tuple[dict, dict]:
+    """Load the model named by a selection, with explicit checks; raise ModelLoadError."""
+    import tempfile
+
+    import joblib
+    import mlflow
+    from mlflow import MlflowClient
+    from mlflow.exceptions import MlflowException
+
+    missing = {"name", "version", "run_id", "artifact_path", "tracking_uri"} - set(s)
+    if missing:
+        raise ModelLoadError(f"Selection incomplete: {sorted(missing)}")
+    if s.get("status") != "RESEARCH_ONLY" or s.get("alias") not in (None, ""):
+        raise ModelLoadError("Selection must be RESEARCH_ONLY and without alias")
+    name, number = s["name"], str(s["version"])
+    try:
+        v = MlflowClient(tracking_uri=s["tracking_uri"]).get_model_version(name, number)
+    except MlflowException as e:
+        raise ModelLoadError(f"Registry version not found: {name} v{number}") from e
+    if v.run_id != s["run_id"]:
+        raise ModelLoadError("Registry run differs from the selection")
+    expected = s.get("model_sha256") or s.get("import_verified_sha256")
+    if "model_sha256" in s and not expected:
+        raise ModelLoadError("Selection declares an empty SHA-256")
+    tagged = v.tags.get("model_sha256")
+    if expected and tagged and tagged != expected:
+        raise ModelLoadError("Registry version tag differs from the selection SHA-256")
+    with tempfile.TemporaryDirectory(dir=tmp_dir) as tmp:
+        try:
+            path = mlflow.artifacts.download_artifacts(
+                run_id=s["run_id"],
+                artifact_path=s["artifact_path"],
+                dst_path=tmp,
+                tracking_uri=s["tracking_uri"],
+            )
+        except MlflowException as e:
+            raise ModelLoadError("Model artifact not found in the registry run") from e
+        digest = file_sha256(path)
+        if expected and digest != expected:
+            raise ModelLoadError("Downloaded model SHA-256 differs from the selection")
+        bundle = joblib.load(path)
+    if not isinstance(bundle, dict) or not {"model", "columns", "threshold"} <= set(bundle):
+        raise ModelLoadError("Unexpected model bundle")
+    if "threshold" in s and float(bundle["threshold"]) != float(s["threshold"]):
+        raise ModelLoadError("Bundle threshold differs from the selection")
+    if "n_columns" in s and len(bundle["columns"]) != int(s["n_columns"]):
+        raise ModelLoadError("Bundle columns differ from the selection")
+    info = {
+        "model_name": name,
+        "model_version": number,
+        "run_id": s["run_id"],
+        "model_sha256": digest,
+        "sha256_verified": bool(expected),
+    }
+    return bundle, info
+
+
+def predict(request, bundle, version, name=None):
     rows = [{"time_step": r.time_step, **r.values} for r in request.observations]
     expected = {c.split("__")[0] for c in bundle["columns"] if "__" in c}
     for r in request.observations:
@@ -73,13 +149,19 @@ def predict(request, bundle, version):
     f = features(pd.DataFrame(rows))
     x = pd.DataFrame([f]).reindex(columns=bundle["columns"])
     p = float(bundle["model"].predict_proba(x)[0, 1])
+    threshold = float(bundle["threshold"])
     last = max(request.observations, key=lambda r: r.time_step)
     missing = sum(v is None for v in last.values.values()) / max(1, len(expected))
     return {
         "vehicle_id": request.vehicle_id,
         "time_step": last.time_step,
+        "risk_score": p,
+        "score_type": SCORE_TYPE,
+        "threshold": threshold,
+        "alert": p >= threshold,
+        # Kept for existing clients; same uncalibrated score as risk_score.
         "risk_within_48_steps": p,
-        "threshold": bundle["threshold"],
+        "model_name": name,
         "model_version": version,
         "status": "RESEARCH_ONLY",
         "data_incomplete": missing > 0.2 or len(rows) < 2,
@@ -101,11 +183,12 @@ def create_app(bundle=None, version=None, db_path=None):
             override = os.environ.get("MLFLOW_TRACKING_URI")
             if override:
                 s["tracking_uri"] = override
-            app.state.bundle = load_version(s)
-            app.state.version = s["version"]
+            app.state.bundle, app.state.info = load_selected(s)
+            app.state.version = app.state.info["model_version"]
         else:
             app.state.bundle = bundle
             app.state.version = version
+            app.state.info = {"model_name": None, "model_version": version}
         app.state.store = Store(
             Path(db_path or os.environ.get("SCANIA_DB", "data/scania-orders.db"))
         )
@@ -141,12 +224,21 @@ def create_app(bundle=None, version=None, db_path=None):
 
     @app.get("/health")
     def health():
-        return {"status": "OK", "model_version": app.state.version, "gmao": "LOCAL_TEST_MOCK"}
+        return {
+            "status": "OK",
+            **app.state.info,
+            "threshold": float(app.state.bundle["threshold"]),
+            "score_type": SCORE_TYPE,
+            "model_status": "RESEARCH_ONLY",
+            "gmao": "LOCAL_TEST_MOCK",
+        }
 
     @app.post("/predict")
     def prediction(req: PredictRequest):
         try:
-            return predict(req, app.state.bundle, app.state.version)
+            return predict(
+                req, app.state.bundle, app.state.version, app.state.info["model_name"]
+            )
         except ValueError as e:
             raise HTTPException(422, str(e)) from e
 

@@ -1,0 +1,15 @@
+{
+  "name": "scania-risk48-c1-final",
+  "version": "1",
+  "run_id": "9d7a9606e57e4aed9bf70ba97e132a4e",
+  "artifact_path": "model/model.joblib",
+  "tracking_uri": "sqlite:///scania-mlflow.db",
+  "model_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243",
+  "threshold": 0.657407128264385,
+  "n_columns": 422,
+  "status": "RESEARCH_ONLY",
+  "alias": null,
+  "output": "uncalibrated risk score (not a probability)",
+  "threshold_basis": "10 % alert budget on development data (demonstration convention), docs/SCANIA_GEL_EVALUATION_FINALE.md",
+  "rollback_selection": "artifacts/scania/selection.json"
+}
