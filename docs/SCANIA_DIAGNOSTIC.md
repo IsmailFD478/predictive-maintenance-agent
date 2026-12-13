@@ -181,8 +181,8 @@ change-t-il son classement en validation ? Un seul facteur change.
 
 - A est **réentraîné** dans la même exécution (même code, même environnement) ; contrôle :
   ses prédictions de validation doivent égaler celles du modèle v1 enregistré (écart
-  maximal annoncé avant exécution : 1e-9). Si ce contrôle échoue, la comparaison est
-  suspendue et documentée.
+  maximal annoncé avant exécution : 1e-9). Si ce contrôle échoue, l'écart est expliqué avant
+  toute interprétation de A/B, sans modifier les paramètres pour forcer la correspondance.
 - La construction des exemples n'est **pas** modifiée (expérience séparée, ultérieure).
 
 **Métriques (validation officielle, 5 046 véhicules, 136 positifs)**
@@ -195,13 +195,20 @@ change-t-il son classement en validation ? Un seul facteur change.
 **Règle de comparaison (fixée à l'avance)**
 
 - ΔAP = AP(B) − AP(A), bootstrap apparié sur les véhicules, 1 000 tirages, graine 20261215.
-- IC 95 % entièrement > 0 : B meilleur ; entièrement < 0 : B moins bon ; sinon : **pas de
-  différence détectable** (avec 136 positifs, un écart inférieur à environ ±0,03 d'AP ne
-  sera probablement pas détectable).
+- IC 95 % entièrement > 0 : B meilleur ; entièrement < 0 : B moins bon ; sinon :
+  **résultat non concluant**. Un IC qui contient 0 ne prouve **ni l'équivalence de A et B, ni
+  que B n'est pas moins bon** : il signifie seulement que l'expérience ne peut pas trancher
+  à cette précision. Les bornes de l'IC indiquent l'ampleur des écarts encore compatibles
+  avec les données (avec 136 positifs, des écarts d'environ ±0,03 d'AP).
 - Lecture pour l'hypothèse du raccourci : elle est **affaiblie** si B est significativement
-  moins bon ; **compatible** si B n'est pas moins bon et que la corrélation score–âge baisse ;
-  elle ne sera pas « démontrée » par cette seule expérience, car les compteurs cumulatifs
-  peuvent porter l'âge implicitement.
+  moins bon ; elle est **soutenue** seulement si B est significativement meilleur. Si le
+  résultat n'est pas concluant, l'hypothèse reste ouverte, quelle que soit l'évolution de la
+  corrélation score–âge (indicateur descriptif). Elle ne sera pas « démontrée » par cette
+  seule expérience, car les compteurs cumulatifs peuvent porter l'âge implicitement.
+- Correction apportée le 13/12/2026, avant l'exécution : la version initiale de cette règle
+  qualifiait un IC contenant 0 de « pas de différence détectable » et jugeait l'hypothèse
+  « compatible si B n'est pas moins bon », ce qui revenait à lire l'absence de
+  significativité comme une non-infériorité.
 - Sensibilité (non décisionnelle) : graines 1 à 4 identiques pour A et B, rapportées à part.
 
 **Garde-fous** : validation officielle seule ; ni test officiel ni holdout ; deux threads,
