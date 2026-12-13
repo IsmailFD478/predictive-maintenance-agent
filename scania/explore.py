@@ -32,7 +32,9 @@ def main():
         fig.savefig(out / f"{split}-classes.png", dpi=160)
         plt.close(fig)
     pd.DataFrame(rows).to_csv(out / "summary.csv", index=False)
-    (out / "source.json").write_text(Path("docs/scania-source-manifest.json").read_text())
+    (out / "source.json").write_text(
+        Path("docs/scania-source-manifest.json").read_text(), newline="\n"
+    )
 
 
 if __name__ == "__main__":

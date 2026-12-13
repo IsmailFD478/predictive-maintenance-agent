@@ -142,4 +142,4 @@ if __name__ == "__main__":
     p.add_argument("--max-vehicles", type=int, default=0)
     a = p.parse_args()
     s = prepare(a.raw, a.out, a.max_vehicles)
-    (a.out / "quality.json").write_text(json.dumps(s, indent=2))
+    (a.out / "quality.json").write_text(json.dumps(s, indent=2), newline="\n")

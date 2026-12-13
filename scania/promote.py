@@ -43,7 +43,7 @@ def main():
         client.set_registered_model_alias(s["name"], d["alias"], s["version"])
     client.set_model_version_tag(s["name"], s["version"], "validation_gate", json.dumps(d))
     Path("reports").mkdir(exist_ok=True)
-    Path("reports/scania-promotion.json").write_text(json.dumps(d, indent=2))
+    Path("reports/scania-promotion.json").write_text(json.dumps(d, indent=2), newline="\n")
     print(json.dumps(d, indent=2))
 
 

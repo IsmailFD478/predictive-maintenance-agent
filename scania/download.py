@@ -44,7 +44,8 @@ def download(root: Path, manifest: Path):
         json.dumps(
             {"doi": "10.5878/jvb5-d390", "version": 2, "license": "CC BY 4.0", "files": rows},
             indent=2,
-        )
+        ),
+        newline="\n",
     )
 
 

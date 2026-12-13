@@ -149,8 +149,8 @@ def fit(data: Path, out: Path, uri: str):
         "status": "RESEARCH_ONLY",
         "beats_majority": best["cost_per_vehicle"] < scores[0]["cost_per_vehicle"],
     }
-    (out / "selection.json").write_text(json.dumps(selection, indent=2))
-    (out / "validation.json").write_text(json.dumps(scores, indent=2))
+    (out / "selection.json").write_text(json.dumps(selection, indent=2), newline="\n")
+    (out / "validation.json").write_text(json.dumps(scores, indent=2), newline="\n")
     return selection
 
 
@@ -178,7 +178,7 @@ def evaluate(data, out, selection):
     with mlflow.start_run(run_id=s["run_id"]):
         mlflow.log_metrics({"test_" + k: v for k, v in result.items()})
     Path("reports").mkdir(exist_ok=True)
-    Path("reports/scania-test.json").write_text(json.dumps(result, indent=2))
+    Path("reports/scania-test.json").write_text(json.dumps(result, indent=2), newline="\n")
     print(json.dumps(result, indent=2))
 
 

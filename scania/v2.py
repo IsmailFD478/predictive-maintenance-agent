@@ -202,7 +202,7 @@ def prepare(raw: Path, out: Path, max_train: int = 5000):
         "task": "repair_within_48_anonymized_steps",
         "official_test_read": False,
     }
-    (out / "protocol.json").write_text(json.dumps(protocol, indent=2))
+    (out / "protocol.json").write_text(json.dumps(protocol, indent=2), newline="\n")
     specs = pd.read_csv(raw / "train_specifications.csv").set_index("vehicle_id")
     if not specs.index.is_unique:
         raise ValueError("Duplicate specifications")
@@ -242,7 +242,7 @@ def prepare(raw: Path, out: Path, max_train: int = 5000):
         "vehicles": len(result),
         "positives": int(result.target.sum()),
     }
-    (out / "quality.json").write_text(json.dumps(quality, indent=2))
+    (out / "quality.json").write_text(json.dumps(quality, indent=2), newline="\n")
     print(json.dumps(quality, indent=2))
 
 
@@ -393,8 +393,8 @@ def train(data, out, uri):
         "feature_schema": 2,
         **best,
     }
-    (out / "validation.json").write_text(json.dumps(summaries, indent=2))
-    (out / "selection.json").write_text(json.dumps(selection, indent=2))
+    (out / "validation.json").write_text(json.dumps(summaries, indent=2), newline="\n")
+    (out / "selection.json").write_text(json.dumps(selection, indent=2), newline="\n")
     print(json.dumps(selection, indent=2))
 
 
