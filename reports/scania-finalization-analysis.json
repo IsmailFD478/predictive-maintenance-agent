@@ -1,0 +1,1970 @@
+{
+  "candidate": "C1",
+  "source": "artifacts\\scania-dev-consolidated-run2\\oof_predictions.parquet",
+  "vehicles": 19839,
+  "positives": 531,
+  "errors": {
+    "false_positives_top5": {
+      "n": 819,
+      "median_age": 196.2,
+      "median_readouts": 64.0,
+      "repaired_later": 98,
+      "repaired_later_gap": {
+        "(0.0, 6.0]": 0,
+        "(6.0, 12.0]": 0,
+        "(12.0, 24.0]": 0,
+        "(24.0, 48.0]": 0,
+        "(48.0, 96.0]": 68,
+        "(96.0, 192.0]": 28,
+        "(192.0, inf]": 2
+      },
+      "never_repaired": 721,
+      "never_repaired_follow_up_left_median": 83.0
+    },
+    "true_negatives_outside_top5": {
+      "n": 18489,
+      "median_age": 77.8,
+      "median_readouts": 43.0,
+      "never_repaired_follow_up_left_median": 125.20000000000002
+    },
+    "false_negatives_outside_top20": {
+      "n": 169,
+      "median_age": 107.4,
+      "median_readouts": 28.0,
+      "by_window_class": {
+        "1": 101,
+        "2": 33,
+        "3": 18,
+        "4": 17
+      },
+      "median_gap": 27.799999999999997
+    },
+    "true_positives_top20": {
+      "n": 362,
+      "median_age": 172.60000000000002,
+      "median_readouts": 43.0,
+      "median_gap": 19.29999999999999
+    }
+  },
+  "distance_profile": [
+    {
+      "group": "repaired, gap (-0.001, 6.0]",
+      "vehicles": 84,
+      "positives": 84,
+      "median_score": 0.7327679658658619,
+      "share_top5": 0.4642857142857143,
+      "share_top10": 0.5952380952380952
+    },
+    {
+      "group": "repaired, gap (6.0, 12.0]",
+      "vehicles": 73,
+      "positives": 73,
+      "median_score": 0.698760334742887,
+      "share_top5": 0.3835616438356164,
+      "share_top10": 0.5616438356164384
+    },
+    {
+      "group": "repaired, gap (12.0, 24.0]",
+      "vehicles": 124,
+      "positives": 124,
+      "median_score": 0.6828860550716502,
+      "share_top5": 0.3709677419354839,
+      "share_top10": 0.5645161290322581
+    },
+    {
+      "group": "repaired, gap (24.0, 48.0]",
+      "vehicles": 250,
+      "positives": 250,
+      "median_score": 0.597452577574419,
+      "share_top5": 0.24,
+      "share_top10": 0.412
+    },
+    {
+      "group": "repaired, gap (48.0, 96.0]",
+      "vehicles": 460,
+      "positives": 0,
+      "median_score": 0.4589797238384675,
+      "share_top5": 0.14782608695652175,
+      "share_top10": 0.28043478260869564
+    },
+    {
+      "group": "repaired, gap (96.0, 192.0]",
+      "vehicles": 652,
+      "positives": 0,
+      "median_score": 0.1959656222518686,
+      "share_top5": 0.04294478527607362,
+      "share_top10": 0.10429447852760736
+    },
+    {
+      "group": "repaired, gap (192.0, inf]",
+      "vehicles": 261,
+      "positives": 0,
+      "median_score": 0.04451785621890862,
+      "share_top5": 0.007662835249042145,
+      "share_top10": 0.007662835249042145
+    },
+    {
+      "group": "never repaired",
+      "vehicles": 17935,
+      "positives": 0,
+      "median_score": 0.1306035195489049,
+      "share_top5": 0.040200724839698915,
+      "share_top10": 0.08480624477279063
+    }
+  ],
+  "subgroups": {
+    "age_quartile": [
+      {
+        "age_quartile": "0",
+        "vehicles": 4970,
+        "positives": 8,
+        "rate": 0.0016096579476861167,
+        "ap": 0.16170492399502526,
+        "recall_top10_global": 0.125,
+        "alert_share_top10_global": 0.0006036217303822937,
+        "descriptive_only": true
+      },
+      {
+        "age_quartile": "1",
+        "vehicles": 4965,
+        "positives": 60,
+        "rate": 0.012084592145015106,
+        "ap": 0.0434577456077081,
+        "recall_top10_global": 0.1,
+        "alert_share_top10_global": 0.01933534743202417,
+        "descriptive_only": false
+      },
+      {
+        "age_quartile": "2",
+        "vehicles": 4955,
+        "positives": 177,
+        "rate": 0.03572149344096872,
+        "ap": 0.13514583573916666,
+        "recall_top10_global": 0.3898305084745763,
+        "alert_share_top10_global": 0.09384460141271443,
+        "descriptive_only": false
+      },
+      {
+        "age_quartile": "3",
+        "vehicles": 4949,
+        "positives": 286,
+        "rate": 0.05778945241462922,
+        "ap": 0.18686157743014656,
+        "recall_top10_global": 0.6573426573426573,
+        "alert_share_top10_global": 0.28692665184885835,
+        "descriptive_only": false
+      }
+    ],
+    "readouts_quartile": [
+      {
+        "readouts_quartile": "0",
+        "vehicles": 5261,
+        "positives": 176,
+        "rate": 0.03345371602356966,
+        "ap": 0.20649114270413407,
+        "recall_top10_global": 0.26136363636363635,
+        "alert_share_top10_global": 0.028891845656719255,
+        "descriptive_only": false
+      },
+      {
+        "readouts_quartile": "1",
+        "vehicles": 4700,
+        "positives": 150,
+        "rate": 0.031914893617021274,
+        "ap": 0.28990019420663743,
+        "recall_top10_global": 0.48,
+        "alert_share_top10_global": 0.0625531914893617,
+        "descriptive_only": false
+      },
+      {
+        "readouts_quartile": "2",
+        "vehicles": 4951,
+        "positives": 132,
+        "rate": 0.026661280549383964,
+        "ap": 0.2214740402180148,
+        "recall_top10_global": 0.6893939393939394,
+        "alert_share_top10_global": 0.13249848515451423,
+        "descriptive_only": false
+      },
+      {
+        "readouts_quartile": "3",
+        "vehicles": 4927,
+        "positives": 73,
+        "rate": 0.014816318246397403,
+        "ap": 0.08814566909739337,
+        "recall_top10_global": 0.7534246575342466,
+        "alert_share_top10_global": 0.1790135985386645,
+        "descriptive_only": false
+      }
+    ],
+    "is_v1": [
+      {
+        "is_v1": "False",
+        "vehicles": 14839,
+        "positives": 395,
+        "rate": 0.026619044410000674,
+        "ap": 0.15418241661016882,
+        "recall_top10_global": 0.4962025316455696,
+        "alert_share_top10_global": 0.09778286946559742,
+        "descriptive_only": false
+      },
+      {
+        "is_v1": "True",
+        "vehicles": 5000,
+        "positives": 136,
+        "rate": 0.0272,
+        "ap": 0.14965442642701324,
+        "recall_top10_global": 0.5,
+        "alert_share_top10_global": 0.1066,
+        "descriptive_only": false
+      }
+    ],
+    "fold": [
+      {
+        "fold": "0",
+        "vehicles": 3967,
+        "positives": 106,
+        "rate": 0.026720443660196623,
+        "ap": 0.1604193813729831,
+        "recall_top10_global": 0.4811320754716981,
+        "alert_share_top10_global": 0.09503403075371818,
+        "descriptive_only": false
+      },
+      {
+        "fold": "1",
+        "vehicles": 3968,
+        "positives": 106,
+        "rate": 0.026713709677419355,
+        "ap": 0.15760587143642135,
+        "recall_top10_global": 0.4716981132075472,
+        "alert_share_top10_global": 0.10483870967741936,
+        "descriptive_only": false
+      },
+      {
+        "fold": "2",
+        "vehicles": 3968,
+        "positives": 106,
+        "rate": 0.026713709677419355,
+        "ap": 0.14647327278835273,
+        "recall_top10_global": 0.5,
+        "alert_share_top10_global": 0.09929435483870967,
+        "descriptive_only": false
+      },
+      {
+        "fold": "3",
+        "vehicles": 3968,
+        "positives": 106,
+        "rate": 0.026713709677419355,
+        "ap": 0.16189510706590085,
+        "recall_top10_global": 0.5188679245283019,
+        "alert_share_top10_global": 0.09526209677419355,
+        "descriptive_only": false
+      },
+      {
+        "fold": "4",
+        "vehicles": 3968,
+        "positives": 107,
+        "rate": 0.026965725806451613,
+        "ap": 0.15688983235352988,
+        "recall_top10_global": 0.514018691588785,
+        "alert_share_top10_global": 0.10559475806451613,
+        "descriptive_only": false
+      }
+    ],
+    "Spec_0": [
+      {
+        "Spec_0": "Cat0",
+        "vehicles": 16191,
+        "positives": 447,
+        "rate": 0.02760793033166574,
+        "ap": 0.1541263794822205,
+        "recall_top10_global": 0.5078299776286354,
+        "alert_share_top10_global": 0.10808473843493299,
+        "descriptive_only": false
+      },
+      {
+        "Spec_0": "Cat1",
+        "vehicles": 3612,
+        "positives": 84,
+        "rate": 0.023255813953488372,
+        "ap": 0.1481844721675174,
+        "recall_top10_global": 0.44047619047619047,
+        "alert_share_top10_global": 0.06478405315614617,
+        "descriptive_only": false
+      },
+      {
+        "Spec_0": "Cat2",
+        "vehicles": 36,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      }
+    ],
+    "Spec_1": [
+      {
+        "Spec_1": "Cat0",
+        "vehicles": 1488,
+        "positives": 33,
+        "rate": 0.02217741935483871,
+        "ap": 0.152205194636904,
+        "recall_top10_global": 0.5454545454545454,
+        "alert_share_top10_global": 0.1135752688172043,
+        "descriptive_only": false
+      },
+      {
+        "Spec_1": "Cat1",
+        "vehicles": 11259,
+        "positives": 311,
+        "rate": 0.027622346567190693,
+        "ap": 0.17078871187141811,
+        "recall_top10_global": 0.5144694533762058,
+        "alert_share_top10_global": 0.10045297095656808,
+        "descriptive_only": false
+      },
+      {
+        "Spec_1": "Cat10",
+        "vehicles": 626,
+        "positives": 21,
+        "rate": 0.03354632587859425,
+        "ap": 0.13086995505744636,
+        "recall_top10_global": 0.47619047619047616,
+        "alert_share_top10_global": 0.10702875399361023,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat11",
+        "vehicles": 93,
+        "positives": 2,
+        "rate": 0.021505376344086023,
+        "ap": 0.0349969567863664,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.12903225806451613,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat12",
+        "vehicles": 328,
+        "positives": 8,
+        "rate": 0.024390243902439025,
+        "ap": 0.12105139713319785,
+        "recall_top10_global": 0.5,
+        "alert_share_top10_global": 0.06097560975609756,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat13",
+        "vehicles": 711,
+        "positives": 23,
+        "rate": 0.03234880450070324,
+        "ap": 0.20462512843951494,
+        "recall_top10_global": 0.6956521739130435,
+        "alert_share_top10_global": 0.09985935302390998,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat14",
+        "vehicles": 423,
+        "positives": 4,
+        "rate": 0.009456264775413711,
+        "ap": 0.022254993088326423,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.0425531914893617,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat15",
+        "vehicles": 340,
+        "positives": 6,
+        "rate": 0.01764705882352941,
+        "ap": 0.1312082820440297,
+        "recall_top10_global": 0.3333333333333333,
+        "alert_share_top10_global": 0.06764705882352941,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat16",
+        "vehicles": 185,
+        "positives": 1,
+        "rate": 0.005405405405405406,
+        "ap": 0.034482758620689655,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.03783783783783784,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat17",
+        "vehicles": 267,
+        "positives": 8,
+        "rate": 0.0299625468164794,
+        "ap": 0.15467423369385855,
+        "recall_top10_global": 0.375,
+        "alert_share_top10_global": 0.18726591760299627,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat18",
+        "vehicles": 133,
+        "positives": 2,
+        "rate": 0.015037593984962405,
+        "ap": 0.14646464646464646,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.03759398496240601,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat19",
+        "vehicles": 24,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.08333333333333333,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat2",
+        "vehicles": 793,
+        "positives": 17,
+        "rate": 0.021437578814627996,
+        "ap": 0.13116189877692638,
+        "recall_top10_global": 0.4117647058823529,
+        "alert_share_top10_global": 0.12484237074401008,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat20",
+        "vehicles": 32,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.03125,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat21",
+        "vehicles": 8,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.25,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat22",
+        "vehicles": 40,
+        "positives": 5,
+        "rate": 0.125,
+        "ap": 0.14822430116211244,
+        "recall_top10_global": 0.4,
+        "alert_share_top10_global": 0.45,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat23",
+        "vehicles": 5,
+        "positives": 1,
+        "rate": 0.2,
+        "ap": 1.0,
+        "recall_top10_global": 1.0,
+        "alert_share_top10_global": 0.2,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat24",
+        "vehicles": 20,
+        "positives": 1,
+        "rate": 0.05,
+        "ap": 0.2,
+        "recall_top10_global": 1.0,
+        "alert_share_top10_global": 0.4,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat25",
+        "vehicles": 1,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 1.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat26",
+        "vehicles": 10,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.1,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat27",
+        "vehicles": 1,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat28",
+        "vehicles": 123,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat3",
+        "vehicles": 241,
+        "positives": 10,
+        "rate": 0.04149377593360996,
+        "ap": 0.22243146120372764,
+        "recall_top10_global": 0.2,
+        "alert_share_top10_global": 0.08713692946058091,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat4",
+        "vehicles": 581,
+        "positives": 25,
+        "rate": 0.043029259896729774,
+        "ap": 0.28989243103252277,
+        "recall_top10_global": 0.64,
+        "alert_share_top10_global": 0.10843373493975904,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat5",
+        "vehicles": 451,
+        "positives": 16,
+        "rate": 0.03547671840354767,
+        "ap": 0.14906363570800993,
+        "recall_top10_global": 0.4375,
+        "alert_share_top10_global": 0.17073170731707318,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat6",
+        "vehicles": 264,
+        "positives": 5,
+        "rate": 0.01893939393939394,
+        "ap": 0.15167537725432462,
+        "recall_top10_global": 0.6,
+        "alert_share_top10_global": 0.06060606060606061,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat7",
+        "vehicles": 697,
+        "positives": 9,
+        "rate": 0.01291248206599713,
+        "ap": 0.3389634988781188,
+        "recall_top10_global": 0.5555555555555556,
+        "alert_share_top10_global": 0.06599713055954089,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat8",
+        "vehicles": 104,
+        "positives": 3,
+        "rate": 0.028846153846153848,
+        "ap": 0.41388888888888886,
+        "recall_top10_global": 0.3333333333333333,
+        "alert_share_top10_global": 0.057692307692307696,
+        "descriptive_only": true
+      },
+      {
+        "Spec_1": "Cat9",
+        "vehicles": 591,
+        "positives": 20,
+        "rate": 0.0338409475465313,
+        "ap": 0.18562918807796883,
+        "recall_top10_global": 0.3,
+        "alert_share_top10_global": 0.0829103214890017,
+        "descriptive_only": true
+      }
+    ],
+    "Spec_2": [
+      {
+        "Spec_2": "Cat0",
+        "vehicles": 2735,
+        "positives": 52,
+        "rate": 0.019012797074954298,
+        "ap": 0.10397847428105397,
+        "recall_top10_global": 0.4423076923076923,
+        "alert_share_top10_global": 0.06764168190127971,
+        "descriptive_only": false
+      },
+      {
+        "Spec_2": "Cat1",
+        "vehicles": 12103,
+        "positives": 322,
+        "rate": 0.026604973973395025,
+        "ap": 0.17098283252265012,
+        "recall_top10_global": 0.5124223602484472,
+        "alert_share_top10_global": 0.0998099644716186,
+        "descriptive_only": false
+      },
+      {
+        "Spec_2": "Cat10",
+        "vehicles": 629,
+        "positives": 14,
+        "rate": 0.022257551669316374,
+        "ap": 0.22730329138926522,
+        "recall_top10_global": 0.5714285714285714,
+        "alert_share_top10_global": 0.10651828298887123,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat11",
+        "vehicles": 15,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat12",
+        "vehicles": 179,
+        "positives": 1,
+        "rate": 0.00558659217877095,
+        "ap": 0.2,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.0111731843575419,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat13",
+        "vehicles": 156,
+        "positives": 7,
+        "rate": 0.04487179487179487,
+        "ap": 0.10777916279435532,
+        "recall_top10_global": 0.42857142857142855,
+        "alert_share_top10_global": 0.20512820512820512,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat14",
+        "vehicles": 48,
+        "positives": 4,
+        "rate": 0.08333333333333333,
+        "ap": 0.15263157894736842,
+        "recall_top10_global": 0.25,
+        "alert_share_top10_global": 0.22916666666666666,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat15",
+        "vehicles": 10,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.2,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat16",
+        "vehicles": 10,
+        "positives": 2,
+        "rate": 0.2,
+        "ap": 1.0,
+        "recall_top10_global": 0.5,
+        "alert_share_top10_global": 0.1,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat17",
+        "vehicles": 125,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat18",
+        "vehicles": 1,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat19",
+        "vehicles": 4,
+        "positives": 1,
+        "rate": 0.25,
+        "ap": 1.0,
+        "recall_top10_global": 1.0,
+        "alert_share_top10_global": 0.5,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat2",
+        "vehicles": 2211,
+        "positives": 48,
+        "rate": 0.021709633649932156,
+        "ap": 0.09827516153154062,
+        "recall_top10_global": 0.4166666666666667,
+        "alert_share_top10_global": 0.11307100859339665,
+        "descriptive_only": false
+      },
+      {
+        "Spec_2": "Cat20",
+        "vehicles": 7,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.5714285714285714,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat3",
+        "vehicles": 677,
+        "positives": 22,
+        "rate": 0.03249630723781388,
+        "ap": 0.11754299813986394,
+        "recall_top10_global": 0.2727272727272727,
+        "alert_share_top10_global": 0.09010339734121123,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat4",
+        "vehicles": 21,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.047619047619047616,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat5",
+        "vehicles": 476,
+        "positives": 31,
+        "rate": 0.06512605042016807,
+        "ap": 0.23419724802115607,
+        "recall_top10_global": 0.6774193548387096,
+        "alert_share_top10_global": 0.22268907563025211,
+        "descriptive_only": false
+      },
+      {
+        "Spec_2": "Cat6",
+        "vehicles": 230,
+        "positives": 16,
+        "rate": 0.06956521739130435,
+        "ap": 0.23511958984776746,
+        "recall_top10_global": 0.5625,
+        "alert_share_top10_global": 0.13043478260869565,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat7",
+        "vehicles": 73,
+        "positives": 1,
+        "rate": 0.0136986301369863,
+        "ap": 0.3333333333333333,
+        "recall_top10_global": 1.0,
+        "alert_share_top10_global": 0.0684931506849315,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat8",
+        "vehicles": 58,
+        "positives": 6,
+        "rate": 0.10344827586206896,
+        "ap": 0.4145833333333333,
+        "recall_top10_global": 0.5,
+        "alert_share_top10_global": 0.1724137931034483,
+        "descriptive_only": true
+      },
+      {
+        "Spec_2": "Cat9",
+        "vehicles": 71,
+        "positives": 4,
+        "rate": 0.056338028169014086,
+        "ap": 0.5492424242424243,
+        "recall_top10_global": 0.5,
+        "alert_share_top10_global": 0.09859154929577464,
+        "descriptive_only": true
+      }
+    ],
+    "Spec_3": [
+      {
+        "Spec_3": "Cat0",
+        "vehicles": 12149,
+        "positives": 335,
+        "rate": 0.02757428594946086,
+        "ap": 0.15120682840093294,
+        "recall_top10_global": 0.5164179104477612,
+        "alert_share_top10_global": 0.10362992838916783,
+        "descriptive_only": false
+      },
+      {
+        "Spec_3": "Cat1",
+        "vehicles": 4304,
+        "positives": 141,
+        "rate": 0.03276022304832714,
+        "ap": 0.18348589077007568,
+        "recall_top10_global": 0.524822695035461,
+        "alert_share_top10_global": 0.12639405204460966,
+        "descriptive_only": false
+      },
+      {
+        "Spec_3": "Cat2",
+        "vehicles": 1799,
+        "positives": 32,
+        "rate": 0.017787659811006114,
+        "ap": 0.09431075566704485,
+        "recall_top10_global": 0.40625,
+        "alert_share_top10_global": 0.07893274041133963,
+        "descriptive_only": false
+      },
+      {
+        "Spec_3": "Cat3",
+        "vehicles": 1587,
+        "positives": 23,
+        "rate": 0.014492753623188406,
+        "ap": 0.06740516317667732,
+        "recall_top10_global": 0.17391304347826086,
+        "alert_share_top10_global": 0.024574669187145556,
+        "descriptive_only": true
+      }
+    ],
+    "Spec_4": [
+      {
+        "Spec_4": "Cat0",
+        "vehicles": 19284,
+        "positives": 504,
+        "rate": 0.02613565650280025,
+        "ap": 0.154566722214123,
+        "recall_top10_global": 0.498015873015873,
+        "alert_share_top10_global": 0.09852727649865173,
+        "descriptive_only": false
+      },
+      {
+        "Spec_4": "Cat1",
+        "vehicles": 555,
+        "positives": 27,
+        "rate": 0.04864864864864865,
+        "ap": 0.14052969189719877,
+        "recall_top10_global": 0.48148148148148145,
+        "alert_share_top10_global": 0.15135135135135136,
+        "descriptive_only": true
+      }
+    ],
+    "Spec_5": [
+      {
+        "Spec_5": "Cat0",
+        "vehicles": 16047,
+        "positives": 408,
+        "rate": 0.025425313142643485,
+        "ap": 0.15256676067247327,
+        "recall_top10_global": 0.5147058823529411,
+        "alert_share_top10_global": 0.09914625786751417,
+        "descriptive_only": false
+      },
+      {
+        "Spec_5": "Cat1",
+        "vehicles": 2268,
+        "positives": 79,
+        "rate": 0.034832451499118164,
+        "ap": 0.15463998662287584,
+        "recall_top10_global": 0.45569620253164556,
+        "alert_share_top10_global": 0.11992945326278659,
+        "descriptive_only": false
+      },
+      {
+        "Spec_5": "Cat2",
+        "vehicles": 617,
+        "positives": 18,
+        "rate": 0.029173419773095625,
+        "ap": 0.17985584411123284,
+        "recall_top10_global": 0.2777777777777778,
+        "alert_share_top10_global": 0.08752025931928688,
+        "descriptive_only": true
+      },
+      {
+        "Spec_5": "Cat3",
+        "vehicles": 853,
+        "positives": 23,
+        "rate": 0.026963657678780773,
+        "ap": 0.2104252388384077,
+        "recall_top10_global": 0.5652173913043478,
+        "alert_share_top10_global": 0.07268464243845252,
+        "descriptive_only": true
+      },
+      {
+        "Spec_5": "Cat4",
+        "vehicles": 54,
+        "positives": 3,
+        "rate": 0.05555555555555555,
+        "ap": 0.14822510822510823,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.09259259259259259,
+        "descriptive_only": true
+      }
+    ],
+    "Spec_6": [
+      {
+        "Spec_6": "Cat0",
+        "vehicles": 8550,
+        "positives": 253,
+        "rate": 0.029590643274853803,
+        "ap": 0.16203234572091132,
+        "recall_top10_global": 0.5533596837944664,
+        "alert_share_top10_global": 0.12035087719298246,
+        "descriptive_only": false
+      },
+      {
+        "Spec_6": "Cat1",
+        "vehicles": 6243,
+        "positives": 142,
+        "rate": 0.022745474931923755,
+        "ap": 0.1504012235549573,
+        "recall_top10_global": 0.4225352112676056,
+        "alert_share_top10_global": 0.0853756206951786,
+        "descriptive_only": false
+      },
+      {
+        "Spec_6": "Cat10",
+        "vehicles": 13,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat11",
+        "vehicles": 4,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat12",
+        "vehicles": 21,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.14285714285714285,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat13",
+        "vehicles": 9,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat15",
+        "vehicles": 5,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat17",
+        "vehicles": 1,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat18",
+        "vehicles": 1,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat2",
+        "vehicles": 1370,
+        "positives": 52,
+        "rate": 0.03795620437956204,
+        "ap": 0.15379319382633827,
+        "recall_top10_global": 0.5192307692307693,
+        "alert_share_top10_global": 0.13503649635036497,
+        "descriptive_only": false
+      },
+      {
+        "Spec_6": "Cat3",
+        "vehicles": 819,
+        "positives": 19,
+        "rate": 0.0231990231990232,
+        "ap": 0.2260651320329617,
+        "recall_top10_global": 0.2631578947368421,
+        "alert_share_top10_global": 0.04151404151404151,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat4",
+        "vehicles": 2356,
+        "positives": 50,
+        "rate": 0.021222410865874362,
+        "ap": 0.16211902748366286,
+        "recall_top10_global": 0.52,
+        "alert_share_top10_global": 0.07130730050933787,
+        "descriptive_only": false
+      },
+      {
+        "Spec_6": "Cat5",
+        "vehicles": 288,
+        "positives": 14,
+        "rate": 0.04861111111111111,
+        "ap": 0.15631957182251416,
+        "recall_top10_global": 0.42857142857142855,
+        "alert_share_top10_global": 0.1111111111111111,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat6",
+        "vehicles": 14,
+        "positives": 1,
+        "rate": 0.07142857142857142,
+        "ap": 0.25,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat7",
+        "vehicles": 113,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat8",
+        "vehicles": 9,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      },
+      {
+        "Spec_6": "Cat9",
+        "vehicles": 23,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      }
+    ],
+    "Spec_7": [
+      {
+        "Spec_7": "Cat0",
+        "vehicles": 6485,
+        "positives": 170,
+        "rate": 0.026214340786430222,
+        "ap": 0.13659114288633525,
+        "recall_top10_global": 0.45294117647058824,
+        "alert_share_top10_global": 0.10393215111796453,
+        "descriptive_only": false
+      },
+      {
+        "Spec_7": "Cat1",
+        "vehicles": 3621,
+        "positives": 144,
+        "rate": 0.03976801988400994,
+        "ap": 0.15799354246414304,
+        "recall_top10_global": 0.5486111111111112,
+        "alert_share_top10_global": 0.15520574426953881,
+        "descriptive_only": false
+      },
+      {
+        "Spec_7": "Cat2",
+        "vehicles": 1706,
+        "positives": 27,
+        "rate": 0.015826494724501757,
+        "ap": 0.08318863904299399,
+        "recall_top10_global": 0.2962962962962963,
+        "alert_share_top10_global": 0.04044548651817116,
+        "descriptive_only": true
+      },
+      {
+        "Spec_7": "Cat3",
+        "vehicles": 272,
+        "positives": 0,
+        "rate": 0.0,
+        "ap": null,
+        "recall_top10_global": null,
+        "alert_share_top10_global": 0.003676470588235294,
+        "descriptive_only": true
+      },
+      {
+        "Spec_7": "Cat4",
+        "vehicles": 3940,
+        "positives": 87,
+        "rate": 0.022081218274111674,
+        "ap": 0.1894337056736191,
+        "recall_top10_global": 0.42528735632183906,
+        "alert_share_top10_global": 0.07487309644670051,
+        "descriptive_only": false
+      },
+      {
+        "Spec_7": "Cat5",
+        "vehicles": 769,
+        "positives": 6,
+        "rate": 0.007802340702210663,
+        "ap": 0.023258927841769507,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.014304291287386216,
+        "descriptive_only": true
+      },
+      {
+        "Spec_7": "Cat6",
+        "vehicles": 934,
+        "positives": 32,
+        "rate": 0.034261241970021415,
+        "ap": 0.17290496918081974,
+        "recall_top10_global": 0.59375,
+        "alert_share_top10_global": 0.14775160599571735,
+        "descriptive_only": false
+      },
+      {
+        "Spec_7": "Cat7",
+        "vehicles": 1895,
+        "positives": 64,
+        "rate": 0.033773087071240104,
+        "ap": 0.21249097028579947,
+        "recall_top10_global": 0.6875,
+        "alert_share_top10_global": 0.12348284960422164,
+        "descriptive_only": false
+      },
+      {
+        "Spec_7": "Cat8",
+        "vehicles": 217,
+        "positives": 1,
+        "rate": 0.004608294930875576,
+        "ap": 0.04,
+        "recall_top10_global": 0.0,
+        "alert_share_top10_global": 0.0,
+        "descriptive_only": true
+      }
+    ]
+  },
+  "budgets": {
+    "LR": [
+      {
+        "alert_share": 0.01,
+        "alerts": 199,
+        "alerts_per_1000": 10.0,
+        "score_threshold": 0.9458962406383905,
+        "precision": 0.18592964824120603,
+        "recall": 0.0696798493408663,
+        "recall_window1": 0.036,
+        "recall_window2": 0.10483870967741936,
+        "recall_window3": 0.0547945205479452,
+        "recall_window4": 0.13095238095238096
+      },
+      {
+        "alert_share": 0.02,
+        "alerts": 397,
+        "alerts_per_1000": 20.0,
+        "score_threshold": 0.9050220365781564,
+        "precision": 0.1561712846347607,
+        "recall": 0.1167608286252354,
+        "recall_window1": 0.068,
+        "recall_window2": 0.1532258064516129,
+        "recall_window3": 0.0958904109589041,
+        "recall_window4": 0.2261904761904762
+      },
+      {
+        "alert_share": 0.05,
+        "alerts": 992,
+        "alerts_per_1000": 50.0,
+        "score_threshold": 0.8127401524895937,
+        "precision": 0.14919354838709678,
+        "recall": 0.2787193973634652,
+        "recall_window1": 0.208,
+        "recall_window2": 0.3064516129032258,
+        "recall_window3": 0.3424657534246575,
+        "recall_window4": 0.39285714285714285
+      },
+      {
+        "alert_share": 0.1,
+        "alerts": 1984,
+        "alerts_per_1000": 100.0,
+        "score_threshold": 0.6875793898935362,
+        "precision": 0.11693548387096774,
+        "recall": 0.4369114877589454,
+        "recall_window1": 0.356,
+        "recall_window2": 0.47580645161290325,
+        "recall_window3": 0.547945205479452,
+        "recall_window4": 0.5238095238095238
+      },
+      {
+        "alert_share": 0.15,
+        "alerts": 2976,
+        "alerts_per_1000": 150.0,
+        "score_threshold": 0.587272243746928,
+        "precision": 0.0991263440860215,
+        "recall": 0.5555555555555556,
+        "recall_window1": 0.46,
+        "recall_window2": 0.6290322580645161,
+        "recall_window3": 0.6712328767123288,
+        "recall_window4": 0.6309523809523809
+      },
+      {
+        "alert_share": 0.2,
+        "alerts": 3968,
+        "alerts_per_1000": 200.0,
+        "score_threshold": 0.5052759894904504,
+        "precision": 0.08669354838709678,
+        "recall": 0.647834274952919,
+        "recall_window1": 0.564,
+        "recall_window2": 0.7338709677419355,
+        "recall_window3": 0.726027397260274,
+        "recall_window4": 0.7023809523809523
+      },
+      {
+        "alert_share": 0.3,
+        "alerts": 5952,
+        "alerts_per_1000": 300.0,
+        "score_threshold": 0.38120866488272775,
+        "precision": 0.07006048387096774,
+        "recall": 0.7853107344632768,
+        "recall_window1": 0.716,
+        "recall_window2": 0.8064516129032258,
+        "recall_window3": 0.8493150684931506,
+        "recall_window4": 0.9047619047619048
+      }
+    ],
+    "C1": [
+      {
+        "alert_share": 0.01,
+        "alerts": 199,
+        "alerts_per_1000": 10.0,
+        "score_threshold": 0.8407040231125693,
+        "precision": 0.2663316582914573,
+        "recall": 0.09981167608286252,
+        "recall_window1": 0.052,
+        "recall_window2": 0.12096774193548387,
+        "recall_window3": 0.136986301369863,
+        "recall_window4": 0.17857142857142858
+      },
+      {
+        "alert_share": 0.02,
+        "alerts": 397,
+        "alerts_per_1000": 20.0,
+        "score_threshold": 0.8125719657596954,
+        "precision": 0.22921914357682618,
+        "recall": 0.1713747645951036,
+        "recall_window1": 0.104,
+        "recall_window2": 0.20967741935483872,
+        "recall_window3": 0.1917808219178082,
+        "recall_window4": 0.2976190476190476
+      },
+      {
+        "alert_share": 0.05,
+        "alerts": 992,
+        "alerts_per_1000": 50.0,
+        "score_threshold": 0.7480886454779092,
+        "precision": 0.1743951612903226,
+        "recall": 0.3258003766478343,
+        "recall_window1": 0.24,
+        "recall_window2": 0.3709677419354839,
+        "recall_window3": 0.3835616438356164,
+        "recall_window4": 0.4642857142857143
+      },
+      {
+        "alert_share": 0.1,
+        "alerts": 1984,
+        "alerts_per_1000": 100.0,
+        "score_threshold": 0.6576627560793633,
+        "precision": 0.13306451612903225,
+        "recall": 0.4971751412429379,
+        "recall_window1": 0.412,
+        "recall_window2": 0.5645161290322581,
+        "recall_window3": 0.5616438356164384,
+        "recall_window4": 0.5952380952380952
+      },
+      {
+        "alert_share": 0.15,
+        "alerts": 2976,
+        "alerts_per_1000": 150.0,
+        "score_threshold": 0.580465360149283,
+        "precision": 0.1051747311827957,
+        "recall": 0.5894538606403014,
+        "recall_window1": 0.516,
+        "recall_window2": 0.6290322580645161,
+        "recall_window3": 0.684931506849315,
+        "recall_window4": 0.6666666666666666
+      },
+      {
+        "alert_share": 0.2,
+        "alerts": 3968,
+        "alerts_per_1000": 200.0,
+        "score_threshold": 0.507217741787859,
+        "precision": 0.09122983870967742,
+        "recall": 0.6817325800376648,
+        "recall_window1": 0.596,
+        "recall_window2": 0.7338709677419355,
+        "recall_window3": 0.7534246575342466,
+        "recall_window4": 0.7976190476190477
+      },
+      {
+        "alert_share": 0.3,
+        "alerts": 5952,
+        "alerts_per_1000": 300.0,
+        "score_threshold": 0.36697167043654355,
+        "precision": 0.07190860215053764,
+        "recall": 0.8060263653483992,
+        "recall_window1": 0.728,
+        "recall_window2": 0.8629032258064516,
+        "recall_window3": 0.8767123287671232,
+        "recall_window4": 0.8928571428571429
+      }
+    ],
+    "R": [
+      {
+        "alert_share": 0.01,
+        "alerts": 199,
+        "alerts_per_1000": 10.0,
+        "score_threshold": 0.834289586369079,
+        "precision": 0.27638190954773867,
+        "recall": 0.10357815442561205,
+        "recall_window1": 0.052,
+        "recall_window2": 0.13709677419354838,
+        "recall_window3": 0.1095890410958904,
+        "recall_window4": 0.20238095238095238
+      },
+      {
+        "alert_share": 0.02,
+        "alerts": 397,
+        "alerts_per_1000": 20.0,
+        "score_threshold": 0.8094442741929823,
+        "precision": 0.19899244332493704,
+        "recall": 0.1487758945386064,
+        "recall_window1": 0.104,
+        "recall_window2": 0.16129032258064516,
+        "recall_window3": 0.1506849315068493,
+        "recall_window4": 0.2619047619047619
+      },
+      {
+        "alert_share": 0.05,
+        "alerts": 992,
+        "alerts_per_1000": 50.0,
+        "score_threshold": 0.7570731655035442,
+        "precision": 0.16330645161290322,
+        "recall": 0.3050847457627119,
+        "recall_window1": 0.232,
+        "recall_window2": 0.3467741935483871,
+        "recall_window3": 0.3013698630136986,
+        "recall_window4": 0.4642857142857143
+      },
+      {
+        "alert_share": 0.1,
+        "alerts": 1984,
+        "alerts_per_1000": 100.0,
+        "score_threshold": 0.6860127348629854,
+        "precision": 0.12953629032258066,
+        "recall": 0.4839924670433145,
+        "recall_window1": 0.416,
+        "recall_window2": 0.532258064516129,
+        "recall_window3": 0.5342465753424658,
+        "recall_window4": 0.5714285714285714
+      },
+      {
+        "alert_share": 0.15,
+        "alerts": 2976,
+        "alerts_per_1000": 150.0,
+        "score_threshold": 0.6180414590368276,
+        "precision": 0.10349462365591398,
+        "recall": 0.5800376647834274,
+        "recall_window1": 0.508,
+        "recall_window2": 0.6612903225806451,
+        "recall_window3": 0.6438356164383562,
+        "recall_window4": 0.6190476190476191
+      },
+      {
+        "alert_share": 0.2,
+        "alerts": 3968,
+        "alerts_per_1000": 200.0,
+        "score_threshold": 0.5554059298546001,
+        "precision": 0.08946572580645161,
+        "recall": 0.6685499058380414,
+        "recall_window1": 0.576,
+        "recall_window2": 0.7258064516129032,
+        "recall_window3": 0.7945205479452054,
+        "recall_window4": 0.75
+      },
+      {
+        "alert_share": 0.3,
+        "alerts": 5952,
+        "alerts_per_1000": 300.0,
+        "score_threshold": 0.42774699048682463,
+        "precision": 0.07207661290322581,
+        "recall": 0.807909604519774,
+        "recall_window1": 0.728,
+        "recall_window2": 0.8629032258064516,
+        "recall_window3": 0.8904109589041096,
+        "recall_window4": 0.8928571428571429
+      }
+    ]
+  },
+  "budget_for_recall": {
+    "LR": [
+      {
+        "recall_target": 0.5,
+        "alert_share": 0.1260648218156157,
+        "alerts_per_1000": 126.1,
+        "precision": 0.10635745701719312
+      },
+      {
+        "recall_target": 0.6,
+        "alert_share": 0.17364786531579213,
+        "alerts_per_1000": 173.6,
+        "precision": 0.09259796806966618
+      },
+      {
+        "recall_target": 0.7,
+        "alert_share": 0.22803568728262513,
+        "alerts_per_1000": 228.0,
+        "precision": 0.08222811671087533
+      },
+      {
+        "recall_target": 0.8,
+        "alert_share": 0.30903775391904836,
+        "alerts_per_1000": 309.0,
+        "precision": 0.06931984994291307
+      }
+    ],
+    "C1": [
+      {
+        "recall_target": 0.5,
+        "alert_share": 0.1034326326931801,
+        "alerts_per_1000": 103.4,
+        "precision": 0.12962962962962962
+      },
+      {
+        "recall_target": 0.6,
+        "alert_share": 0.15227582035384848,
+        "alerts_per_1000": 152.3,
+        "precision": 0.1055941741145316
+      },
+      {
+        "recall_target": 0.7,
+        "alert_share": 0.21911386662634205,
+        "alerts_per_1000": 219.1,
+        "precision": 0.08557625948930296
+      },
+      {
+        "recall_target": 0.8,
+        "alert_share": 0.2939160239931448,
+        "alerts_per_1000": 293.9,
+        "precision": 0.0728862973760933
+      }
+    ],
+    "R": [
+      {
+        "recall_target": 0.5,
+        "alert_share": 0.10660819597761984,
+        "alerts_per_1000": 106.6,
+        "precision": 0.12576832151300235
+      },
+      {
+        "recall_target": 0.6,
+        "alert_share": 0.15938303341902313,
+        "alerts_per_1000": 159.4,
+        "precision": 0.1008855154965212
+      },
+      {
+        "recall_target": 0.7,
+        "alert_share": 0.21543424567770553,
+        "alerts_per_1000": 215.4,
+        "precision": 0.08703790360318203
+      },
+      {
+        "recall_target": 0.8,
+        "alert_share": 0.28746408589142597,
+        "alerts_per_1000": 287.5,
+        "precision": 0.07452218130808347
+      }
+    ]
+  },
+  "fold_thresholds": {
+    "0.01": {
+      "per_fold": {
+        "0": 0.8409661534244506,
+        "1": 0.8417180213740053,
+        "2": 0.8351400337688166,
+        "3": 0.838081918865252,
+        "4": 0.8443087482737366
+      },
+      "median": 0.8409661534244506,
+      "median_applied_per_fold": {
+        "0": {
+          "alert_share": 0.01008318628686665,
+          "recall": 0.11320754716981132
+        },
+        "1": {
+          "alert_share": 0.010584677419354838,
+          "recall": 0.12264150943396226
+        },
+        "2": {
+          "alert_share": 0.009072580645161291,
+          "recall": 0.0660377358490566
+        },
+        "3": {
+          "alert_share": 0.009324596774193549,
+          "recall": 0.08490566037735849
+        },
+        "4": {
+          "alert_share": 0.010836693548387098,
+          "recall": 0.11214953271028037
+        }
+      }
+    },
+    "0.02": {
+      "per_fold": {
+        "0": 0.807191839481057,
+        "1": 0.8136790711692912,
+        "2": 0.812190186503161,
+        "3": 0.8061046811779388,
+        "4": 0.821670205341895
+      },
+      "median": 0.812190186503161,
+      "median_applied_per_fold": {
+        "0": {
+          "alert_share": 0.016637257373329974,
+          "recall": 0.16981132075471697
+        },
+        "1": {
+          "alert_share": 0.02066532258064516,
+          "recall": 0.16037735849056603
+        },
+        "2": {
+          "alert_share": 0.020161290322580645,
+          "recall": 0.16037735849056603
+        },
+        "3": {
+          "alert_share": 0.01839717741935484,
+          "recall": 0.16981132075471697
+        },
+        "4": {
+          "alert_share": 0.02469758064516129,
+          "recall": 0.19626168224299065
+        }
+      }
+    },
+    "0.05": {
+      "per_fold": {
+        "0": 0.733492702895813,
+        "1": 0.7559333849147374,
+        "2": 0.7460976160549941,
+        "3": 0.7487187150565953,
+        "4": 0.7494031529922972
+      },
+      "median": 0.7487187150565953,
+      "median_applied_per_fold": {
+        "0": {
+          "alert_share": 0.04360978069069826,
+          "recall": 0.330188679245283
+        },
+        "1": {
+          "alert_share": 0.0546875,
+          "recall": 0.3113207547169811
+        },
+        "2": {
+          "alert_share": 0.04914314516129032,
+          "recall": 0.2641509433962264
+        },
+        "3": {
+          "alert_share": 0.05015120967741935,
+          "recall": 0.37735849056603776
+        },
+        "4": {
+          "alert_share": 0.05115927419354839,
+          "recall": 0.3177570093457944
+        }
+      }
+    },
+    "0.1": {
+      "per_fold": {
+        "0": 0.6483635768470912,
+        "1": 0.6666728664162981,
+        "2": 0.657407128264385,
+        "3": 0.6526945191318301,
+        "4": 0.6684907647347584
+      },
+      "median": 0.657407128264385,
+      "median_applied_per_fold": {
+        "0": {
+          "alert_share": 0.09503403075371818,
+          "recall": 0.4811320754716981
+        },
+        "1": {
+          "alert_share": 0.10483870967741936,
+          "recall": 0.4716981132075472
+        },
+        "2": {
+          "alert_share": 0.10005040322580645,
+          "recall": 0.5
+        },
+        "3": {
+          "alert_share": 0.09551411290322581,
+          "recall": 0.5188679245283019
+        },
+        "4": {
+          "alert_share": 0.10559475806451613,
+          "recall": 0.514018691588785
+        }
+      }
+    },
+    "0.15": {
+      "per_fold": {
+        "0": 0.5699231785989356,
+        "1": 0.5884219505419346,
+        "2": 0.5834351847588978,
+        "3": 0.578366715432662,
+        "4": 0.5810526404155213
+      },
+      "median": 0.5810526404155213,
+      "median_applied_per_fold": {
+        "0": {
+          "alert_share": 0.14318124527350642,
+          "recall": 0.5943396226415094
+        },
+        "1": {
+          "alert_share": 0.15473790322580644,
+          "recall": 0.5377358490566038
+        },
+        "2": {
+          "alert_share": 0.15171370967741934,
+          "recall": 0.5849056603773585
+        },
+        "3": {
+          "alert_share": 0.14818548387096775,
+          "recall": 0.660377358490566
+        },
+        "4": {
+          "alert_share": 0.1502016129032258,
+          "recall": 0.5700934579439252
+        }
+      }
+    },
+    "0.2": {
+      "per_fold": {
+        "0": 0.4966101740650671,
+        "1": 0.5188034955314564,
+        "2": 0.5128956329212477,
+        "3": 0.5021777634444502,
+        "4": 0.5062327264581531
+      },
+      "median": 0.5062327264581531,
+      "median_applied_per_fold": {
+        "0": {
+          "alert_share": 0.19006806150743635,
+          "recall": 0.6981132075471698
+        },
+        "1": {
+          "alert_share": 0.2109375,
+          "recall": 0.6415094339622641
+        },
+        "2": {
+          "alert_share": 0.20463709677419356,
+          "recall": 0.6792452830188679
+        },
+        "3": {
+          "alert_share": 0.1970766129032258,
+          "recall": 0.7641509433962265
+        },
+        "4": {
+          "alert_share": 0.2001008064516129,
+          "recall": 0.6261682242990654
+        }
+      }
+    },
+    "0.3": {
+      "per_fold": {
+        "0": 0.3615598323561525,
+        "1": 0.3781376402760829,
+        "2": 0.3743416038477003,
+        "3": 0.36249270806863804,
+        "4": 0.35344250340801286
+      },
+      "median": 0.36249270806863804,
+      "median_applied_per_fold": {
+        "0": {
+          "alert_share": 0.2994706327199395,
+          "recall": 0.839622641509434
+        },
+        "1": {
+          "alert_share": 0.31048387096774194,
+          "recall": 0.8018867924528302
+        },
+        "2": {
+          "alert_share": 0.31048387096774194,
+          "recall": 0.8207547169811321
+        },
+        "3": {
+          "alert_share": 0.3001512096774194,
+          "recall": 0.8679245283018868
+        },
+        "4": {
+          "alert_share": 0.2951108870967742,
+          "recall": 0.7289719626168224
+        }
+      }
+    }
+  },
+  "calibration": {
+    "LR": {
+      "mean_score": 0.30271220235164853,
+      "observed_rate": 0.026765461968849238,
+      "brier": 0.14303530588605004,
+      "brier_constant_rate": 0.026049072014443318,
+      "ece_deciles": 0.2759467403827993,
+      "deciles": [
+        {
+          "q": 0,
+          "mean_score": 0.0361,
+          "observed_rate": 0.0015,
+          "n": 1984
+        },
+        {
+          "q": 1,
+          "mean_score": 0.0864,
+          "observed_rate": 0.0025,
+          "n": 1984
+        },
+        {
+          "q": 2,
+          "mean_score": 0.1185,
+          "observed_rate": 0.0025,
+          "n": 1984
+        },
+        {
+          "q": 3,
+          "mean_score": 0.1544,
+          "observed_rate": 0.0035,
+          "n": 1984
+        },
+        {
+          "q": 4,
+          "mean_score": 0.1962,
+          "observed_rate": 0.0111,
+          "n": 1984
+        },
+        {
+          "q": 5,
+          "mean_score": 0.2526,
+          "observed_rate": 0.0166,
+          "n": 1983
+        },
+        {
+          "q": 6,
+          "mean_score": 0.3315,
+          "observed_rate": 0.0197,
+          "n": 1984
+        },
+        {
+          "q": 7,
+          "mean_score": 0.4382,
+          "observed_rate": 0.0368,
+          "n": 1984
+        },
+        {
+          "q": 8,
+          "mean_score": 0.5915,
+          "observed_rate": 0.0565,
+          "n": 1984
+        },
+        {
+          "q": 9,
+          "mean_score": 0.8216,
+          "observed_rate": 0.1169,
+          "n": 1984
+        }
+      ]
+    },
+    "C1": {
+      "mean_score": 0.24601688537721533,
+      "observed_rate": 0.026765461968849238,
+      "brier": 0.12012869753013405,
+      "brier_constant_rate": 0.026049072014443318,
+      "ece_deciles": 0.2192514234083661,
+      "deciles": [
+        {
+          "q": 0,
+          "mean_score": 0.0018,
+          "observed_rate": 0.0,
+          "n": 1984
+        },
+        {
+          "q": 1,
+          "mean_score": 0.0066,
+          "observed_rate": 0.0,
+          "n": 1984
+        },
+        {
+          "q": 2,
+          "mean_score": 0.0247,
+          "observed_rate": 0.003,
+          "n": 1984
+        },
+        {
+          "q": 3,
+          "mean_score": 0.0564,
+          "observed_rate": 0.0071,
+          "n": 1984
+        },
+        {
+          "q": 4,
+          "mean_score": 0.1088,
+          "observed_rate": 0.0045,
+          "n": 1984
+        },
+        {
+          "q": 5,
+          "mean_score": 0.1897,
+          "observed_rate": 0.0161,
+          "n": 1983
+        },
+        {
+          "q": 6,
+          "mean_score": 0.3008,
+          "observed_rate": 0.0212,
+          "n": 1984
+        },
+        {
+          "q": 7,
+          "mean_score": 0.436,
+          "observed_rate": 0.0333,
+          "n": 1984
+        },
+        {
+          "q": 8,
+          "mean_score": 0.5809,
+          "observed_rate": 0.0494,
+          "n": 1984
+        },
+        {
+          "q": 9,
+          "mean_score": 0.7543,
+          "observed_rate": 0.1331,
+          "n": 1984
+        }
+      ]
+    },
+    "R": {
+      "mean_score": 0.28218820887654444,
+      "observed_rate": 0.026765461968849238,
+      "brier": 0.13933883097517402,
+      "brier_constant_rate": 0.026049072014443318,
+      "ece_deciles": 0.25542274690769523,
+      "deciles": [
+        {
+          "q": 0,
+          "mean_score": 0.005,
+          "observed_rate": 0.0,
+          "n": 1984
+        },
+        {
+          "q": 1,
+          "mean_score": 0.0158,
+          "observed_rate": 0.001,
+          "n": 1984
+        },
+        {
+          "q": 2,
+          "mean_score": 0.0468,
+          "observed_rate": 0.0035,
+          "n": 1984
+        },
+        {
+          "q": 3,
+          "mean_score": 0.0946,
+          "observed_rate": 0.0081,
+          "n": 1984
+        },
+        {
+          "q": 4,
+          "mean_score": 0.1643,
+          "observed_rate": 0.005,
+          "n": 1984
+        },
+        {
+          "q": 5,
+          "mean_score": 0.2554,
+          "observed_rate": 0.0121,
+          "n": 1983
+        },
+        {
+          "q": 6,
+          "mean_score": 0.3675,
+          "observed_rate": 0.0217,
+          "n": 1984
+        },
+        {
+          "q": 7,
+          "mean_score": 0.4911,
+          "observed_rate": 0.0373,
+          "n": 1984
+        },
+        {
+          "q": 8,
+          "mean_score": 0.6184,
+          "observed_rate": 0.0494,
+          "n": 1984
+        },
+        {
+          "q": 9,
+          "mean_score": 0.7628,
+          "observed_rate": 0.1295,
+          "n": 1984
+        }
+      ]
+    }
+  },
+  "official_validation_read": false,
+  "official_test_read": false,
+  "holdout_read": false,
+  "fits": 0
+}
