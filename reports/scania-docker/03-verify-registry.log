@@ -1,0 +1,9 @@
+registered: scania-risk48 aliases: {} tags: {'status': 'RESEARCH_ONLY'}
+versions: [('1', 'e90053d8b77849c5911a4799b2409d18', 'READY')]
+version run_id == selection: True | import_verified: true
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]Downloading artifacts: 100%|##########| 1/1 [00:02<00:00,  2.82s/it]Downloading artifacts: 100%|##########| 1/1 [00:02<00:00,  2.82s/it]Downloading artifacts: 100%|##########| 1/1 [00:02<00:00,  2.82s/it]
+sha256 téléchargé: c78adf5a9dbe49cc8f2a7c882c4d8a9418b1bd80933500393319f9d8a3bd2d8a
+sha256 == source: True
+run metrics (doit être vide): {}
+tags clés: {'source_run_id': '5db3393ccf9543b5b52019d3f1d285ab', 'source_sha256': 'c78adf5a9dbe49cc8f2a7c882c4d8a9418b1bd80933500393319f9d8a3bd2d8a', 'import_kind': 'copy_of_existing_model_no_retraining', 'metrics_computed_during_import': 'none', 'status': 'RESEARCH_ONLY'}
+tags copied_source_metric: ['copied_source_metric.validation_average_precision', 'copied_source_metric.validation_cost_per_vehicle', 'copied_source_metric.validation_f1', 'copied_source_metric.validation_fn', 'copied_source_metric.validation_fp', 'copied_source_metric.validation_precision', 'copied_source_metric.validation_recall', 'copied_source_metric.validation_tn', 'copied_source_metric.validation_tp']

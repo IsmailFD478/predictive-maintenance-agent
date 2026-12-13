@@ -1,0 +1,18 @@
+2026-12-13T01:39:15Z
+ Volume scania-maintenance_scania-orders Creating 
+ Volume scania-maintenance_scania-orders Created 
+ Container scania-maintenance-mlflow-1 Running 
+ Container scania-maintenance-api-1 Creating 
+ Container scania-maintenance-api-1 Created 
+ Container scania-maintenance-mlflow-1 Waiting 
+ Container scania-maintenance-mlflow-1 Healthy 
+ Container scania-maintenance-api-1 Starting 
+ Container scania-maintenance-api-1 Started 
+ Container scania-maintenance-mlflow-1 Waiting 
+ Container scania-maintenance-api-1 Waiting 
+ Container scania-maintenance-mlflow-1 Healthy 
+ Container scania-maintenance-api-1 Healthy 
+up api exit=0
+NAME                          IMAGE                       COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+scania-maintenance-api-1      scania-maintenance-api      "uvicorn scania.api:…"   api       15 seconds ago   Up 14 seconds (healthy)   127.0.0.1:8002->8000/tcp
+scania-maintenance-mlflow-1   scania-maintenance-mlflow   "mlflow server --hos…"   mlflow    2 minutes ago    Up 2 minutes (healthy)    127.0.0.1:5003->5000/tcp

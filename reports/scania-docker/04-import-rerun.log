@@ -1,0 +1,46 @@
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]Downloading artifacts: 100%|██████████| 1/1 [00:00<?, ?it/s]Downloading artifacts: 100%|██████████| 1/1 [00:00<?, ?it/s]
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]Downloading artifacts: 100%|██████████| 1/1 [00:02<00:00,  2.10s/it]Downloading artifacts: 100%|██████████| 1/1 [00:02<00:00,  2.10s/it]Downloading artifacts: 100%|██████████| 1/1 [00:02<00:00,  2.10s/it]
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 33.54it/s]Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 32.93it/s]
+{
+  "name": "scania-risk48",
+  "version": "1",
+  "run_id": "e90053d8b77849c5911a4799b2409d18",
+  "artifact_path": "model/gradient.joblib",
+  "tracking_uri": "http://mlflow:5000",
+  "status": "RESEARCH_ONLY",
+  "alias": null,
+  "provenance": {
+    "source_tracking_uri": "sqlite:///scania-mlflow.db",
+    "source_model": "scania-risk48",
+    "source_version": "1",
+    "source_run_id": "5db3393ccf9543b5b52019d3f1d285ab",
+    "source_artifact_path": "model/gradient.joblib",
+    "source_file": "artifacts/scania/gradient.joblib",
+    "source_sha256": "c78adf5a9dbe49cc8f2a7c882c4d8a9418b1bd80933500393319f9d8a3bd2d8a",
+    "source_bytes": 874754,
+    "threshold": 0.93,
+    "n_columns": 422,
+    "sklearn_runtime": "1.8.0",
+    "sklearn_pinned": "1.8.0",
+    "git_commit": "5cf96f50a98a52c8ace7f96b2b556ca53a733233",
+    "dvc_lock_md5": "c1dc9031f3d14c74b1829ad2efcf1ce1.dir",
+    "dvc_verified": "true"
+  },
+  "metrics_copied_from_source": {
+    "validation_average_precision": 0.07230821235472651,
+    "validation_cost_per_vehicle": 0.26119698771304,
+    "validation_f1": 0.08187134502923976,
+    "validation_fn": 129.0,
+    "validation_fp": 28.0,
+    "validation_precision": 0.2,
+    "validation_recall": 0.051470588235294115,
+    "validation_tn": 4882.0,
+    "validation_tp": 7.0
+  },
+  "metrics_computed_during_import": null,
+  "import_verified_sha256": "c78adf5a9dbe49cc8f2a7c882c4d8a9418b1bd80933500393319f9d8a3bd2d8a",
+  "imported_at": "2026-12-13T01:38:30.345953+00:00",
+  "reused_version": true,
+  "selection_unchanged": true
+}
+exit=0

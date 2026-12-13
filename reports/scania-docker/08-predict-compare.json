@@ -1,0 +1,171 @@
+{
+  "checked_at": "2026-12-13T01:40:39.424056+00:00",
+  "source": "validation_operational_readouts.csv, first complete vehicles in file order",
+  "labels_read": false,
+  "test_or_holdout_read": false,
+  "tolerance_abs": 1e-09,
+  "docker_health": {
+    "status": "OK",
+    "model_version": "1",
+    "gmao": "LOCAL_TEST_MOCK"
+  },
+  "local_health": {
+    "status": "OK",
+    "model_version": "1",
+    "gmao": "LOCAL_TEST_MOCK"
+  },
+  "vehicles": [
+    {
+      "vehicle_id": 10,
+      "n_observations": 102,
+      "docker": {
+        "vehicle_id": 10,
+        "time_step": 383.4,
+        "risk_within_48_steps": 0.7770014382079531,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.0,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "local": {
+        "vehicle_id": 10,
+        "time_step": 383.4,
+        "risk_within_48_steps": 0.7770014382079531,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.0,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "abs_diff": 0.0,
+      "equivalent": true
+    },
+    {
+      "vehicle_id": 16,
+      "n_observations": 20,
+      "docker": {
+        "vehicle_id": 16,
+        "time_step": 198.6,
+        "risk_within_48_steps": 0.4193062407825815,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.09523809523809523,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "local": {
+        "vehicle_id": 16,
+        "time_step": 198.6,
+        "risk_within_48_steps": 0.4193062407825815,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.09523809523809523,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "abs_diff": 0.0,
+      "equivalent": true
+    },
+    {
+      "vehicle_id": 18,
+      "n_observations": 53,
+      "docker": {
+        "vehicle_id": 18,
+        "time_step": 329.4,
+        "risk_within_48_steps": 0.6227984498284288,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.09523809523809523,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "local": {
+        "vehicle_id": 18,
+        "time_step": 329.4,
+        "risk_within_48_steps": 0.6227984498284288,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.09523809523809523,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "abs_diff": 0.0,
+      "equivalent": true
+    },
+    {
+      "vehicle_id": 23,
+      "n_observations": 35,
+      "docker": {
+        "vehicle_id": 23,
+        "time_step": 60.8,
+        "risk_within_48_steps": 0.6522266738968161,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.09523809523809523,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "local": {
+        "vehicle_id": 23,
+        "time_step": 60.8,
+        "risk_within_48_steps": 0.6522266738968161,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.09523809523809523,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "abs_diff": 0.0,
+      "equivalent": true
+    },
+    {
+      "vehicle_id": 45,
+      "n_observations": 71,
+      "docker": {
+        "vehicle_id": 45,
+        "time_step": 233.6,
+        "risk_within_48_steps": 0.8750947826185352,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.0,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "local": {
+        "vehicle_id": 45,
+        "time_step": 233.6,
+        "risk_within_48_steps": 0.8750947826185352,
+        "threshold": 0.93,
+        "model_version": "1",
+        "status": "RESEARCH_ONLY",
+        "data_incomplete": false,
+        "missing_fraction": 0.0,
+        "rul": null,
+        "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+      },
+      "abs_diff": 0.0,
+      "equivalent": true
+    }
+  ],
+  "all_equivalent": true,
+  "note": "Deployment equivalence only; the model remains RESEARCH_ONLY."
+}
