@@ -1,0 +1,10 @@
+      5 GET /health 200
+      6 POST /agent/proposals 200
+      3 POST /agent/proposals 403
+     11 POST /gmao-mock/drafts/<id>/approve 200
+      4 POST /gmao-mock/drafts/<id>/approve 403
+      2 POST /gmao-mock/drafts/<id>/approve 409
+      1 POST /gmao-mock/drafts/<id>/approve 422
+      1 POST /gmao-mock/drafts/unknown/approve 404
+      1 POST /gmao-mock/drafts/x/approve 403
+    105 POST /predict 200

@@ -190,9 +190,7 @@ def _bind_mounts():
 
     import yaml
 
-    spec = yaml.safe_load(
-        (Path(__file__).resolve().parents[1] / "compose.scania.yml").read_text()
-    )
+    spec = yaml.safe_load((Path(__file__).resolve().parents[1] / "compose.scania.yml").read_text())
     mounts = []
     for name, service in spec["services"].items():
         for volume in service.get("volumes", []):
@@ -216,3 +214,94 @@ def test_compose_cannot_overwrite_local_v1_v2_artifacts():
     writable = {(s, h, t) for s, h, t, m in mounts if m != "ro"}
     assert writable == {("trainer", "artifacts/scania-docker", "/app/artifacts/scania")}
     assert ("api", "artifacts/scania-docker", "/models", "ro") in mounts
+
+
+def _api_client(tmp_path, monkeypatch, approvers="DEMO_APPROVER=" + "0" * 64):
+    hist = pd.DataFrame({"time_step": [1.0, 2.0], "anon": [1.0, 2.0]})
+    model = DummyClassifier(strategy="prior").fit(pd.DataFrame([features(hist)] * 2), [0, 1])
+    bundle = {"model": model, "columns": list(features(hist)), "threshold": 0.2}
+    monkeypatch.setenv("SCANIA_WRITE_TOKEN", "agent-test-token")
+    monkeypatch.setenv("SCANIA_APPROVERS", approvers)
+    now = datetime.now(UTC)
+    req = {
+        "vehicle_id": 1,
+        "observations": [
+            {"time_step": 1, "values": {"anon": 1}},
+            {"time_step": 2, "values": {"anon": 2}},
+        ],
+        "constraints": {
+            "slots": [
+                {
+                    "start": (now + timedelta(days=1)).isoformat(),
+                    "end": (now + timedelta(days=1, hours=2)).isoformat(),
+                }
+            ],
+            "deadline": (now + timedelta(days=2)).isoformat(),
+        },
+    }
+    return TestClient(create_app(bundle, "1", tmp_path / "orders.db")), req
+
+
+def test_proposal_and_approval_rights_are_separate(tmp_path, monkeypatch):
+    import hashlib
+
+    digest = hashlib.sha256(b"approver-test-token").hexdigest()
+    client, req = _api_client(tmp_path, monkeypatch, f"DEMO_APPROVER={digest}")
+    agent = {"x-write-token": "agent-test-token"}
+    human = {"x-write-token": "approver-test-token"}
+    with client as c:
+        assert c.post("/agent/proposals", json=req, headers=human).status_code == 403
+        d = c.post("/agent/proposals", json=req, headers=agent).json()["proposal"]
+        assert d["status"] == "PENDING_HUMAN_APPROVAL"
+        url = f"/gmao-mock/drafts/{d['draft_id']}/approve"
+        assert c.post(url, json={}, headers=agent).status_code == 403
+        assert c.post(url, json={}).status_code == 403
+        assert c.post(url, json={}, headers={"x-write-token": "wrong"}).status_code == 403
+        spoof = c.post(url, json={"approver": "SOMEONE_ELSE"}, headers=human)
+        assert spoof.status_code == 403
+        with c.app.state.store.connect() as con:
+            assert con.execute("SELECT count(*) FROM orders").fetchone()[0] == 0
+        order = c.post(url, json={}, headers=human).json()
+        assert order["approver"] == "DEMO_APPROVER" and order["status"] == "OPEN"
+        again = c.post(url, json={"approver": "DEMO_APPROVER"}, headers=human).json()
+        assert again == order
+        replay = c.post("/agent/proposals", json=req, headers=agent).json()["proposal"]
+        assert replay["draft_id"] == d["draft_id"]
+        assert replay["status"] == "APPROVED" and replay["order_id"] == order["id"]
+        assert replay["approver"] == "DEMO_APPROVER"
+        with c.app.state.store.connect() as con:
+            assert con.execute("SELECT count(*) FROM orders").fetchone()[0] == 1
+            assert con.execute("SELECT count(*) FROM drafts").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("approvers", ["", "bad entry", "DEMO=abc", "x y=" + "0" * 64])
+def test_approvals_disabled_without_valid_approvers(tmp_path, monkeypatch, approvers):
+    client, req = _api_client(tmp_path, monkeypatch, approvers)
+    with client as c:
+        d = c.post("/agent/proposals", json=req, headers={"x-write-token": "agent-test-token"})
+        url = f"/gmao-mock/drafts/{d.json()['proposal']['draft_id']}/approve"
+        r = c.post(url, json={}, headers={"x-write-token": "anything"})
+        assert r.status_code == 503
+
+
+def test_agent_token_never_approves_even_if_listed(tmp_path, monkeypatch):
+    import hashlib
+
+    digest = hashlib.sha256(b"agent-test-token").hexdigest()
+    client, req = _api_client(tmp_path, monkeypatch, f"AGENT={digest}")
+    agent = {"x-write-token": "agent-test-token"}
+    with client as c:
+        d = c.post("/agent/proposals", json=req, headers=agent).json()["proposal"]
+        url = f"/gmao-mock/drafts/{d['draft_id']}/approve"
+        assert c.post(url, json={}, headers=agent).status_code == 403
+
+
+def test_store_marks_draft_approved_and_stays_idempotent(tmp_path):
+    store = Store(tmp_path / "orders.db")
+    draft = run(prediction(), constraints(), NOW)["draft"]
+    a = store.save(draft)
+    order = store.approve(a["draft_id"], "Reviewer", NOW)
+    b = store.save(draft)
+    assert b["draft_id"] == a["draft_id"] and b["status"] == "APPROVED"
+    assert b["order_id"] == order["id"]
+    assert store.approve(a["draft_id"], "Other", NOW) == order

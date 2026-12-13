@@ -1,7 +1,14 @@
-"""Read-only predictions; token-protected writes to a clearly labelled mock GMAO."""
+"""Read-only predictions; token-protected writes to a clearly labelled mock GMAO.
 
+Two distinct rights: SCANIA_WRITE_TOKEN lets the (deterministic) agent create proposals;
+SCANIA_APPROVERS ("NAME=sha256(token);NAME2=...") lists the human approvers. The approver
+recorded on a work order is the one identified from the token, never a declared name.
+"""
+
+import hashlib
 import json
 import os
+import re
 import secrets
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -34,7 +41,25 @@ class AgentRequest(PredictRequest):
 
 
 class Approval(BaseModel):
-    approver: str = Field(min_length=1, max_length=100)
+    model_config = ConfigDict(extra="forbid")
+    # Optional, informative only: must match the approver identified by the token.
+    approver: str | None = Field(default=None, min_length=1, max_length=100)
+
+
+APPROVER = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def approvers_from_env(raw: str) -> dict[str, str]:
+    """Parse SCANIA_APPROVERS into {sha256(token): name}; raise ValueError if malformed."""
+    out = {}
+    for item in filter(None, (x.strip() for x in raw.split(";"))):
+        name, _, digest = item.partition("=")
+        name, digest = name.strip(), digest.strip().lower()
+        if not APPROVER.match(name) or not SHA256.match(digest) or digest in out:
+            raise ValueError("Malformed SCANIA_APPROVERS entry")
+        out[digest] = name
+    return out
 
 
 def predict(request, bundle, version):
@@ -89,11 +114,30 @@ def create_app(bundle=None, version=None, db_path=None):
     app = FastAPI(title="SCANIA Component X — research prototype", lifespan=lifespan)
 
     def write_access(x_write_token: str | None = Header(default=None)):
+        """Proposal right (agent)."""
         expected = os.environ.get("SCANIA_WRITE_TOKEN", "")
         if not expected:
             raise HTTPException(503, "Writes disabled: configure SCANIA_WRITE_TOKEN")
         if not secrets.compare_digest(x_write_token or "", expected):
             raise HTTPException(403, "Invalid token")
+
+    def approver_access(x_write_token: str | None = Header(default=None)) -> str:
+        """Approval right (human): returns the approver identified server-side."""
+        try:
+            approvers = approvers_from_env(os.environ.get("SCANIA_APPROVERS", ""))
+        except ValueError as e:
+            raise HTTPException(503, "Approvals disabled: malformed SCANIA_APPROVERS") from e
+        if not approvers:
+            raise HTTPException(503, "Approvals disabled: configure SCANIA_APPROVERS")
+        token = x_write_token or ""
+        agent = os.environ.get("SCANIA_WRITE_TOKEN", "")
+        if not token or (agent and secrets.compare_digest(token, agent)):
+            raise HTTPException(403, "Invalid approver token")
+        digest = hashlib.sha256(token.encode()).hexdigest()
+        name = next((n for d, n in approvers.items() if secrets.compare_digest(digest, d)), None)
+        if name is None:
+            raise HTTPException(403, "Invalid approver token")
+        return name
 
     @app.get("/health")
     def health():
@@ -116,10 +160,12 @@ def create_app(bundle=None, version=None, db_path=None):
             "agent_type": "DETERMINISTIC_LANGGRAPH_NO_LLM",
         }
 
-    @app.post("/gmao-mock/drafts/{key}/approve", dependencies=[Depends(write_access)])
-    def approve(key: str, body: Approval):
+    @app.post("/gmao-mock/drafts/{key}/approve")
+    def approve(key: str, body: Approval, approver: str = Depends(approver_access)):
+        if body.approver is not None and body.approver.strip() != approver:
+            raise HTTPException(403, "Declared approver does not match the token")
         try:
-            return app.state.store.approve(key, body.approver, datetime.now(UTC))
+            return app.state.store.approve(key, approver, datetime.now(UTC))
         except KeyError as e:
             raise HTTPException(404, "Unknown draft") from e
         except ValueError as e:

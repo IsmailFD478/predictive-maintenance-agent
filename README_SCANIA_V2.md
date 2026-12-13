@@ -1,5 +1,8 @@
 # SCANIA v2 — expérience séparée, validation mesurée, holdout non évalué
 
+Modèle entraîné par le groupe sur SCANIA avec scikit-learn, sans modèle préentraîné ;
+l'agent reste un workflow déterministe sans LLM (voir docs/SCANIA_DEMARRAGE.md).
+
 ## Pourquoi une v2
 
 Analyse rapportée de la validation v1 (chiffres **non tracés par un artefact versionné**,

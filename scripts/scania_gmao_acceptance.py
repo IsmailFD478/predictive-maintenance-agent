@@ -1,8 +1,9 @@
 """Acceptance of the agent -> proposal -> human approval -> mock work order path.
 
-Runs against an *isolated* Docker API (own volume and SQLite file) with a throw-away
-write token read from an env file kept outside the repository; the token is never
-printed or saved. Demonstration histories come from validation_operational_readouts.csv
+Runs against an *isolated* Docker API (own volume and SQLite file) with throw-away
+tokens read from a file kept outside the repository (SCANIA_WRITE_TOKEN: agent proposal
+right; SCANIA_APPROVER_TOKEN: human approver listed by hash in SCANIA_APPROVERS); tokens
+are never printed or saved. Demonstration histories come from validation_operational_readouts.csv
 (no labels, no test, no holdout). This checks the workflow's safeguards only: it says
 nothing about model quality (the model stays RESEARCH_ONLY).
 """
@@ -70,21 +71,21 @@ def histories(csv: Path, max_vehicles: int):
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--base", default="http://127.0.0.1:8022")
-    p.add_argument("--container", default="scania-gmao-test")
+    p.add_argument("--base", default="http://127.0.0.1:8023")
+    p.add_argument("--container", default="scania-gmao-roles")
     p.add_argument("--db", default="/state/orders-test.db")
     p.add_argument("--token-file", type=Path, required=True)
     p.add_argument(
         "--csv", type=Path, default=Path("data/raw/scania/validation_operational_readouts.csv")
     )
     p.add_argument("--max-vehicles", type=int, default=2000)
-    p.add_argument("--out", type=Path, default=Path("reports/scania-docker/gmao/01-workflow.json"))
-    a = p.parse_args()
-    token = next(
-        line.split("=", 1)[1].strip()
-        for line in a.token_file.read_text().splitlines()
-        if line.startswith("SCANIA_WRITE_TOKEN=")
+    p.add_argument(
+        "--out", type=Path, default=Path("reports/scania-docker/gmao/11-workflow-roles.json")
     )
+    a = p.parse_args()
+    env = dict(line.split("=", 1) for line in a.token_file.read_text().splitlines() if "=" in line)
+    token = env["SCANIA_WRITE_TOKEN"].strip()  # agent: proposals only
+    human = env["SCANIA_APPROVER_TOKEN"].strip()  # DEMO_APPROVER: approvals only
     checks, ok = [], True
 
     def counts():
@@ -158,13 +159,15 @@ def main() -> None:
     # 2. Authentication: nothing written without a valid token.
     s1, _ = call(a.base, "POST", "/agent/proposals", req)
     s2, _ = call(a.base, "POST", "/agent/proposals", req, token="wrong-token")
-    s3, _ = call(a.base, "POST", "/gmao-mock/drafts/x/approve", {"approver": APPROVER})
+    s3, _ = call(a.base, "POST", "/gmao-mock/drafts/x/approve", {})
+    s4, _ = call(a.base, "POST", "/agent/proposals", req, token=human)
     check(
-        "proposition/approbation sans jeton ou jeton faux refusées, rien écrit",
-        (s1, s2, s3) == (403, 403, 403) and counts() == start,
+        "sans jeton, jeton faux ou jeton d'approbateur : proposition refusée, rien écrit",
+        (s1, s2, s3, s4) == (403, 403, 403, 403) and counts() == start,
         no_token=s1,
         wrong_token=s2,
         approve_no_token=s3,
+        approver_token_proposes=s4,
     )
 
     # 3. Proposal: a draft only, pending human approval; no work order.
@@ -207,8 +210,8 @@ def main() -> None:
         a.base,
         "POST",
         f"/gmao-mock/drafts/{pm['proposal']['draft_id']}/approve",
-        {"approver": APPROVER},
-        token=token,
+        {},
+        token=human,
     )
     s_p, pp = call(
         a.base,
@@ -221,32 +224,38 @@ def main() -> None:
         a.base,
         "POST",
         f"/gmao-mock/drafts/{pp['proposal']['draft_id']}/approve",
-        {"approver": APPROVER},
-        token=token,
+        {},
+        token=human,
     )
-    s_u, _ = call(
-        a.base, "POST", "/gmao-mock/drafts/unknown/approve", {"approver": APPROVER}, token=token
-    )
+    s_u, _ = call(a.base, "POST", "/gmao-mock/drafts/unknown/approve", {}, token=human)
     s_e, _ = call(
-        a.base, "POST", f"/gmao-mock/drafts/{d['draft_id']}/approve", {"approver": ""}, token=token
+        a.base, "POST", f"/gmao-mock/drafts/{d['draft_id']}/approve", {"approver": ""}, token=human
     )
     s_b, _ = call(
         a.base,
         "POST",
         f"/gmao-mock/drafts/{d['draft_id']}/approve",
         {"approver": "   "},
-        token=token,
+        token=human,
     )
+    s_s, _ = call(
+        a.base,
+        "POST",
+        f"/gmao-mock/drafts/{d['draft_id']}/approve",
+        {"approver": "SOMEONE_ELSE"},
+        token=human,
+    )
+    s_a, _ = call(a.base, "POST", f"/gmao-mock/drafts/{d['draft_id']}/approve", {}, token=token)
     s_w, _ = call(
         a.base,
         "POST",
         f"/gmao-mock/drafts/{d['draft_id']}/approve",
-        {"approver": APPROVER},
+        {},
         token="wrong-token",
     )
     check(
         "approbations invalides refusées, toujours aucun ordre",
-        (s_ma, s_pa, s_u, s_e, s_b, s_w) == (409, 409, 404, 422, 409, 403)
+        (s_ma, s_pa, s_u, s_e, s_b, s_s, s_a, s_w) == (409, 409, 404, 422, 403, 403, 403, 403)
         and pm["proposal"]["action"] == "MONITOR"
         and pp["proposal"]["plan"]["status"] == "HUMAN_SCHEDULING_REQUIRED"
         and counts()["orders"] == 0,
@@ -255,21 +264,17 @@ def main() -> None:
         unknown=s_u,
         empty_approver=s_e,
         blank_approver=s_b,
+        declared_other_name=s_s,
+        agent_token_approves=s_a,
         wrong_token=s_w,
         monitor_action=pm["proposal"]["action"],
         past_slot_plan=pp["proposal"]["plan"]["status"],
     )
 
     # 5. Human approval creates exactly one work order; replays are idempotent.
-    s, order = call(
-        a.base,
-        "POST",
-        f"/gmao-mock/drafts/{d['draft_id']}/approve",
-        {"approver": APPROVER},
-        token=token,
-    )
+    s, order = call(a.base, "POST", f"/gmao-mock/drafts/{d['draft_id']}/approve", {}, token=human)
     check(
-        "validation humaine -> un ordre de travail OPEN",
+        "validation humaine -> un ordre OPEN, approbateur identifié par le serveur",
         s == 200
         and order["status"] == "OPEN"
         and order["approver"] == APPROVER
@@ -281,25 +286,33 @@ def main() -> None:
         approved_at=order["approved_at"],
         slot=order["plan"]["slot"],
     )
-    s2, o2 = call(
-        a.base,
-        "POST",
-        f"/gmao-mock/drafts/{d['draft_id']}/approve",
-        {"approver": APPROVER},
-        token=token,
-    )
+    s2, o2 = call(a.base, "POST", f"/gmao-mock/drafts/{d['draft_id']}/approve", {}, token=human)
     s3, o3 = call(
         a.base,
         "POST",
         f"/gmao-mock/drafts/{d['draft_id']}/approve",
-        {"approver": "OTHER_DEMO_APPROVER"},
-        token=token,
+        {"approver": APPROVER},
+        token=human,
     )
     check(
-        "approbation rejouée (même ou autre approbateur) : même ordre, pas de doublon",
+        "approbation rejouée (sans nom ou nom correct) : même ordre, pas de doublon",
         (s2, s3) == (200, 200) and o2 == order and o3 == order and counts()["orders"] == 1,
         order_id=o3["id"],
         approver_kept=o3["approver"],
+    )
+    s, replay = call(a.base, "POST", "/agent/proposals", req, token=token)
+    r = replay["proposal"]
+    check(
+        "brouillon marqué APPROVED après validation, même identifiant",
+        s == 200
+        and r["draft_id"] == d["draft_id"]
+        and r["status"] == "APPROVED"
+        and r["order_id"] == order["id"]
+        and r["approver"] == APPROVER
+        and counts() == {"drafts": 3, "orders": 1},
+        draft_status=r["status"],
+        order_id=r.get("order_id"),
+        approver=r.get("approver"),
     )
 
     s, p2 = call(
@@ -317,8 +330,8 @@ def main() -> None:
                     a.base,
                     "POST",
                     f"/gmao-mock/drafts/{k2}/approve",
-                    {"approver": f"{APPROVER}_{i}"},
-                    token=token,
+                    {},
+                    token=human,
                 ),
                 range(8),
             )

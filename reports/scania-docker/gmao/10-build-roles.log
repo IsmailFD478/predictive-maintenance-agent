@@ -1,0 +1,56 @@
+2026-12-13T02:20:20Z
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 879B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 229B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 14.50kB 0.0s done
+#4 DONE 0.1s
+
+#5 [builder 1/4] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#5 DONE 0.1s
+
+#6 [builder 3/4] COPY scania/requirements.lock requirements.txt
+#6 CACHED
+
+#7 [builder 4/4] RUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+#7 CACHED
+
+#8 [runtime 2/5] RUN useradd --create-home --uid 10001 appuser && mkdir /state && chown appuser /state
+#8 CACHED
+
+#9 [runtime 3/5] WORKDIR /app
+#9 CACHED
+
+#10 [builder 2/4] WORKDIR /build
+#10 CACHED
+
+#11 [runtime 4/5] COPY --from=builder /opt/venv /opt/venv
+#11 CACHED
+
+#12 [runtime 5/5] COPY scania ./scania
+#12 DONE 0.2s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 0.4s done
+#13 exporting manifest sha256:c91b5ced3fcfc0638157875d998ff77b7ec271e83933cbb00a05321f12ded538 0.1s done
+#13 exporting config sha256:81011654909fcbb91587595e998b6e9429a7954f49f9c5376e1f4e87619576ff 0.1s done
+#13 exporting attestation manifest sha256:6942fc4c72e73df78c89f4c022d97631c27a58aeac84078320686c3891aa159d 0.1s done
+#13 exporting manifest list sha256:bb993bf11f2f8cfeccbdd20f8204a8cdd3af5854d434b5c2027b9e15250443e1
+#13 exporting manifest list sha256:bb993bf11f2f8cfeccbdd20f8204a8cdd3af5854d434b5c2027b9e15250443e1 0.1s done
+#13 naming to docker.io/library/scania-maintenance-api:roles-20261213 0.0s done
+#13 unpacking to docker.io/library/scania-maintenance-api:roles-20261213
+#13 unpacking to docker.io/library/scania-maintenance-api:roles-20261213 0.2s done
+#13 DONE 1.2s
+build exit=0

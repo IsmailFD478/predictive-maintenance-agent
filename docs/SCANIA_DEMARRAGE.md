@@ -4,6 +4,20 @@ Cette branche ajoute une chaîne **distincte** pour les données réelles SCANIA
 Le simulateur et les services d'usine existants restent des démonstrations séparées.
 Les anciens résultats sur 20 graines ne valident pas les nouveaux modèles.
 
+## Nature du modèle et de l'agent (exigence du professeur)
+
+Le professeur demande que le groupe **entraîne son propre modèle sur les données réelles**,
+sans utiliser de modèle préentraîné (par exemple Qwen ou Llama). En conséquence :
+
+- **Modèle prédictif :** entraîné par le groupe sur SCANIA Component X avec scikit-learn
+  (`HistGradientBoostingClassifier`, comparé à une régression logistique et à une baseline
+  majoritaire), suivi dans MLflow, aucun poids préentraîné. Le modèle de démonstration est
+  la v1 (`scania-risk48`, statut `RESEARCH_ONLY`, AP de validation 0,0723).
+- **Agent :** workflow LangGraph **déterministe** (évaluer le risque → chercher un créneau →
+  préparer une proposition), sans LLM ni modèle de langage, préentraîné ou non. Il n'apprend
+  rien et ne génère pas de texte : il applique des règles explicites au score du modèle.
+- Aucun LLM préentraîné ne doit être ajouté au projet.
+
 ## Données et tâche
 
 Source officielle : https://researchdata.se/en/catalogue/dataset/2024-34/2
@@ -168,14 +182,31 @@ source. Le registre Windows `scania-mlflow.db` n'est que lu.
 `POST /predict` : vehicle_id + observations (time_step, values anonymisées).
 `POST /agent/proposals` : même corps + contraintes manuelles (créneaux, durée, échéance).
 Le graphe LangGraph expose sa trace : évaluer risque -> chercher créneau -> préparer proposition.
-Il est **déterministe, sans LLM**, et ne prédit aucune valeur supplémentaire.
+Il est **déterministe, sans LLM** (voir « Nature du modèle et de l'agent »), et ne prédit
+aucune valeur supplémentaire.
 Absence d'historique suffisant ou >20 % de valeurs manquantes au dernier relevé : revue de données.
 La valeur de 20 % est une garde du prototype, à valider, pas une règle SCANIA.
 
 Aucune conversion pas -> heures/calendrier. Sans échéance manuelle et créneau compatible,
 le système exige une planification humaine. Le planning est une donnée de démonstration.
-`POST /gmao-mock/drafts/{draft_id}/approve` crée l'OT après approbation nominative.
-SQLite conserve les brouillons, approbations et OT ; mêmes propositions et approbations sont idempotentes.
+`POST /gmao-mock/drafts/{draft_id}/approve` crée l'OT après approbation humaine.
+
+**Droits séparés** (en-tête `x-write-token` dans les deux cas) :
+- `SCANIA_WRITE_TOKEN` : droit de **proposition** (agent) ; il ne permet jamais d'approuver ;
+- `SCANIA_APPROVERS` : approbateurs humains, sous la forme `NOM=sha256(jeton);NOM2=...`.
+  L'API ne connaît que les empreintes. L'approbateur enregistré est celui **identifié par
+  le jeton côté serveur** ; un nom déclaré dans le corps doit lui correspondre (sinon 403).
+  Sans `SCANIA_APPROVERS` valide, les approbations sont désactivées (503).
+
+Calcul d'une empreinte sans afficher le jeton :
+```powershell
+.\.venv-scania\Scripts\python.exe -c "import getpass,hashlib;print(hashlib.sha256(getpass.getpass('Jeton : ').encode()).hexdigest())"
+```
+Jetons et empreintes vont uniquement dans `.env` (jamais commité).
+
+SQLite conserve brouillons, approbations et OT. Après approbation, le brouillon passe au
+statut `APPROVED` (avec `order_id`, approbateur, horodatage) ; son identifiant reste
+l'empreinte de la proposition initiale. Propositions et approbations rejouées sont idempotentes.
 Les OT sont de **vraies écritures dans un mock local**, pas dans une GMAO industrielle.
 La pièce et la cause précise doivent être déterminées par le technicien.
 
@@ -183,7 +214,8 @@ La pièce et la cause précise doivent être déterminées par le technicien.
 
 Le prototype ne livre pas encore : RUL avec incertitude/survie, modèles d'anomalie réappris
 sur SCANIA, SHAP/diagnostic métier validé, connexion à une GMAO externe, inventaire réel,
-streaming MQTT SCANIA vers TimescaleDB, dashboard SCANIA complet et agent LLM.
+streaming MQTT SCANIA vers TimescaleDB et dashboard SCANIA complet. Un agent LLM n'est
+pas prévu : l'agent reste un workflow déterministe (exigence : pas de modèle préentraîné).
 Le pipeline MQTT/Grafana de l'usine synthétique existante ne réalise pas ces adaptations.
 Les services Docker et le workflow GitHub Actions doivent être exécutés avant toute revendication
 sur leur validation. La CI exclut les téléchargements lourds et l'entraînement complet.

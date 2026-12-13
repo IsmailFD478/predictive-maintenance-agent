@@ -142,7 +142,18 @@ class Store:
         key = hashlib.sha256(body.encode()).hexdigest()
         with self.connect() as c:
             c.execute("INSERT OR IGNORE INTO drafts VALUES (?,?)", (key, body))
-        return {"draft_id": key, **payload}
+            stored = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()[0]
+        # Replaying an approved proposal returns its current (approved) state.
+        return {"draft_id": key, **json.loads(stored)}
+
+    def _mark_approved(self, c, key, order):
+        p = json.loads(c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()[0])
+        if p.get("status") != "APPROVED":
+            p.update(status="APPROVED", order_id=order["id"], approver=order["approver"])
+            p["approved_at"] = order["approved_at"]
+            c.execute(
+                "UPDATE drafts SET payload=? WHERE id=?", (json.dumps(p, sort_keys=True), key)
+            )
 
     def approve(self, key, approver, now):
         if not approver.strip():
@@ -156,7 +167,9 @@ class Store:
             slot = p["plan"]["slot"]
             existing = c.execute("SELECT payload FROM orders WHERE draft_id=?", (key,)).fetchone()
             if existing:
-                return json.loads(existing[0])
+                order = json.loads(existing[0])
+                self._mark_approved(c, key, order)
+                return order
             if (
                 p["action"] != "INSPECTION_REVIEW"
                 or not slot
@@ -171,9 +184,11 @@ class Store:
                 "approved_at": now.isoformat(),
                 **{k: v for k, v in p.items() if k != "status"},
             }
+            # The draft id stays the hash of the proposal as first submitted.
             body = json.dumps(order)
             c.execute(
                 "INSERT INTO orders VALUES (?,?,?,?,?)",
                 (order["id"], key, approver.strip(), now.isoformat(), body),
             )
+            self._mark_approved(c, key, order)
             return order

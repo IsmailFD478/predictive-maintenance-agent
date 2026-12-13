@@ -71,19 +71,50 @@ Créneaux et échéance : saisis manuellement (`DEMONSTRATION_MANUAL`).
 | 8 approbations concurrentes d'un nouveau brouillon | 8 × 200, un seul ordre |
 | Redémarrage du conteneur | 4 brouillons et 2 ordres conservés |
 
-Limites constatées (non corrigées) :
+Limites constatées lors de ce premier passage, et suite donnée :
 
-- Les brouillons **sont écrits dès la proposition** (table `drafts`) ; seule la table `orders`
-  attend la validation humaine.
-- Un **même jeton** autorise la proposition et l'approbation : la validation humaine est une
-  étape séparée et nommée, mais l'identité de l'approbateur est déclarative (pas de rôle ni
-  d'authentification distincte).
-- Le statut du brouillon reste `PENDING_HUMAN_APPROVAL` après création de l'ordre ; l'état
-  approuvé se lit dans `orders`.
+- Les brouillons **sont écrits dès la proposition** (table `drafts`) : c'est voulu, le
+  brouillon est la proposition ; seule la table `orders` attend la validation humaine.
+- Un **même jeton** autorisait proposition et approbation, et le nom de l'approbateur était
+  déclaratif → **corrigé**, voir la section suivante.
+- Le statut du brouillon restait `PENDING_HUMAN_APPROVAL` après approbation → **corrigé**.
 - Agent déterministe (`DETERMINISTIC_LANGGRAPH_NO_LLM`), GMAO simulée en SQLite : aucune
-  GMAO réelle.
+  GMAO réelle. C'est un choix : aucun modèle préentraîné ni LLM (exigence du professeur).
 
-Commandes (le fichier de jeton est créé hors du dépôt, par exemple dans un dossier temporaire) :
+Les preuves `gmao/00` à `gmao/04` ont été produites avec la version précédente de l'API et du
+script (commit `5b9d7ea`). Le script actuel cible les droits séparés.
+
+### Droits séparés (seconde réception, 13/12/2026)
+
+Correction : `SCANIA_WRITE_TOKEN` ne donne plus que le droit de **proposition** (agent) ;
+les approbateurs humains sont listés dans `SCANIA_APPROVERS` (`NOM=sha256(jeton)`), et
+l'approbateur enregistré est **identifié par le serveur** à partir du jeton. Après
+approbation, le brouillon passe à `APPROVED` (avec `order_id`, approbateur, horodatage).
+Tests unitaires : 48 réussis (41 existants inchangés + 7 nouveaux).
+
+Réception sur un **nouveau** conteneur isolé `scania-gmao-roles` (port 8023, image
+`scania-maintenance-api:roles-20261213` construite à part, volume
+`scania-gmao-roles-20261213`, deux jetons jetables hors dépôt). L'API principale (8002),
+son image et son volume `scania-orders` sont inchangés. Preuves : `gmao/10` à `gmao/13`.
+
+| Contrôle | Résultat |
+|---|---|
+| Proposition sans jeton, jeton faux ou **jeton d'approbateur** | 403, rien écrit |
+| Approbation avec le **jeton de l'agent** | 403 |
+| Nom déclaré différent de l'approbateur du jeton (`SOMEONE_ELSE`, blanc) | 403 |
+| Brouillon `MONITOR`, créneau passé seul, inconnu, nom vide | 409, 409, 404, 422 ; 0 ordre |
+| Validation humaine | 1 ordre `OPEN`, approbateur `DEMO_APPROVER` déduit du jeton |
+| Approbation rejouée (sans nom ou nom correct) | même ordre, pas de doublon |
+| Proposition rejouée après approbation | même `draft_id`, statut `APPROVED`, `order_id` renseigné |
+| 8 approbations concurrentes d'un nouveau brouillon | 8 × 200, un seul ordre |
+
+Limite restante : l'authentification repose sur des jetons partagés statiques (pas de
+comptes utilisateurs, d'expiration ni de révocation) ; suffisant pour une GMAO de
+démonstration, pas pour un usage réel.
+
+Commandes du premier passage (le fichier de jeton est créé hors du dépôt) ; pour les droits
+séparés, fournir au conteneur `SCANIA_WRITE_TOKEN` et `SCANIA_APPROVERS`, et au script un fichier
+contenant `SCANIA_WRITE_TOKEN` et `SCANIA_APPROVER_TOKEN`, avec `--base`/`--container` adaptés :
 
 ```powershell
 docker volume create scania-gmao-test-20261213
