@@ -82,9 +82,12 @@ Les AP ne sont comparables que sur une même population construite de la même f
 
 Une AP dépend du taux de positifs et de la répartition des cas (distance à la panne, âge).
 L'écart 0,18 / 0,07 n'est donc **pas** une mesure directe de dégradation. Le nouvel
-ensemble d'évaluation diffère aussi de la validation officielle : les relevés censurés
-proches de la fin d'étude y sont exclus (la validation officielle les compte en classe 0),
-et sa répartition des positifs suit un tirage uniforme, dont le diagnostic a montré qu'il
+ensemble d'évaluation diffère aussi de la validation officielle : les relevés dont la cible
+est indéterminable à partir de notre suivi d'entraînement (non réparés, moins de 48 pas de
+suivi restant) y sont exclus, alors que chaque véhicule de validation officielle porte une
+étiquette connue de SCANIA (correction du 13/12/2026 : la version précédente affirmait sans
+source que la validation « compte ces cas en classe 0 », voir
+[SCANIA_DIAGNOSTIC.md](SCANIA_DIAGNOSTIC.md), section 1). Sa répartition des positifs suit un tirage uniforme, dont le diagnostic a montré qu'il
 ne reproduit pas celle de la validation officielle. Les résultats valent pour cette
 population de développement.
 
@@ -110,10 +113,69 @@ modèles et sélections v1/v2, l'API, Docker.
 ## 7. Limites
 
 - Un seul ensemble d'évaluation (un tirage) et un seul découpage en plis.
-- 5 000 véhicules seulement, environ 100 positifs attendus par pli d'évaluation : précision
-  limitée.
+- 5 000 véhicules seulement, une observation chacun : **156 positifs** au total, de 25 à 43
+  par pli (mesuré, section 8 ; l'estimation initiale d'environ 100 par pli était fausse, elle
+  confondait véhicules ayant un exemple positif et exemples d'évaluation positifs) :
+  précision faible.
 - L1 change à la fois la position des instants et la présence systématique du dernier
   relevé ; ces deux aspects ne sont pas séparés.
 - La population d'évaluation diffère de la validation officielle (section 5) ; aucune
   conclusion sur la validation officielle n'est tirée de cette expérience.
 - Une seule famille de modèles et un seul jeu de caractéristiques (v1).
+
+## 8. Préparation et contrôles préalables (exécutés le 13/12/2026, aucun ajustement)
+
+Commande : `python -m scania.construction` ([`scania/construction.py`](../scania/construction.py)).
+Mesuré : 195 s, pic de mémoire 1 707 Mo. Sorties dans `data/processed/scania-construction/`
+(non versionnées, ignorées par Git) ; copies des résumés :
+[`reports/scania-construction-quality.json`](../reports/scania-construction-quality.json),
+[`reports/scania-construction-manifest.json`](../reports/scania-construction-manifest.json),
+[`reports/scania-construction-l0_check.json`](../reports/scania-construction-l0_check.json),
+journal `reports/scania-construction-preparation.log`.
+
+**Précision de mise en œuvre** : le tirage de l'instant d'évaluation utilise, comme L1, un
+générateur par véhicule `default_rng([20261218, vehicle_id])` ; le tirage d'un véhicule ne
+dépend donc pas des autres.
+
+**Contrôles**
+
+| Contrôle | Résultat |
+|---|---|
+| 9 CSV officiels, SHA-256 contre le manifeste de référence, avant et après | 9/9 et 9/9 |
+| Fichiers existants (données préparées, modèles, sélections ; 33 empreintes) | inchangés |
+| L0 reconstruit contre `data/processed/scania/train.parquet` | **identique** : 30 821 lignes, mêmes colonnes dans le même ordre, 0 valeur différente, 0 NaN déplacé |
+| Historiques limités à l'instant (pour les 92 695 lignes de caractéristiques : `age` = instant et `history_count` = position + 1) | vérifié |
+| Plis : un pli par véhicule, identique pour toutes les variantes et l'évaluation | vérifié (5 000 véhicules, 5 plis de 1 000) |
+| Véhicule évalué présent dans l'apprentissage de son propre modèle (toutes variantes, tous plis) | 0 |
+| Véhicules hors train officiel ou dans le holdout réservé | 0 |
+
+**Exemples d'évaluation figés avant tout ajustement** : `evaluation.parquet`, SHA-256
+`5eda4be4f4e8fb495e5a20e738cb880027483fb53c957eca860ea11ebb1db190`.
+
+| | Véhicules | Positifs | Taux |
+|---|---|---|---|
+| Total | 5 000 (0 exclu : chaque véhicule a au moins un instant évaluable) | 156 | 3,12 % |
+| Pli 0 / 1 / 2 / 3 / 4 | 1 000 chacun | 25 / 33 / 28 / 27 / 43 | 2,5 / 3,3 / 2,8 / 2,7 / 4,3 % |
+
+Positifs par écart à la réparation : 48–24 pas : 52 ; 24–12 : 43 ; 12–6 : 25 ; 6–0 : 36.
+34 instants d'évaluation sont le dernier relevé du véhicule ; âge médian 83,5 pas.
+
+**Ensembles d'apprentissage (toutes les observations, avant découpage en plis)**
+
+| Règle | Exemples | Véhicules | Positifs (taux brut ; pondéré) | Véhicules avec positif | Instants censurés exclus | Véhicules dont le dernier relevé est retenu | Positifs 48–24 / 24–12 / 12–6 / 6–0 |
+|---|---|---|---|---|---|---|---|
+| L0 | 30 821 | 5 000 | 1 251 (4,06 % ; 3,14 %) | 513 | 8 969 | 575 | 529 / 180 / 62 / 480 |
+| L1, graine 1 | 31 434 | 4 999 | 1 190 (3,79 % ; 2,98 %) | 455 | 8 356 | 157 | 596 / 280 / 138 / 176 |
+| L1, graine 2 | 31 507 | 4 997 | 1 221 (3,88 % ; 3,06 %) | 461 | 8 283 | 151 | 570 / 301 / 147 / 203 |
+| L1, graine 3 | 31 367 | 4 999 | 1 232 (3,93 % ; 3,09 %) | 466 | 8 423 | 153 | 591 / 282 / 162 / 197 |
+
+Constats (prouvés, descriptifs) : L1 retient le dernier relevé environ 4 fois moins souvent
+que L0 ; il a moins de positifs très proches de la réparation (6–0 pas) et plus aux distances
+intermédiaires ; 1 à 3 véhicules n'ont aucun instant d'apprentissage retenu sous L1 (tous
+censurés) ; le nombre de véhicules ayant au moins un positif baisse de 47 à 58 (513 sous L0, 455 à 466 sous L1).
+
+**Comparabilité** : l'ensemble d'évaluation a un taux de positifs de 3,12 %, contre 3,14 %
+(pondéré) pour les exemples hors pli de l'expérience précédente et 2,70 % pour la validation
+officielle ; ses positifs se répartissent 33 / 28 / 16 / 23 % sur les quatre fenêtres, contre
+12 / 10 / 22 / 56 % en validation officielle (diagnostic). Les AP de ces trois populations ne
+sont pas directement comparables.

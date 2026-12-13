@@ -41,7 +41,19 @@ couvrent les fenêtres 48–24, 24–12, 12–6 et 6–0 pas avant la panne.
   coïncide à **100 %** avec la classe officielle là où elle est définie. Taux de positifs
   émulé : 2,76 %, proche des 2,70 % de validation.
 - La censure exclut 21,5 % de ces relevés émulés (véhicules non réparés suivis moins de
-  48 pas après le relevé) ; la validation officielle les compte en classe 0.
+  48 pas après le relevé). Dans l'émulation, ces véhicules ont été placés en classe 0 : c'est
+  **notre choix d'émulation**, pas un fait documenté (correction du 13/12/2026).
+  Ce que dit la source (Kharazian et al., arXiv 2401.15199 v1, section 3.2.2, p. 6, et
+  table 1) : `validation_labels.csv` compte 5 046 lignes, une par véhicule, chacune avec une
+  `class_label` de 0 à 4 pour son dernier relevé (4 910 / 16 / 14 / 30 / 76). La classe 0
+  désigne un relevé situé à plus de 48 pas de la panne. La documentation **ne dit pas**
+  comment SCANIA étiquette un véhicule non réparé dont le suivi après le relevé tiré dure
+  moins de 48 pas. Il faut distinguer : (a) une **étiquette officielle connue**, fournie par
+  SCANIA pour chaque véhicule de validation, qui peut reposer sur un suivi plus long que les
+  relevés publiés ; (b) une **cible impossible à déterminer** à partir de notre suivi
+  d'entraînement (`train_tte.csv`), que nous excluons. Que ces cas officiels soient en classe
+  0 est plausible (chaque véhicule a une classe) mais **non documenté** ; ce n'est pas un fait
+  établi.
 - Aucun relevé de train n'est postérieur à la fin d'étude. Le dernier relevé précède la fin
   d'étude d'une médiane de 1,8 pas pour les réparés (max 260) et 2,2 pas pour les censurés.
 - **Répartition des positifs différente.** Émulation uniforme sur le train : classes

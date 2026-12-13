@@ -1,0 +1,135 @@
+{
+  "protocol": "docs/SCANIA_PROTOCOLE_CONSTRUCTION.md",
+  "readouts": 238034,
+  "vehicles": 5000,
+  "evaluation": {
+    "examples": 5000,
+    "vehicles": 5000,
+    "positives": 156,
+    "positive_rate": 0.0312,
+    "excluded_vehicles_no_evaluable_instant": 0,
+    "excluded_vehicles_repaired": 0,
+    "positives_by_window_class": {
+      "1": 52,
+      "2": 43,
+      "3": 25,
+      "4": 36
+    },
+    "instant_is_last_readout": 34,
+    "median_age": 83.5,
+    "per_fold": {
+      "0": {
+        "vehicles": 1000,
+        "positives": 25,
+        "rate": 0.025
+      },
+      "1": {
+        "vehicles": 1000,
+        "positives": 33,
+        "rate": 0.033
+      },
+      "2": {
+        "vehicles": 1000,
+        "positives": 28,
+        "rate": 0.028
+      },
+      "3": {
+        "vehicles": 1000,
+        "positives": 27,
+        "rate": 0.027
+      },
+      "4": {
+        "vehicles": 1000,
+        "positives": 43,
+        "rate": 0.043
+      }
+    }
+  },
+  "training_rules": {
+    "L0": {
+      "examples": 30821,
+      "vehicles": 5000,
+      "positives": 1251,
+      "positive_rate": 0.040589208656435546,
+      "positive_rate_weighted": 0.03135,
+      "vehicles_with_positive": 513,
+      "instants_selected": 39790,
+      "excluded_censored": 8969,
+      "vehicles_with_last_readout_included": 575,
+      "positives_by_window_class": {
+        "1": 529,
+        "2": 180,
+        "3": 62,
+        "4": 480
+      }
+    },
+    "L1_s1": {
+      "examples": 31434,
+      "vehicles": 4999,
+      "positives": 1190,
+      "positive_rate": 0.03785709741044729,
+      "positive_rate_weighted": 0.029830966193238648,
+      "vehicles_with_positive": 455,
+      "instants_selected": 39790,
+      "excluded_censored": 8356,
+      "vehicles_with_last_readout_included": 157,
+      "positives_by_window_class": {
+        "1": 596,
+        "2": 280,
+        "3": 138,
+        "4": 176
+      }
+    },
+    "L1_s2": {
+      "examples": 31507,
+      "vehicles": 4997,
+      "positives": 1221,
+      "positive_rate": 0.038753292919033865,
+      "positive_rate_weighted": 0.03061837102261357,
+      "vehicles_with_positive": 461,
+      "instants_selected": 39790,
+      "excluded_censored": 8283,
+      "vehicles_with_last_readout_included": 151,
+      "positives_by_window_class": {
+        "1": 570,
+        "2": 301,
+        "3": 147,
+        "4": 203
+      }
+    },
+    "L1_s3": {
+      "examples": 31367,
+      "vehicles": 4999,
+      "positives": 1232,
+      "positive_rate": 0.03927694711002008,
+      "positive_rate_weighted": 0.03088117623524705,
+      "vehicles_with_positive": 466,
+      "instants_selected": 39790,
+      "excluded_censored": 8423,
+      "vehicles_with_last_readout_included": 153,
+      "positives_by_window_class": {
+        "1": 591,
+        "2": 282,
+        "3": 162,
+        "4": 197
+      }
+    }
+  },
+  "l0_check": {
+    "rows_l0": 30821,
+    "rows_reference": 30821,
+    "same_column_order": true,
+    "nan_mismatches": 0,
+    "value_mismatches": 0,
+    "max_abs_diff": 0.0,
+    "identical": true
+  },
+  "features_end_at_instant": true,
+  "fold_check": {
+    "vehicles_in_folds": 5000,
+    "folds_unique_per_vehicle": true,
+    "evaluated_vehicles_in_their_training_set": 0
+  },
+  "feature_rows": 92695,
+  "feature_columns": 422
+}

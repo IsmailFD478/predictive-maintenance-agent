@@ -1,0 +1,37 @@
+{
+  "git_commit": "771797bfc37254a1dc8a12095c8ec2d2cd8a3f39",
+  "rules": {
+    "L0": "at most 8 evenly spaced readouts (np.linspace, first and last), v1 rule",
+    "L1": "at most 8 readouts drawn uniformly without replacement, rng([seed, vehicle_id])",
+    "evaluation": "one readout per vehicle, uniform among evaluable targets, rng([20261218, vehicle_id])",
+    "target": "scania.data.target48 (repaired: 1 if repair within 48 steps; not repaired: 0 if >= 48 steps follow-up remain, else excluded)",
+    "features": "scania.data.features on history[: pos + 1]",
+    "weights": "1 / number of included instants of the vehicle, per rule"
+  },
+  "seeds": {
+    "L1": [
+      1,
+      2,
+      3
+    ],
+    "evaluation": 20261218
+  },
+  "sources_sha256": {
+    "train_operational_readouts.csv": "e01cb0bd87dfab4c9dbad215d51d81282fc0d413be96d6f819ea872fb7a3c715",
+    "train_tte.csv": "d8c2379ed7c95a575dd869730b2b3b96d660317f49e57de300518ff3b08d53a5",
+    "scania-dev-folds-v1.csv": "8d26e33019efb8ef67aa6b374956a4ad83158237167844e359512fd5f7e5279d",
+    "train.parquet (L0 check)": "ea68cbd35f25355ffe7309f5c48408b478970b54fb18962f617af482bc1bcb9c"
+  },
+  "outputs_sha256": {
+    "evaluation.parquet": "5eda4be4f4e8fb495e5a20e738cb880027483fb53c957eca860ea11ebb1db190",
+    "features.parquet": "56783af67ca0b91afce8ab96bd5f00ebe35f198d1455b62539b28e6010d651a8",
+    "instants.parquet": "221f03a27df2f25a46730efda8cdd86014765e7de081c00757641bb994b64ebc",
+    "quality.json": "964714aa85359d97832b7608db3742754d446e33afc4717ea60f9d69f431e522",
+    "l0_check.json": "abdb4daec4afa6c309134fed9d572b774602d21e4f4f44419fb6065ec1d03a32"
+  },
+  "not_read": [
+    "official validation",
+    "official test",
+    "v2 holdout"
+  ]
+}
