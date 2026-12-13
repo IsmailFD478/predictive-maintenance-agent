@@ -106,7 +106,18 @@ Documentation interactive : http://localhost:8002/docs ; santé : http://localho
 Conserver le jeton dans ce terminal pour tester les écritures via l'en-tête `x-write-token`.
 Ne jamais le committer. Les prédictions ne nécessitent pas de jeton ; l'API reste locale.
 
-Pour Docker, **réentraîner contre le MLflow Docker**, ne pas charger une sélection du registre SQLite local :
+**Séparation des artefacts Docker.** Dans `compose.scania.yml`, le trainer écrit uniquement
+dans `artifacts/scania-docker/` et l'API Docker lit ce dossier en lecture seule.
+Aucun service ne monte `artifacts/scania`, `artifacts/scania-v2` ni `artifacts/scania-ablation`
+(ni un dossier parent) : les sélections Windows, liées au registre SQLite local, ne peuvent
+pas être écrasées. Le test `test_compose_cannot_overwrite_local_v1_v2_artifacts` le vérifie.
+Ne pas copier `scania-mlflow.db` dans le conteneur MLflow : ses chemins d'artefacts
+(`file:///C:/…`) ne sont pas valables dans Docker.
+
+Les commandes ci-dessous **réentraînent la v1 contre le MLflow Docker** (nouveaux runs,
+nouvelle version de registre, dans `artifacts/scania-docker/`). Elles n'ont pas encore été
+exécutées ; la voie privilégiée est d'importer le modèle v1 existant (procédure à valider)
+plutôt que de réentraîner :
 ```powershell
 docker compose -f compose.scania.yml up -d --build --wait mlflow
 docker compose -f compose.scania.yml --profile training run --rm trainer
@@ -114,7 +125,7 @@ docker compose -f compose.scania.yml up -d --wait api
 docker compose -f compose.scania.yml ps
 curl.exe -sS http://localhost:8002/health
 ```
-Les artefacts du trainer et l'identifiant sélectionné sont partagés avec l'API.
+La sélection produite dans `artifacts/scania-docker/selection.json` est lue par l'API Docker.
 MLflow : http://localhost:5002. L'ancien Compose du simulateur n'est pas démarré par ces commandes.
 
 ## Agent et GMAO de test

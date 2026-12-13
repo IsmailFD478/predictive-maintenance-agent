@@ -22,7 +22,9 @@ services:
       SCANIA_SELECTION: /models/selection.json
       SCANIA_DB: /state/orders.db
       SCANIA_WRITE_TOKEN: ${SCANIA_WRITE_TOKEN:-}
-    volumes: ["./artifacts/scania:/models:ro", "scania-orders:/state"]
+    # Docker-only artefacts, read-only. Never mount artifacts/scania or artifacts/scania-v2
+    # (Windows v1/v2 selections tied to the local SQLite registry).
+    volumes: ["./artifacts/scania-docker:/models:ro", "scania-orders:/state"]
     depends_on:
       mlflow:
         condition: service_healthy
@@ -32,7 +34,8 @@ services:
       dockerfile: scania/Dockerfile
     profiles: ["training"]
     command: ["python", "-m", "scania.train", "--uri", "http://mlflow:5000"]
-    volumes: ["./data/processed/scania:/app/data/processed/scania:ro", "./artifacts/scania:/app/artifacts/scania"]
+    # The trainer writes only to artifacts/scania-docker (mapped onto its default --out).
+    volumes: ["./data/processed/scania:/app/data/processed/scania:ro", "./artifacts/scania-docker:/app/artifacts/scania"]
     depends_on:
       mlflow:
         condition: service_healthy

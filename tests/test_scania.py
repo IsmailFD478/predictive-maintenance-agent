@@ -181,3 +181,38 @@ def test_prepare_real_format_fixture_censors_and_disjoint(tmp_path):
     )
     with pytest.raises(ValueError, match="overlap"):
         prepare(raw, output)
+
+
+def _bind_mounts():
+    """Host bind mounts of compose.scania.yml as (service, host, target, mode)."""
+    import posixpath
+    from pathlib import Path
+
+    import yaml
+
+    spec = yaml.safe_load(
+        (Path(__file__).resolve().parents[1] / "compose.scania.yml").read_text()
+    )
+    mounts = []
+    for name, service in spec["services"].items():
+        for volume in service.get("volumes", []):
+            assert isinstance(volume, str), "update this test for long volume syntax"
+            parts = volume.split(":")
+            if not parts[0].startswith("."):
+                continue  # named Docker volume, not a host directory
+            mode = parts[2] if len(parts) > 2 else "rw"
+            mounts.append((name, posixpath.normpath(parts[0]), parts[1], mode))
+    return mounts
+
+
+def test_compose_cannot_overwrite_local_v1_v2_artifacts():
+    protected = ["artifacts/scania", "artifacts/scania-v2", "artifacts/scania-ablation"]
+    mounts = _bind_mounts()
+    for service, host, _target, _mode in mounts:
+        for p in protected:
+            # Neither the protected folder nor any parent of it may be mounted.
+            assert host != p and not host.startswith(p + "/"), (service, host)
+            assert not p.startswith(host + "/") and host != ".", (service, host)
+    writable = {(s, h, t) for s, h, t, m in mounts if m != "ro"}
+    assert writable == {("trainer", "artifacts/scania-docker", "/app/artifacts/scania")}
+    assert ("api", "artifacts/scania-docker", "/models", "ro") in mounts
