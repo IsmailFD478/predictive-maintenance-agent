@@ -126,7 +126,42 @@ docker compose -f compose.scania.yml ps
 curl.exe -sS http://localhost:8002/health
 ```
 La sélection produite dans `artifacts/scania-docker/selection.json` est lue par l'API Docker.
-MLflow : http://localhost:5002. L'ancien Compose du simulateur n'est pas démarré par ces commandes.
+MLflow Docker : http://localhost:5003 (le port 5002 reste celui de l'interface MLflow Windows).
+L'ancien Compose du simulateur n'est pas démarré par ces commandes.
+
+### Import du modèle v1 existant dans MLflow Docker (voie privilégiée, non encore exécutée)
+
+`python -m scania.import_model` copie **le fichier `.joblib` déjà enregistré**, sans
+réentraînement ni nouvelle métrique, et refuse un registre de destination identique à la
+source. Le registre Windows `scania-mlflow.db` n'est que lu.
+
+1. Contrôle en lecture seule (sans Docker) : registre Windows → run `5db3393c…`, SHA-256 du
+   fichier local identique à l'artefact enregistré, empreinte DVC de `artifacts/scania`
+   identique au `dvc.lock`, scikit-learn identique à `scania/requirements.lock` :
+   ```powershell
+   .\.venv-scania\Scripts\python.exe -m scania.import_model check
+   ```
+2. Démarrer uniquement MLflow Docker, puis importer depuis l'hôte (port 5003) en écrivant
+   une sélection qui pointe vers `http://mlflow:5000` pour l'API dans Docker :
+   ```powershell
+   docker compose -f compose.scania.yml up -d --build --wait mlflow
+   .\.venv-scania\Scripts\python.exe -m scania.import_model import --target-uri http://localhost:5003 --selection-uri http://mlflow:5000 --out artifacts/scania-docker
+   ```
+   L'import crée l'expérience `scania-risk48-docker-import`, un run portant la provenance en
+   tags (run, version et SHA-256 source, commit Git, empreinte DVC) et les métriques de
+   validation **recopiées** (`copied_source_metric.*`, aucune métrique calculée), puis une
+   version de `scania-risk48` dont le numéro est celui que renvoie MLflow Docker. Le fichier
+   est retéléchargé depuis la destination et son SHA-256 comparé à la source **avant**
+   l'écriture de `artifacts/scania-docker/selection.json`. Aucun alias ; `RESEARCH_ONLY`.
+   Une relance réutilise la version déjà vérifiée. Une sélection Docker différente n'est
+   remplacée qu'avec `--replace-selection` (l'ancienne est conservée en
+   `selection.previous-<date>.json`).
+3. Démarrer l'API et comparer `/predict` sur un véhicule de **validation** avec l'API locale
+   (lancer alors l'API locale sur un autre port que 8002, par exemple 8012) :
+   ```powershell
+   docker compose -f compose.scania.yml up -d --wait api
+   curl.exe -sS http://localhost:8002/health
+   ```
 
 ## Agent et GMAO de test
 

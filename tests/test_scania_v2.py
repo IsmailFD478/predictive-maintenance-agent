@@ -126,8 +126,11 @@ def test_prepare_never_opens_official_test(tmp_path, monkeypatch):
     assert pd.read_parquet(out / "validation.parquet").target.tolist() == [1]
 
 
-def test_training_logs_registry_without_reading_holdout(tmp_path):
+def test_training_logs_registry_without_reading_holdout(tmp_path, monkeypatch):
     import json
+
+    # A SQLite registry stores artifacts under ./mlruns: keep them out of the repository.
+    monkeypatch.chdir(tmp_path)
 
     import mlflow
     from mlflow.telemetry.utils import is_telemetry_disabled

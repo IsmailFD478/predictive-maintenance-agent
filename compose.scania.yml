@@ -5,7 +5,8 @@ services:
       context: .
       dockerfile: scania/Dockerfile
     command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////state/mlflow.db", "--artifacts-destination", "/state/artifacts", "--allowed-hosts", "localhost:*,127.0.0.1:*,mlflow:5000"]
-    ports: ["127.0.0.1:${SCANIA_MLFLOW_PORT:-5002}:5000"]
+    # 5003 on the host: 5002 is the local Windows MLflow UI (SQLite registry).
+    ports: ["127.0.0.1:${SCANIA_MLFLOW_PORT:-5003}:5000"]
     volumes: ["scania-tracking:/state"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]

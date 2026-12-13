@@ -79,6 +79,9 @@ def test_paired_bootstrap_is_reproducible_and_paired():
 def test_run_uses_fit_validation_only_and_never_overwrites(tmp_path, monkeypatch):
     import mlflow
 
+    # A SQLite registry stores artifacts under ./mlruns: keep them out of the repository.
+    monkeypatch.chdir(tmp_path)
+
     data = tmp_path / "data"
     data.mkdir()
     rng = np.random.default_rng(3)
