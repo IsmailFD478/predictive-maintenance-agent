@@ -17,7 +17,9 @@ est tirée **par ligne** alors que chaque véhicule a jusqu'à 8 lignes.
   `scania/download.py`, pas un fichier SCANIA) a été réécrit le 13/12/2026 à 01:04 lors de la
   normalisation des fins de ligne : CRLF → LF, contenu JSON identique (SHA-256 avant
   `1a9d0139…`, après `f1e34dae…`). L'original octet pour octet est conservé dans
-  `C:\IA-DEV\scania-backups\eol-20261213\`. Décision en attente (restaurer ou documenter).
+  `C:\IA-DEV\scania-backups\eol-20261213\`. **Décision (13/12/2026) : documenter seulement.**
+  Le manifeste n'est pas restauré et `data/raw` ne sera plus modifié. Les références
+  originales sont les 9 CSV officiels, vérifiés par SHA-256.
 
 ## 1. Ce que `random_state` influence réellement (vérifié dans le code)
 
@@ -80,26 +82,42 @@ supplémentaire, qui n'est pas incluse ici.
 - Graines du modèle : **42, 1, 2, 3, 4** pour C0 et pour C1. Graine des plis : 20261216.
   Graine du bootstrap : 20261217, 1 000 tirages **par véhicule** (tous les exemples d'un
   véhicule tirés ensemble).
-- Budget : 2 configurations × 5 graines × 5 plis = **50 ajustements**, plus **1** ajustement
-  de C1 sur les 5 000 véhicules pour le contrôle de validation. Environ 10 s par ajustement,
-  deux threads, mémoire estimée < 2 Go.
+- Budget : C0 = 5 graines × 5 plis = **25 ajustements**. C1 : graine 42 sur les 5 plis
+  (5 ajustements), puis **contrôle d'invariance** : graines 1 à 4 sur le pli 0 seulement
+  (4 ajustements). Si leurs prédictions sont identiques à celles de la graine 42 (écart
+  maximal 0), les prédictions hors pli de la graine 42 sont utilisées pour toutes les graines
+  de C1, sans ajustement redondant ; sinon, repli fixé d'avance : C1 est ajusté pour les
+  5 graines sur les 5 plis (16 ajustements de plus). Plus **1** ajustement pour le contrôle de
+  validation (section 5). Total prévu : 35 ajustements (51 en cas de repli).
+- Durée et mémoire **non mesurées** : ordre de grandeur supposé d'après les exécutions
+  précédentes (environ 10 s par ajustement de 30 000 lignes ; moins de 2 Go), à vérifier.
 - Prédictions hors pli (OOF) : chaque exemple est prédit par le modèle qui ne l'a pas vu.
 - **Métrique principale** : AP hors pli, pondérée par les poids v1 (chaque véhicule compte 1).
 - **Secondaires** : ROC AUC hors pli pondérée ; AP par pli ; moyenne et écart-type entre
   graines ; nombre d'itérations effectivement utilisées par C0 ; **écart maximal entre les
   prédictions des 5 graines de C1** (contrôle de la section 1).
-- **Règle** : Δ = moyenne sur les 5 graines de [AP_OOF(C1, s) − AP_OOF(C0, s)], IC 95 % par
-  bootstrap par véhicule (même rééchantillonnage pour toutes les graines). IC entièrement
-  > 0 : C1 meilleur ; entièrement < 0 : C1 moins bon ; sinon **non concluant** (ni
-  équivalence, ni non-infériorité).
+- **Deux sources de variation, traitées séparément.**
+  - *Incertitude liée aux véhicules* (quels véhicules on observe) : seule base de l'intervalle
+    de confiance, par bootstrap des véhicules.
+  - *Variabilité des graines* (tirage interne de l'arrêt précoce) : décrite à part (valeurs par
+    graine, étendue, écart-type), **pas** traitée comme des observations indépendantes : les
+    5 graines partagent les mêmes véhicules et les mêmes plis, elles n'apportent pas
+    d'information supplémentaire sur la population.
+- **Règle** : Δ = moyenne sur les 5 graines de [AP_OOF(C1, s) − AP_OOF(C0, s)], c'est-à-dire
+  l'écart de C1 à **C0 moyenné sur ses graines**. IC 95 % par bootstrap des véhicules : à
+  chaque tirage, les mêmes véhicules sont utilisés pour toutes les graines et Δ est recalculé.
+  IC entièrement > 0 : C1 meilleur ; entièrement < 0 : C1 moins bon ; sinon **non
+  concluant** (ni équivalence, ni non-infériorité).
 - **Tous** les résultats par graine et par pli sont rapportés ; aucune graine n'est choisie.
 
 ## 5. Contrôle limité sur la validation officielle
 
 La validation officielle a déjà été beaucoup consultée. Elle ne sert ici qu'à **un**
-contrôle, non décisionnel : C1 réentraîné sur les 5 000 véhicules (une graine suffit si
-l'invariance est confirmée), AP et ROC AUC de validation, et IC 95 % de la différence avec le
-modèle v1 enregistré. Aucun choix ne dépend de ce chiffre ; rien n'est enregistré ni promu.
+contrôle, non décisionnel. Modèle fixé d'avance : **C1 avec `random_state=42`** (la graine du
+modèle v1 enregistré), réentraîné sur les 5 000 véhicules, quel que soit le résultat hors
+pli et même si C1 dépend de la graine ; aucune graine n'est choisie après coup. Il est comparé
+au modèle v1 **enregistré** (C0, graine 42) : AP, ROC AUC et IC 95 % de la différence par
+bootstrap des véhicules. Aucun choix ne dépend de ce chiffre ; rien n'est enregistré ni promu.
 
 ## 6. Fichiers lus et créés
 
