@@ -146,3 +146,79 @@ l'API et Docker.
 - C1 regroupe deux changements (section 2).
 - Le contrôle sur la validation officielle (136 positifs) a une précision limitée et
   réutilise un ensemble déjà consulté.
+
+## 8. Résultats (exécution du 13/12/2026, après les commits `752f199` et `4680deb`)
+
+Script [`scania/early_stopping.py`](../scania/early_stopping.py). **Mesuré** : 427 s,
+pic de mémoire de 872 Mo, deux threads, 35 ajustements (25 C0 + 5 C1 + 4 contrôles
+d'invariance + 1 contrôle de validation). Résultats : `artifacts/scania-early-stopping/`
+(`summary.json`, `folds.csv`, `oof_predictions.parquet`) ; copies versionnées
+[`reports/scania-early-stopping.json`](../reports/scania-early-stopping.json),
+[`reports/scania-dev-folds-v1.csv`](../reports/scania-dev-folds-v1.csv) (véhicule → pli),
+journal `reports/scania-early-stopping.log`. Expérience MLflow
+`scania-risk48-early-stopping` (11 runs), base sauvegardée avant exécution. Registre inchangé
+(`scania-risk48` v1, `scania-risk48-v2` v1, aucun alias), aucun modèle enregistré ;
+données et modèles existants inchangés (empreintes vérifiées). Ni test officiel ni holdout,
+ni Docker.
+
+Effectifs : 5 000 véhicules, 5 plis de 1 000 véhicules, 30 821 exemples, 1 251 positifs,
+513 véhicules avec au moins un exemple positif.
+
+**Contrôle de la section 1 (prouvé)** : pour C1, les prédictions des graines 1 à 4 sur le
+pli 0 sont **identiques** à celles de la graine 42 (écart maximal 0). Sans arrêt précoce, la
+graine n'a donc aucun effet : la variabilité observée entre graines venait entièrement du
+découpage interne de l'arrêt précoce. Les prédictions de la graine 42 ont été réutilisées
+pour les autres graines de C1, comme prévu.
+
+**Arrêt précoce de C0** : il a interrompu l'apprentissage avant 100 itérations dans
+**10 ajustements sur 25** (entre 63 et 99 itérations).
+
+**Résultats hors pli (AP pondérée, chaque véhicule compte 1)**
+
+| Graine | C0 | C1 | C1 − C0 (descriptif) |
+|---|---|---|---|
+| 42 | 0,1874 | 0,1831 | −0,0043 |
+| 1 | 0,1859 | 0,1831 | −0,0028 |
+| 2 | 0,1806 | 0,1831 | +0,0025 |
+| 3 | 0,1798 | 0,1831 | +0,0033 |
+| 4 | 0,1786 | 0,1831 | +0,0045 |
+| Moyenne (écart-type entre graines) | 0,1825 (0,0039) | 0,1831 (0) | +0,0007 |
+
+ROC AUC hors pli pondérée : 0,836 à 0,839 (C0), 0,837 (C1).
+
+**Résultat principal (règle fixée d'avance)** : Δ moyen = **+0,0007**, IC 95 % par
+bootstrap des véhicules **[−0,0077 ; +0,0090]** → **non concluant**. Cela ne montre ni que
+C1 est meilleur, ni qu'il est équivalent à C0, ni qu'il n'est pas moins bon.
+
+**Variabilité des graines (descriptive, distincte de l'incertitude des véhicules)** : l'AP
+hors pli de C0 varie de 0,179 à 0,187 selon la graine (écart-type 0,004) ; celle de C1 ne
+varie pas. Le signe de l'écart C1 − C0 dépend de la graine. Ces 5 valeurs portent sur les
+mêmes véhicules : elles ne sont pas 5 observations indépendantes.
+
+**Contrôle unique sur la validation officielle (non décisionnel, modèle fixé d'avance :
+C1, graine 42, 5 000 véhicules)** : AP 0,0743 (ROC AUC 0,685), contre 0,0723 (0,674) pour le
+modèle v1 enregistré ; différence +0,0020, IC 95 % [−0,0137 ; +0,0249].
+
+**Constat secondaire (prouvé, cause non démontrée)** : l'AP hors pli (≈ 0,18, taux de base
+pondéré ≈ 3,1 %) est environ **2,5 fois** l'AP de validation officielle (≈ 0,07, taux 2,7 %).
+Les exemples évalués hors pli suivent la construction v1 (repères réguliers), pas celle de
+la validation officielle : cet écart est cohérent avec l'hypothèse du diagnostic (section 3)
+selon laquelle la construction des exemples pèse sur les performances, sans la démontrer.
+
+**Ce que l'on peut conclure**
+
+- La graine n'agit que par l'arrêt précoce interne : établi.
+- Supprimer l'arrêt précoce **rend le modèle reproductible** indépendamment de la graine,
+  avec le même budget de 100 itérations. Sur la performance, l'effet n'est pas déterminé.
+- Le découpage interne par ligne n'a pas été testé isolément (C1 retire à la fois le
+  découpage et la possibilité de s'arrêter, section 2).
+
+**Limites** : un seul découpage en plis ; une seule famille de modèles ; environ 103 véhicules
+positifs par pli (AP par pli de 0,155 à 0,223 pour C0, graine 42) ; exemples hors pli
+construits comme en v1 ; le contrôle de validation réutilise un ensemble déjà très consulté
+et n'a qu'une précision limitée (136 positifs).
+
+**Suite proposée (non exécutée)** : adopter C1 (sans arrêt précoce) comme configuration de
+référence **pour la reproductibilité**, et non pour une supériorité non démontrée ; utiliser
+les plis de `reports/scania-dev-folds-v1.csv` pour les prochaines comparaisons ; tester
+ensuite la construction des exemples dans une préparation séparée, un seul facteur à la fois.
