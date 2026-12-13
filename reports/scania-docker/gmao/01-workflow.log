@@ -1,0 +1,10 @@
+OK  base de test vide au départ {"start": {"drafts": 0, "orders": 0}}
+OK  historiques de démonstration trouvés, /predict sans écriture {"scanned": 105, "inspection_vehicle": 726, "inspection_risk": 0.9548206153069394, "monitor_vehicle": 10, "monitor_risk": 0.7770014382079531, "threshold": 0.93}
+OK  proposition/approbation sans jeton ou jeton faux refusées, rien écrit {"no_token": 403, "wrong_token": 403, "approve_no_token": 403}
+OK  proposition = brouillon en attente, aucun ordre de travail {"status": 200, "draft_id": "e674a4267e810912dafe415da134cbb56125118cf743557302b69e64e5cb19b5", "action": "INSPECTION_REVIEW", "plan": {"status": "PROPOSED_MANU
+OK  proposition rejouée : même brouillon, pas de doublon {"draft_id": "e674a4267e810912dafe415da134cbb56125118cf743557302b69e64e5cb19b5"}
+OK  approbations invalides refusées, toujours aucun ordre {"monitor_draft": 409, "past_slot_only": 409, "unknown": 404, "empty_approver": 422, "blank_approver": 409, "wrong_token": 403, "monitor_action": "MONITOR", "pa
+OK  validation humaine -> un ordre de travail OPEN {"status": 200, "order_id": "MOCK-e674a4267e810912", "approver": "DEMO_APPROVER", "approved_at": "2026-12-13T02:09:12.425964+00:00", "slot": {"end": "2026-12-15
+OK  approbation rejouée (même ou autre approbateur) : même ordre, pas de doublon {"order_id": "MOCK-e674a4267e810912", "approver_kept": "DEMO_APPROVER"}
+OK  8 approbations concurrentes d'un nouveau brouillon : un seul ordre {"statuses": [200, 200, 200, 200, 200, 200, 200, 200], "order_ids": ["MOCK-68e55856eba1783c"]}
+all_passed: True

@@ -1,0 +1,147 @@
+{
+  "checked_at": "2026-12-13T02:09:14.899220+00:00",
+  "api": "http://127.0.0.1:8022",
+  "isolated_db": "scania-gmao-test:/state/orders-test.db",
+  "data": "validation_operational_readouts.csv (no labels, test or holdout)",
+  "token": "throw-away, read from a file outside the repository, never logged",
+  "checks": [
+    {
+      "check": "base de test vide au départ",
+      "passed": true,
+      "start": {
+        "drafts": 0,
+        "orders": 0
+      },
+      "db": {
+        "drafts": 0,
+        "orders": 0
+      }
+    },
+    {
+      "check": "historiques de démonstration trouvés, /predict sans écriture",
+      "passed": true,
+      "scanned": 105,
+      "inspection_vehicle": 726,
+      "inspection_risk": 0.9548206153069394,
+      "monitor_vehicle": 10,
+      "monitor_risk": 0.7770014382079531,
+      "threshold": 0.93,
+      "db": {
+        "drafts": 0,
+        "orders": 0
+      }
+    },
+    {
+      "check": "proposition/approbation sans jeton ou jeton faux refusées, rien écrit",
+      "passed": true,
+      "no_token": 403,
+      "wrong_token": 403,
+      "approve_no_token": 403,
+      "db": {
+        "drafts": 0,
+        "orders": 0
+      }
+    },
+    {
+      "check": "proposition = brouillon en attente, aucun ordre de travail",
+      "passed": true,
+      "status": 200,
+      "draft_id": "e674a4267e810912dafe415da134cbb56125118cf743557302b69e64e5cb19b5",
+      "action": "INSPECTION_REVIEW",
+      "plan": {
+        "status": "PROPOSED_MANUAL_CONSTRAINTS",
+        "slot": {
+          "start": "2026-12-15T02:08:54+00:00",
+          "end": "2026-12-15T04:08:54+00:00"
+        },
+        "source": "DEMONSTRATION_MANUAL",
+        "deadline_source": "HUMAN_INPUT_NOT_MODEL"
+      },
+      "trace": [
+        "evaluate_risk",
+        "find_available_slot",
+        "prepare_work_order"
+      ],
+      "agent_type": "DETERMINISTIC_LANGGRAPH_NO_LLM",
+      "automatic_maintenance_authorized": false,
+      "db": {
+        "drafts": 1,
+        "orders": 0
+      }
+    },
+    {
+      "check": "proposition rejouée : même brouillon, pas de doublon",
+      "passed": true,
+      "draft_id": "e674a4267e810912dafe415da134cbb56125118cf743557302b69e64e5cb19b5",
+      "db": {
+        "drafts": 1,
+        "orders": 0
+      }
+    },
+    {
+      "check": "approbations invalides refusées, toujours aucun ordre",
+      "passed": true,
+      "monitor_draft": 409,
+      "past_slot_only": 409,
+      "unknown": 404,
+      "empty_approver": 422,
+      "blank_approver": 409,
+      "wrong_token": 403,
+      "monitor_action": "MONITOR",
+      "past_slot_plan": "HUMAN_SCHEDULING_REQUIRED",
+      "db": {
+        "drafts": 3,
+        "orders": 0
+      }
+    },
+    {
+      "check": "validation humaine -> un ordre de travail OPEN",
+      "passed": true,
+      "status": 200,
+      "order_id": "MOCK-e674a4267e810912",
+      "approver": "DEMO_APPROVER",
+      "approved_at": "2026-12-13T02:09:12.425964+00:00",
+      "slot": {
+        "end": "2026-12-15T04:08:54+00:00",
+        "start": "2026-12-15T02:08:54+00:00"
+      },
+      "db": {
+        "drafts": 3,
+        "orders": 1
+      }
+    },
+    {
+      "check": "approbation rejouée (même ou autre approbateur) : même ordre, pas de doublon",
+      "passed": true,
+      "order_id": "MOCK-e674a4267e810912",
+      "approver_kept": "DEMO_APPROVER",
+      "db": {
+        "drafts": 3,
+        "orders": 1
+      }
+    },
+    {
+      "check": "8 approbations concurrentes d'un nouveau brouillon : un seul ordre",
+      "passed": true,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "order_ids": [
+        "MOCK-68e55856eba1783c"
+      ],
+      "db": {
+        "drafts": 4,
+        "orders": 2
+      }
+    }
+  ],
+  "all_passed": true,
+  "note": "Workflow and safeguard check only; not a model-quality validation. The model remains RESEARCH_ONLY."
+}

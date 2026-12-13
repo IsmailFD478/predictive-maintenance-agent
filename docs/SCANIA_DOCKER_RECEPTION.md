@@ -40,9 +40,60 @@ Véhicules comparés : les 5 premiers véhicules complets du fichier
 - Le conteneur MLflow consomme environ 2,2 Go sur les 3,7 Go de la VM Docker : serré sur
   une machine de 8 Go.
 - Le workflow CI n'est pas vérifié (nécessite un push).
-- Les écritures GMAO mock (`SCANIA_WRITE_TOKEN`) n'ont pas été testées dans Docker.
+- Écritures GMAO mock : vérifiées dans Docker le 13/12, voir la section suivante.
 - La sélection `artifacts/scania-docker/selection.json` et le registre Docker
   (volume `scania-maintenance_scania-tracking`) ne sont pas suivis par DVC.
+
+## Parcours agent → proposition → validation humaine → ordre de travail (GMAO mock)
+
+Vérifié le 13/12/2026 sur une **API Docker de test isolée** : conteneur `scania-gmao-test`
+(même image, même modèle v1 importé, `/models` en lecture seule), port 8022, volume dédié
+`scania-gmao-test-20261213`, base `orders-test.db`. Le jeton d'écriture était jetable,
+gardé hors du dépôt et jamais journalisé. Le service `api` et son volume `scania-orders`
+n'ont pas été touchés (SHA-256 de `orders.db` identique avant/après).
+Preuves : `reports/scania-docker/gmao/`. **Test du parcours et de ses garde-fous, pas de la
+qualité du modèle** (RESEARCH_ONLY).
+
+Données de démonstration : historiques de `validation_operational_readouts.csv` sans
+étiquettes, parcourus dans l'ordre du fichier jusqu'à trouver un véhicule au-dessus du seuil
+0,93 (véhicule 726, risque 0,955, 105 véhicules parcourus) et un en dessous (véhicule 10).
+Créneaux et échéance : saisis manuellement (`DEMONSTRATION_MANUAL`).
+
+| Contrôle | Résultat |
+|---|---|
+| Authentification | proposition sans jeton ou avec un jeton faux → 403 ; approbation sans jeton ou jeton faux → 403 ; rien écrit |
+| `/predict` (105 appels) | aucune écriture |
+| Proposition | brouillon `PENDING_HUMAN_APPROVAL`, `INSPECTION_REVIEW`, créneau futur retenu (le créneau passé est écarté) ; **0 ordre de travail** |
+| Proposition rejouée | même `draft_id` (empreinte du contenu), pas de doublon |
+| Refus | brouillon `MONITOR` → 409 ; créneau passé seul (`HUMAN_SCHEDULING_REQUIRED`) → 409 ; brouillon inconnu → 404 ; approbateur vide → 422, blanc → 409 ; toujours 0 ordre |
+| Validation humaine nommée | 1 ordre `OPEN` (`MOCK-e674a426…`), approbateur et horodatage enregistrés |
+| Approbation rejouée (même ou autre nom) | même ordre, approbateur d'origine conservé, pas de doublon |
+| 8 approbations concurrentes d'un nouveau brouillon | 8 × 200, un seul ordre |
+| Redémarrage du conteneur | 4 brouillons et 2 ordres conservés |
+
+Limites constatées (non corrigées) :
+
+- Les brouillons **sont écrits dès la proposition** (table `drafts`) ; seule la table `orders`
+  attend la validation humaine.
+- Un **même jeton** autorise la proposition et l'approbation : la validation humaine est une
+  étape séparée et nommée, mais l'identité de l'approbateur est déclarative (pas de rôle ni
+  d'authentification distincte).
+- Le statut du brouillon reste `PENDING_HUMAN_APPROVAL` après création de l'ordre ; l'état
+  approuvé se lit dans `orders`.
+- Agent déterministe (`DETERMINISTIC_LANGGRAPH_NO_LLM`), GMAO simulée en SQLite : aucune
+  GMAO réelle.
+
+Commandes (le fichier de jeton est créé hors du dépôt, par exemple dans un dossier temporaire) :
+
+```powershell
+docker volume create scania-gmao-test-20261213
+docker run -d --name scania-gmao-test --network scania-maintenance_default -p 127.0.0.1:8022:8000 --env-file <fichier-jeton-hors-depot> -e MLFLOW_TRACKING_URI=http://mlflow:5000 -e SCANIA_SELECTION=/models/selection.json -e SCANIA_DB=/state/orders-test.db -v "${PWD}\artifacts\scania-docker:/models:ro" -v scania-gmao-test-20261213:/state scania-maintenance-api uvicorn scania.api:app --host 0.0.0.0 --port 8000
+.\.venv-scania\Scripts\python.exe scripts\scania_gmao_acceptance.py --token-file <fichier-jeton-hors-depot>
+```
+
+Le script exige une base de test vide : pour le rejouer, utiliser un nouveau volume.
+Depuis Git Bash, préfixer `docker run` par `MSYS_NO_PATHCONV=1` (premier lancement raté pour
+cette raison, journal `gmao/00-first-start-failed.log`).
 
 ## Commandes de réception
 

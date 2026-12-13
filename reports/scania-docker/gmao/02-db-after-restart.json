@@ -1,0 +1,50 @@
+{
+  "after_restart": {
+    "drafts": 4,
+    "orders": 2
+  },
+  "orders": [
+    {
+      "id": "MOCK-e674a4267e810912",
+      "draft_id": "e674a4267e810912dafe415da134cbb56125118cf743557302b69e64e5cb19b5",
+      "approver": "DEMO_APPROVER",
+      "approved_at": "2026-12-13T02:09:12.425964+00:00"
+    },
+    {
+      "id": "MOCK-68e55856eba1783c",
+      "draft_id": "68e55856eba1783cd0b109d5295008cc419283555a2ebbd5f2f6a7b4b7fcf7df",
+      "approver": "DEMO_APPROVER_0",
+      "approved_at": "2026-12-13T02:09:14.011678+00:00"
+    }
+  ],
+  "drafts": [
+    {
+      "id": "e674a4267e810912dafe415da134cbb56125118cf743557302b69e64e5cb19b5",
+      "vehicle_id": 726,
+      "action": "INSPECTION_REVIEW",
+      "status": "PENDING_HUMAN_APPROVAL",
+      "plan_status": "PROPOSED_MANUAL_CONSTRAINTS"
+    },
+    {
+      "id": "4002be6acfe974cde1f27cce1f0ab2a9bba7ad2ff5acaccc4478aa7990205c06",
+      "vehicle_id": 10,
+      "action": "MONITOR",
+      "status": "PENDING_HUMAN_APPROVAL",
+      "plan_status": "HUMAN_SCHEDULING_REQUIRED"
+    },
+    {
+      "id": "946e3cca1aee76469e8d030e0598414b1c239dbbdf11c7dec146dfbb41b6c155",
+      "vehicle_id": 726,
+      "action": "INSPECTION_REVIEW",
+      "status": "PENDING_HUMAN_APPROVAL",
+      "plan_status": "HUMAN_SCHEDULING_REQUIRED"
+    },
+    {
+      "id": "68e55856eba1783cd0b109d5295008cc419283555a2ebbd5f2f6a7b4b7fcf7df",
+      "vehicle_id": 726,
+      "action": "INSPECTION_REVIEW",
+      "status": "PENDING_HUMAN_APPROVAL",
+      "plan_status": "PROPOSED_MANUAL_CONSTRAINTS"
+    }
+  ]
+}
