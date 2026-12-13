@@ -1,0 +1,39 @@
+{
+  "purpose": "reproduction check of scania.holdout_v1 on development vehicles only",
+  "reserved_vehicles_used": 0,
+  "requested_vehicles": 19840,
+  "excluded_no_evaluable_instant": [
+    12105
+  ],
+  "identical": true,
+  "evaluation_identical": true,
+  "features_identical_values_and_nan": true,
+  "features_identical_bits": true,
+  "vehicles": 19839,
+  "feature_columns": 422,
+  "peak_rss_mb_sampled": 308,
+  "sources_sha256_before": {
+    "train_operational_readouts.csv": "e01cb0bd87dfab4c9dbad215d51d81282fc0d413be96d6f819ea872fb7a3c715",
+    "train_specifications.csv": "47cc9a67aee19d5e2ee8620fe8e467490b2125bacc7787ce781ce9f3c1f0c38f",
+    "validation_operational_readouts.csv": "1e1597eec866588c2ad95eb923555ad719c64b3697d9140f9cec6809349809af",
+    "validation_specifications.csv": "a31e832846538dd7a1829108b69420d9377dcd05d6446d8ac1270a974fc58ae2",
+    "test_operational_readouts.csv": "81f2709cd339e0ff561f5fd3188d7f431680e32400bd788814880d7759615ba1",
+    "test_specifications.csv": "40ac8a111f6d5b416107ec1786f639766ecf1293a1c9c0c0dbf24f14c1c5d0e7",
+    "train_tte.csv": "d8c2379ed7c95a575dd869730b2b3b96d660317f49e57de300518ff3b08d53a5",
+    "validation_labels.csv": "ad876c95c3696f4cfca2d76212ad6bb3cac6b2d2950a4aeaf218ee8b1548d08c",
+    "test_labels.csv": "60f923051d4ba1bef4c81166cf9e8ca01daf3b7a29c73016c6f48a23dcfa0223"
+  },
+  "sources_unchanged_after": true,
+  "git": {
+    "commit": "bee3de40038d9664c528e65ed9f85e390f9760c6",
+    "dirty": true
+  },
+  "code_sha256": {
+    "scania/holdout_v1.py": "88a1beb4d5eff4c5e1847d5ef7372f80baa637199b09c0faa238d54f9b3f42fa",
+    "scania/data.py": "047d5b5e21a8d5bc93c3ea0b7299c985ea3d1d1091d05f77f3c704c0cd009321",
+    "scania/construction.py": "2d69eb2befffbea8b561e8432bbbb963f85b87c03772a04624bf7e4c5c8a80df",
+    "scania/consolidated.py": "a93880b9885603f5ba8e24b308024c65bd108589bc63b8bebe4c9626f985b1ca",
+    "scania/diagnose.py": "bf104e6ba5a7a953ad5d5e5c38cd3ff69e1a017aeb5ed6ac3ff2682a90ceb230",
+    "scania/final_config.py": "6398e3f196125e506309c76624310efc0cebe453d4ec56ccaa58dffabef48098"
+  }
+}

@@ -3,7 +3,8 @@
 Rédigé le 13/12/2026, après la comparaison consolidée
 ([`SCANIA_PROTOCOLE_CONSOLIDE.md`](SCANIA_PROTOCOLE_CONSOLIDE.md), section 12).
 
-**Statut** : analyse et plan uniquement. Aucun ajustement, aucune lecture de la validation
+**Statut** : analyse et plan. Les décisions de l'équipe et le gel sont dans
+[`SCANIA_GEL_EVALUATION_FINALE.md`](SCANIA_GEL_EVALUATION_FINALE.md). Aucun ajustement, aucune lecture de la validation
 officielle, du test officiel ni du holdout, aucun Docker, aucun push. **C1 est retenu comme
 candidat** selon la règle fixée à l'avance ; il n'est ni promu, ni enregistré, ni substitué au
 modèle V1 déployé, qui reste le modèle de démonstration.
@@ -12,10 +13,11 @@ modèle V1 déployé, qui reste le modèle de démonstration.
 `reports/scania-finalization-analysis.json`. Elle lit uniquement les prédictions hors pli
 existantes (`artifacts/scania-dev-consolidated-run2/oof_predictions.parquet`), la préparation
 consolidée figée (empreintes vérifiées), et, après vérification de leurs empreintes,
-`train_tte.csv` (suivi restant des véhicules jamais réparés) et `train_specifications.csv`
+`train_tte.csv` (suivi restant des véhicules non réparés pendant le suivi) et `train_specifications.csv`
 (sous-groupes), dont les lignes des véhicules réservés sont écartées dès la lecture.
 
-**Tests** : les 110 tests SCANIA (`tests/test_scania*.py`) passent dans `.venv-scania`. **La
+**Tests** : les 110 tests SCANIA (`tests/test_scania*.py`) passaient lors de cette analyse (121 après
+l'ajout des scripts de gel) dans `.venv-scania`. **La
 suite complète du dépôt n'a pas été validée dans cet environnement** : les tests de
 l'ancienne chaîne synthétique exigent `psycopg` et `paho`, absents de `.venv-scania`.
 
@@ -36,7 +38,7 @@ véhicule. Elles ne sont pas comparables aux AP de la validation officielle.
 | Réparé, écart 48–96 (négatif) | 460 | 0,46 | 15 % | 28 % |
 | Réparé, écart 96–192 (négatif) | 652 | 0,20 | 4 % | 10 % |
 | Réparé, écart > 192 (négatif) | 261 | 0,04 | 1 % | 1 % |
-| Jamais réparé (négatif) | 17 935 | 0,13 | 4 % | 8 % |
+| Non réparé pendant le suivi (négatif) | 17 935 | 0,13 | 4 % | 8 % |
 
 Le score décroît régulièrement avec l'écart à la réparation. La frontière des 48 pas n'est pas
 nette : les véhicules réparés 48 à 96 pas plus tard reçoivent des scores proches de ceux de la
@@ -46,7 +48,7 @@ fenêtre 24–48.
 
 - 98 sont **réparés plus tard** : 68 entre 48 et 96 pas après l'instant évalué, 28 entre 96 et
   192 pas, 2 au-delà. Ce sont surtout des alertes « trop précoces » plutôt que sans objet.
-- 721 ne sont **jamais réparés** pendant l'étude. Ils sont plus âgés que les vrais négatifs
+- 721 ne sont **pas réparés pendant le suivi** (clé `never_repaired` du rapport JSON). Ils sont plus âgés que les vrais négatifs
   (âge médian 196 contre 78) et ont plus de relevés (64 contre 43) ; leur suivi restant médian
   est de 83 pas contre 125.
 - Hypothèse, non testée : une part importante des faux positifs reflète l'âge plus que l'état
@@ -109,7 +111,12 @@ entraîné sur 100 % des véhicules (non vérifiable avant l'entraînement final
 - **Budget par défaut proposé : 10 %** (≈ 100 alertes pour 1 000 véhicules, précision ≈ 0,13,
   rappel ≈ 0,50, rappel 6–0 ≈ 0,60). C'est un compromis, non un optimum : le choix dépend du
   coût d'une intervention inutile par rapport à une panne manquée, que le projet n'a pas
-  quantifié. **L'équipe décide du budget avant l'évaluation finale.**
+  quantifié.
+- **Décision de l'équipe (13/12/2026)** : budget de 10 % retenu comme **convention de
+  démonstration**, ni exigence du professeur ni capacité métier validée. Seuil figé :
+  0,657407128264385 (voir [`SCANIA_GEL_EVALUATION_FINALE.md`](SCANIA_GEL_EVALUATION_FINALE.md)).
+  10 % est le budget visé sur le développement, pas une proportion garantie sur de nouvelles
+  données.
 
 ## 3. Scores de risque ou probabilités
 
@@ -122,8 +129,9 @@ Les sorties **ne sont pas des probabilités fiables** :
 | R | 0,282 | 0,027 | 0,139 | 0,026 | 0,255 |
 
 Pour C1, le décile supérieur a un score moyen de 0,75 pour un taux observé de 0,13 ; le
-classement est globalement monotone (un décile intermédiaire fait exception). La
-surestimation vient de la pondération équilibrée des classes, choisie pour le classement.
+classement est globalement monotone (un décile intermédiaire fait exception). La pondération
+équilibrée des classes, choisie pour le classement, peut contribuer à cette surestimation ;
+qu'elle en soit la seule cause n'est pas démontré.
 
 **Proposition** : les sorties restent des **scores de risque** (rang, centile, au-dessus ou
 non du seuil), présentés comme tels dans le rapport, l'API et l'agent, jamais comme des
@@ -153,9 +161,8 @@ dans un nouveau dossier `data/processed/scania-holdout-v1/` et refuse l'écrasem
 
 - Véhicules : exactement les 3 710 IDs réservés de `protocol.json` ; aucun autre.
 - Instant évalué : **même règle que le développement**, `select_eval` avec la graine 20261221,
-  pour estimer la même population que les résultats hors pli. (Variante possible, à trancher
-  avant l'exécution : réutiliser l'instant tiré par V2, au prix d'une population différente de
-  celle du développement.)
+  pour estimer la même population que les résultats hors pli. **Retenu par l'équipe** ;
+  l'instant tiré par V2 n'est pas utilisé et aucun autre tirage n'est comparé.
 - Caractéristiques : `scania.data.features(history[: pos + 1])`, strictement causales, colonnes
   dans l'ordre du modèle V1 de référence.
 - Cible et censure : `target48` ; un véhicule sans instant évaluable est exclu et compté ; aucune
@@ -193,8 +200,7 @@ observations réservées :
    - secondaires : ROC AUC ; au seuil figé, part d'alertes, précision, rappel et rappel par
      fenêtre ; précision et rappel au top 5, 10 et 20 % ; AP par quartile d'âge ; fiabilité
      par décile et Brier (descriptifs) ;
-   - comparateur descriptif éventuel (à décider) : le modèle V1 déployé sur les mêmes lignes,
-     sans règle de décision.
+   - **aucun comparateur** (décision de l'équipe) : seul le candidat C1 figé est évalué.
 8. **Interprétation fixée** : un seul rapport ; aucun réajustement, changement de seuil, de
    population ou de métrique après lecture. Effectif attendu (estimation, non mesurée) :
    environ 100 positifs si le taux est voisin de 2,7 %, donc des intervalles larges.

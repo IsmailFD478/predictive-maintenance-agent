@@ -1,0 +1,21 @@
+{
+ "purpose": "reproduction check of scania.holdout_v1 on development vehicles only",
+ "reserved_vehicles_used": 0,
+ "requested_vehicles": 19840,
+ "excluded_no_evaluable_instant": [
+  12105
+ ],
+ "identical": true,
+ "evaluation_identical": true,
+ "features_identical_values_and_nan": true,
+ "features_identical_bits": true,
+ "vehicles": 19839,
+ "feature_columns": 422,
+ "peak_rss_mb_sampled": 308,
+ "sources_unchanged_after": true,
+ "git": {
+  "commit": "bee3de40038d9664c528e65ed9f85e390f9760c6",
+  "dirty": true
+ }
+}
+EXIT 0 seconds 71
