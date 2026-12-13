@@ -164,7 +164,7 @@ utilise les points d'accès existants (`/health`, `/predict`, `/agent/proposals`
 | Étape | Contenu | Accord nécessaire |
 |---|---|---|
 | 1 | Pipeline DVC `scania-final` + `dvc commit` (sans repro) | **fait le 13/12/2026** (voir `SCANIA_DVC_PROVENANCE.md`) |
-| 2 | Enregistrement MLflow local `scania-risk48-c1-final` v1, sans alias | oui (modifie le registre ; sauvegarde avant) |
+| 2 | Enregistrement MLflow local `scania-risk48-c1-final` v1, sans alias | **fait le 13/12/2026** (section 7) |
 | 3 | API : contrôles au chargement, champs ajoutés, `/ui`, sélection par configuration ; tests | oui (code) |
 | 4 | Jeu de démonstration (développement uniquement) | avec l'étape 3 |
 | 5 | Import dans MLflow Docker + sélection séparée ; recette Docker V1 → C1 → V1 | oui (démarrage de Docker) |
@@ -172,3 +172,64 @@ utilise les points d'accès existants (`/health`, `/predict`, `/agent/proposals`
 
 À chaque étape : sauvegarde préalable, empreintes des CSV et du modèle vérifiées, tests,
 contrôle des secrets, commit local ; pas de push sans accord.
+
+## 7. Étape 2 exécutée : enregistrement MLflow local (13/12/2026)
+
+Commande : `python -m scania.register_final register` (script commité avant exécution,
+`bbbfe36`). Pas d'entraînement, pas de prédiction, pas d'accès aux observations du holdout,
+pas de Docker.
+
+**Contrôles avant** :
+
+- base MLflow sauvegardée (`C:\IA-DEV\scania-backups\mlflow-before-c1-registration-20261213`) ;
+- empreintes de `mlruns/` (77 fichiers), des sélections V1, V2 et Docker et des lignes du
+  registre relevées ;
+- SHA-256 du modèle égal à celui de ses métadonnées, du rapport final et du lock DVC
+  (`6f56a052….dir`, vérifié sur disque) ;
+- métadonnées : candidat C1, seuil figé, non enregistré, sans alias, non déployé.
+
+**Résultat** :
+
+- **modèle enregistré `scania-risk48-c1-final`, version 1**, run `9d7a9606e57e4aed9bf70ba97e132a4e`
+  dans l'expérience `scania-risk48-c1-final-registration` ;
+- artefact `model/model.joblib`, **fichier exact** : SHA-256 `75fa3c55…a2a44e9243`, identique
+  après téléchargement depuis le registre (étiquette `registry_artifact_verified=true`) et dans
+  le stockage `mlruns/8/…` ;
+- artefacts de provenance : `metadata.json`, rapport d'évaluation finale, manifeste du holdout
+  V1, vérification sur le développement ;
+- étiquettes :
+  - `status=RESEARCH_ONLY`, `threshold=0.657407128264385`, `output=uncalibrated risk score
+    (not a probability)`, base du seuil (budget de 10 % sur le développement, convention de
+    démonstration) ;
+  - empreintes du modèle, des colonnes et du rapport ; commit d'entraînement `621ee14` et
+    commit d'enregistrement `bbbfe36` ;
+  - `holdout_consulted=true` ;
+- métriques **recopiées** du rapport `reports/scania-final-evaluation.json` (étiquette
+  `metrics_source` : « copied … not recomputed ») :
+  - AP 0,1293 et ses bornes 0,0940 et 0,1894 ; ROC AUC 0,8263 ;
+  - part d'alertes 0,1086, précision 0,1092, rappel 0,4074 ;
+  - effectifs (3 710 véhicules, 108 positifs, 403 alertes) ;
+  - VP 44, FP 359, FN 64, VN 3 243, déduits arithmétiquement des effectifs du rapport (aucune
+    prédiction recalculée) ;
+- **aucun alias, aucun stage** ; aucun fichier de sélection écrit ; la sélection déployée
+  (V1) est inchangée.
+
+**Idempotence** : une seconde exécution réutilise la version 1 (`reused_existing_version:
+true`), vérifie de nouveau l'empreinte et ne crée ni run ni version (1 run, 1 version). Le
+script refuse si le nom contient un autre modèle ou des doublons. Limite : si une exécution
+s'interrompait après la création du run et avant celle de la version, une relance créerait
+un second run (sans version en double).
+
+**Contrôles après** :
+
+- lignes du registre de `scania-risk48` v1 et `scania-risk48-v2` v1 identiques ; aucun alias
+  dans la base ;
+- les 77 fichiers existants de `mlruns/` sont inchangés ;
+- sélections V1, V2 et Docker inchangées ;
+- 9/9 CSV ; les 33 fichiers de référence sont inchangés ; modèle final inchangé ; `dvc status` à
+  jour ;
+- base et artefacts du nouveau run sauvegardés et vérifiés
+  (`C:\IA-DEV\scania-backups\mlflow-after-c1-registration-20261213`, 6 fichiers, toujours
+  sur le disque C:).
+
+Journaux : `reports/scania-c1-final-registration.log` et `...-rerun.log`.

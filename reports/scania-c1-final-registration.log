@@ -1,0 +1,12 @@
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]Downloading artifacts: 100%|##########| 1/1 [00:00<?, ?it/s]Downloading artifacts: 100%|##########| 1/1 [00:00<00:00, 65.14it/s]
+{
+  "name": "scania-risk48-c1-final",
+  "version": "1",
+  "run_id": "9d7a9606e57e4aed9bf70ba97e132a4e",
+  "artifact_path": "model/model.joblib",
+  "model_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243",
+  "downloaded_sha256_matches": true,
+  "reused_existing_version": false,
+  "aliases": {}
+}
+EXIT 0
