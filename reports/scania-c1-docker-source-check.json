@@ -1,0 +1,18 @@
+{
+  "source_tracking_uri": "sqlite:///scania-mlflow.db",
+  "source_model": "scania-risk48-c1-final",
+  "source_version": "1",
+  "source_run_id": "9d7a9606e57e4aed9bf70ba97e132a4e",
+  "source_artifact_path": "model/model.joblib",
+  "source_file": "artifacts/scania-final-c1/model.joblib",
+  "source_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243",
+  "source_bytes": 868329,
+  "threshold": 0.657407128264385,
+  "n_columns": 422,
+  "sklearn_runtime": "1.8.0",
+  "sklearn_pinned": "1.8.0",
+  "git_commit": "3da199a4ecbd47bd73296becb90af296d4644683",
+  "metrics_copied_from_source": {},
+  "dvc_lock_md5": "6f56a05263fdbfb7176553726d1392fa.dir",
+  "dvc_verified": "true"
+}

@@ -28,7 +28,12 @@ from pathlib import Path
 import joblib
 
 EXPERIMENT = "scania-risk48-docker-import"
-PROTECTED_OUT = ("artifacts/scania", "artifacts/scania-v2", "artifacts/scania-ablation")
+PROTECTED_OUT = (
+    "artifacts/scania",
+    "artifacts/scania-v2",
+    "artifacts/scania-ablation",
+    "artifacts/scania-final-c1",
+)
 REQUIRED_KEYS = {"model", "columns", "threshold"}
 
 
@@ -288,12 +293,17 @@ if __name__ == "__main__":
     )
     parser.add_argument("--source-dir", type=Path, default=Path("artifacts/scania"))
     parser.add_argument("--dvc-lock", type=Path, default=Path("dvc.lock"))
+    parser.add_argument(
+        "--lock-out", default="artifacts/scania", help="DVC output holding the source model"
+    )
     parser.add_argument("--target-uri", default="http://localhost:5003")
     parser.add_argument("--selection-uri", default="http://mlflow:5000")
     parser.add_argument("--out", type=Path, default=Path("artifacts/scania-docker"))
     parser.add_argument("--replace-selection", action="store_true")
     args = parser.parse_args()
-    provenance = source_provenance(args.source_selection, args.source_dir, args.dvc_lock)
+    provenance = source_provenance(
+        args.source_selection, args.source_dir, args.dvc_lock, args.lock_out
+    )
     if args.step == "check":
         print(json.dumps(provenance, indent=2))
     else:

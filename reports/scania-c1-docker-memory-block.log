@@ -1,0 +1,3 @@
+available MB before Docker 3072
+available MB after Docker engine started (no container): 849
+free MB after docker desktop stop: 2530 (vmmemWSL still 635 MB)

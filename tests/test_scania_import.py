@@ -138,3 +138,45 @@ def test_existing_docker_selection_needs_explicit_replacement(env):
     im.import_model(prov, env["dst"], env["out"], "http://mlflow:5000", replace_selection=True)
     kept = list(env["out"].glob("selection.previous-*.json"))
     assert len(kept) == 1 and json.loads(kept[0].read_text()) == other
+
+
+def test_final_c1_folder_is_protected(env):
+    prov = im.source_provenance(env["selection"], env["source_dir"])
+    with pytest.raises(ValueError, match="Refusing"):
+        im.import_model(prov, env["dst"], Path("artifacts/scania-final-c1"), "http://mlflow:5000")
+
+
+def test_dvc_check_uses_the_named_lock_output(env, tmp_path):
+    """C1 import: the source folder is checked against its own DVC output, not V1's."""
+    import yaml
+
+    pytest.importorskip("dvc_data")
+    lock = tmp_path / "dvc.lock"
+
+    def write(md5):
+        out = {"path": "artifacts/scania-final-c1", "md5": md5}
+        lock.write_text(yaml.safe_dump({"schema": "2.0", "stages": {"s": {"outs": [out]}}}))
+
+    write("0" * 32 + ".dir")
+    with pytest.raises(ValueError, match="DVC mismatch") as e:
+        im.source_provenance(env["selection"], env["source_dir"], lock, "artifacts/scania-final-c1")
+    actual = str(e.value).rsplit("disk ", 1)[1]
+    write(actual)
+    prov = im.source_provenance(
+        env["selection"], env["source_dir"], lock, "artifacts/scania-final-c1"
+    )
+    assert prov["dvc_verified"] == "true" and prov["dvc_lock_md5"] == actual
+    with pytest.raises(ValueError, match="not an output"):
+        im.source_provenance(env["selection"], env["source_dir"], lock)  # default V1 output
+
+
+def test_cli_exposes_lock_out():
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    r = subprocess.run(
+        [sys.executable, "-m", "scania.import_model", "--help"],
+        capture_output=True, text=True, cwd=root, check=True,
+    )
+    assert "--lock-out" in r.stdout

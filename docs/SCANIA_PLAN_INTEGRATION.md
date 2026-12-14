@@ -447,3 +447,21 @@ du navigateur intégré (Chromium) ; aucun autre navigateur n'a été testé.
 **Limites de la suite complète** : inchangées depuis la section 8 (`psycopg`, `paho` et
 `torch` absents ; `postgres_password` requis par l'ancienne chaîne synthétique). **La suite
 complète du dépôt n'est pas validée dans cet environnement.**
+
+## 10. Étape 5 (import Docker de C1 et recette) : reportée le 14/12/2026
+
+Le moteur Docker démarré seul, sans conteneur, a fait passer la mémoire disponible de
+3 072 Mo à 849 Mo, sous la réserve de 1,5 Go. Docker Desktop a été arrêté. Aucun service
+n'a été lancé et aucun import n'a été fait. `.wslconfig`, les images, les volumes et les
+sélections V1 sont inchangés.
+
+Bilan à cette date :
+
+- **C1 et `/ui` sont validés localement** (sections 8 et 9) ;
+- **V1 reste la seule version vérifiée dans Docker** (`SCANIA_DOCKER_RECEPTION.md`) ;
+- **la recette Docker de C1 n'est pas réalisée : le déploiement Docker de C1 n'est pas
+  validé.**
+
+La préparation (option `--lock-out`, testée sur registres temporaires), le contrôle de la
+source en lecture seule, les empreintes et la procédure de reprise se trouvent dans
+[`SCANIA_REPRISE_DOCKER_C1.md`](SCANIA_REPRISE_DOCKER_C1.md).
