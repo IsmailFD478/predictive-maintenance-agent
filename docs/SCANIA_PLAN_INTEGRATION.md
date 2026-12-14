@@ -465,3 +465,44 @@ Bilan à cette date :
 La préparation (option `--lock-out`, testée sur registres temporaires), le contrôle de la
 source en lecture seule, les empreintes et la procédure de reprise se trouvent dans
 [`SCANIA_REPRISE_DOCKER_C1.md`](SCANIA_REPRISE_DOCKER_C1.md).
+
+## 11. CI élargie et paquet avec la page `/ui` (14/12/2026)
+
+**CI** (`.github/workflows/scania.yml`) :
+
+- `ruff check scania tests` ;
+- **tous les tests SCANIA** (`pytest -q -rs tests/test_scania*.py`). Les tests ignorés sont
+  listés dans le journal ;
+- `psutil` et `dvc-data` sont ajoutés à l'installation de la CI uniquement : ils servent aux
+  contrôles mémoire et DVC des scripts, pas à l'image de l'API.
+
+La CI n'a ni données SCANIA, ni modèle, ni registre, ni holdout : rien de cela n'est
+versionné dans Git.
+
+**Simulation locale avant le push** : copie des seuls fichiers suivis par Git, sans
+`data/raw`, `data/processed`, `artifacts` ni `mlruns`, et environnement neuf installé depuis
+`scania/requirements.lock`. Résultats :
+
+- `ruff` sans erreur ;
+- **148 tests réussis et 2 ignorés faute d'artefacts** :
+  - `test_predict_matches_direct_predictions_on_development_vehicles` : modèle final et
+    données de développement absents ;
+  - `test_real_demo_set_has_no_reserved_vehicle` : jeu de démonstration non construit.
+
+Ces deux tests ne s'exécutent que sur une machine disposant des artefacts. Ils ont réussi en
+local le 14/12/2026 (sections 8 et 9). Avant l'ajout de `dvc-data`, le test DVC de l'import
+était lui aussi ignoré ; il réussit désormais.
+
+**Paquet** : `scania/pyproject.toml` déclare `static/*.html`, `*.js` et `*.css` comme données
+du paquet. Le wheel construit contient bien `scania/static/app.js`, `style.css` et `ui.html`.
+
+Vérification hors du dépôt, dans un environnement neuf où seul le wheel est installé :
+
+- `/ui`, `/ui/app.js` et `/ui/style.css` répondent 200 depuis `site-packages` ;
+- la page s'affiche dans le navigateur intégré, styles appliqués et console sans erreur,
+  avec un modèle factice : aucun modèle réel n'est chargé.
+
+La CI refait cette vérification sur le wheel.
+
+La suite complète du dépôt (ancienne chaîne synthétique) reste **non validée** dans cet
+environnement.
