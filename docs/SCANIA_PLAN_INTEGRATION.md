@@ -507,7 +507,7 @@ La CI refait cette vérification sur le wheel.
 La suite complète du dépôt (ancienne chaîne synthétique) reste **non validée** dans cet
 environnement.
 
-## 12. Refonte visuelle de `/ui` en tableau de bord (14/12/2026, non publiée)
+## 12. Refonte visuelle de `/ui` en tableau de bord (14/12/2026)
 
 Seuls `scania/static/` et les tests de l'interface changent. Restent inchangés : les
 endpoints, le seuil du modèle chargé, les droits séparés, l'idempotence, la CSP (`'self'`
@@ -559,3 +559,18 @@ temporaire, jetons jetables hors dépôt) :
 - aucune erreur de CSP ; les seules erreurs de console sont les refus 403 provoqués
   volontairement ;
 - aucun jeton affiché ni journalisé.
+
+**Changement de véhicule** (contrôle fait après le push de `2fb017e`, correctif dans le
+commit suivant) :
+
+- un changement de véhicule efface bien l'ancien score, le contexte, la proposition,
+  l'approbation et la référence du brouillon ;
+- défaut trouvé : une réponse lente obtenue pour le véhicule précédent s'affichait encore
+  sous le nouveau véhicule (constaté pour l'analyse, avec une latence simulée dans la page) ;
+- correctif : un numéro de génération, incrémenté à chaque sélection, fait ignorer toute
+  réponse d'analyse, de proposition, de validation ou de statut obtenue pour un véhicule
+  précédent ;
+- vérifié dans le navigateur pour les quatre cas, avec une latence simulée ;
+- une validation déjà envoyée reste enregistrée côté serveur, car c'est l'action de
+  l'approbateur ; seul son affichage sous l'autre véhicule est supprimé ;
+- test ajouté ; **tous les tests SCANIA : 153 réussis**, `ruff` sans erreur.

@@ -3,7 +3,10 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const state = { payload: null, vehicle: null, prediction: null, draftId: null, action: null };
+// gen changes with each vehicle selection: a response obtained for a previous vehicle is
+// ignored, so a score, proposal or approval is never shown under another vehicle.
+const state = { gen: 0, payload: null, vehicle: null, prediction: null, draftId: null, action: null };
+const stale = (gen) => gen !== state.gen;
 const fmt = (x, d = 3) =>
   Number(x).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const step = (x) => `pas ${fmt(x, 1)}`;
@@ -142,6 +145,7 @@ function resetFrom(n) {
 }
 
 async function chooseVehicle() {
+  const gen = ++state.gen;
   const opt = $("vehicle").selectedOptions[0];
   state.payload = null;
   state.vehicle = null;
@@ -164,11 +168,14 @@ async function chooseVehicle() {
   $("vehicle-id").hidden = false;
   $("history").hidden = false;
   try {
-    state.payload = await api(`/demo/vehicles/${encodeURIComponent(v.vehicle_id)}`);
+    const payload = await api(`/demo/vehicles/${encodeURIComponent(v.vehicle_id)}`);
+    if (stale(gen)) return;
+    state.payload = payload;
     $("btn-score").disabled = false;
     setStep(1, "done", `n° ${v.vehicle_id}`);
     setStep(2, "active", "À lancer");
   } catch (e) {
+    if (stale(gen)) return;
     setStep(1, "error", "Erreur");
     toast(e.message, true);
   }
@@ -178,12 +185,14 @@ async function chooseVehicle() {
 
 async function score() {
   if (!state.payload) return;
+  const gen = state.gen;
   try {
     const p = await api("/predict", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(state.payload),
     });
+    if (stale(gen)) return;
     state.prediction = p;
     $("s-value").textContent = fmt(p.risk_score);
     $("s-threshold").textContent = fmt(p.threshold);
@@ -213,6 +222,7 @@ async function score() {
     resetFrom(3);
     setStep(3, "active", "À préparer");
   } catch (e) {
+    if (stale(gen)) return;
     setStep(2, "error", "Erreur");
     toast(e.message, true);
   }
@@ -278,6 +288,7 @@ const PLANS = {
 async function propose() {
   if (!state.prediction) return;
   showError("p-error", "");
+  const gen = state.gen;
   try {
     const body = { ...state.payload, constraints: constraints() };
     const r = await api("/agent/proposals", {
@@ -285,6 +296,7 @@ async function propose() {
       headers: { "Content-Type": "application/json", ...tokenHeader("agent-token") },
       body: JSON.stringify(body),
     });
+    if (stale(gen)) return;
     const d = r.proposal;
     state.draftId = d.draft_id;
     state.action = d.action;
@@ -322,6 +334,7 @@ async function propose() {
     if (d.status === "APPROVED") await status();
     else toast("Proposition enregistrée. Aucun ordre de travail sans validation humaine.");
   } catch (e) {
+    if (stale(gen)) return;
     showError("p-error", e.message);
     setState("p-state", "Erreur", "error");
     setStep(3, "error", "Erreur");
@@ -349,15 +362,18 @@ function showOrder(s) {
 async function approve() {
   if (!state.draftId) return;
   showError("o-error", "");
+  const gen = state.gen;
   try {
     await api(`/gmao-mock/drafts/${state.draftId}/approve`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...tokenHeader("approver-token") },
       body: "{}",
     });
+    if (stale(gen)) return;
     await status();
     toast("Proposition validée par l'approbateur identifié.");
   } catch (e) {
+    if (stale(gen)) return;
     showError("o-error", e.message);
     setState("o-state", "Erreur", "error");
     setStep(4, "error", "Erreur");
@@ -366,10 +382,14 @@ async function approve() {
 
 async function status() {
   if (!state.draftId) return;
+  const gen = state.gen;
+  const draftId = state.draftId;
   try {
-    showOrder(await api(`/gmao-mock/drafts/${state.draftId}`));
+    const s = await api(`/gmao-mock/drafts/${draftId}`);
+    if (stale(gen) || draftId !== state.draftId) return;
+    showOrder(s);
   } catch (e) {
-    showError("o-error", e.message);
+    if (!stale(gen)) showError("o-error", e.message);
   }
 }
 

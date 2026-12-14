@@ -105,3 +105,13 @@ def test_ui_has_no_remote_resource():
     for name in ("ui.html", "style.css", "app.js"):
         text = (STATIC / name).read_text(encoding="utf-8")
         assert "http://" not in text and "https://" not in text and "@import" not in text
+
+
+def test_ui_ignores_responses_for_a_previous_vehicle():
+    """Each vehicle selection starts a new generation; late responses are dropped."""
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "const gen = ++state.gen;" in js.split("async function chooseVehicle()")[1][:120]
+    for handler in ("async function score()", "async function propose()",
+                    "async function approve()", "async function status()"):
+        body = js.split(handler)[1].split("\nasync function")[0].split("\nfunction")[0]
+        assert "const gen = state.gen;" in body and "stale(gen)" in body, handler
