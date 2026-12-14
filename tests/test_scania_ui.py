@@ -86,3 +86,22 @@ def test_real_demo_set_has_no_reserved_vehicle():
     ids = {v["vehicle_id"] for v in m["vehicles"]}
     assert len(ids) == 6 and not ids & set(reserved_ids())
     assert all(v["training_vehicle"] for v in m["vehicles"]) and m["sources_unchanged_after"]
+
+
+def test_ui_hides_empty_panels_and_keeps_context_apart():
+    css = (STATIC / "style.css").read_text(encoding="utf-8")
+    html = (STATIC / "ui.html").read_text(encoding="utf-8")
+    js = (STATIC / "app.js").read_text(encoding="utf-8")
+    assert "[hidden] { display: none !important; }" in css
+    for panel in ('id="history" hidden', 'id="score-box" hidden', 'id="context-card" hidden'):
+        assert panel in html
+    # The known outcome of a demo vehicle is shown only after the analysis.
+    assert js.index('$("c-label").textContent') > js.index("async function score()")
+    assert "category_label" not in js.split("async function score()")[0]
+    assert "Seuil d'alerte non dépassé — aucun risque exclu" in js
+
+
+def test_ui_has_no_remote_resource():
+    for name in ("ui.html", "style.css", "app.js"):
+        text = (STATIC / name).read_text(encoding="utf-8")
+        assert "http://" not in text and "https://" not in text and "@import" not in text

@@ -506,3 +506,56 @@ La CI refait cette vérification sur le wheel.
 
 La suite complète du dépôt (ancienne chaîne synthétique) reste **non validée** dans cet
 environnement.
+
+## 12. Refonte visuelle de `/ui` en tableau de bord (14/12/2026, non publiée)
+
+Seuls `scania/static/` et les tests de l'interface changent. Restent inchangés : les
+endpoints, le seuil du modèle chargé, les droits séparés, l'idempotence, la CSP (`'self'`
+uniquement) et les jetons, gardés uniquement en mémoire.
+
+**Présentation** :
+
+- en-tête bleu nuit, parcours visible Véhicule → Analyse → Proposition → Validation, avec
+  l'état de chaque étape ;
+- cartes au relief discret et icônes SVG locales, sans police, image ni script distants ;
+- mise en évidence du véhicule, du score, du seuil et de l'action proposée ;
+- version, run, empreinte SHA-256, type de sortie, seuil exact et référence du brouillon
+  regroupés dans un panneau secondaire « Détails techniques » ;
+- limites dans un panneau repliable ;
+- avertissement sur le score non calibré affiché une seule fois, dans l'analyse.
+
+**Corrections et règles d'affichage** :
+
+- l'attribut `hidden` est respecté (`[hidden] { display: none !important; }`) : les résumés
+  vides ne s'affichent plus avant la sélection d'un véhicule ;
+- sous le seuil, la page affiche « Seuil d'alerte non dépassé — aucun risque exclu », en
+  couleur neutre et sans symbole suggérant que le véhicule est sûr ;
+- l'issue connue du véhicule d'entraînement n'apparaît qu'après l'analyse, dans un volet
+  « Contexte de démonstration » distinct de la prédiction ;
+- états explicites : en attente, approuvé, ordre créé, erreur (message en ligne), et « non
+  applicable » quand l'action est une surveillance (aucun ordre possible) ;
+- aucune donnée inventée ; la seule jauge représente le score renvoyé par l'API et le seuil
+  du modèle.
+
+**Vérifications** :
+
+- tests de l'interface, de l'API et de l'intégration C1 : 50 réussis ;
+- `ruff check scania tests` sans erreur ;
+- nouveaux tests : masquage des panneaux, contexte affiché seulement après l'analyse,
+  libellé sous le seuil, aucune ressource distante.
+
+**Vérification réelle** dans le navigateur intégré, avec une API locale C1 isolée (base GMAO
+temporaire, jetons jetables hors dépôt) :
+
+- sur ordinateur :
+  - parcours complet avec le véhicule 29151 (au-dessus du seuil) ;
+  - jeton de l'agent refusé comme approbateur (erreur affichée) ;
+  - validation, puis ordre créé ;
+  - navigation au clavier avec anneau de focus visible ;
+- sur mobile (375 px) :
+  - véhicule 2745, sous le seuil ;
+  - proposition de surveillance, avec validation « non applicable » ;
+  - aucun débordement horizontal ;
+- aucune erreur de CSP ; les seules erreurs de console sont les refus 403 provoqués
+  volontairement ;
+- aucun jeton affiché ni journalisé.

@@ -4,152 +4,244 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Maintenance prédictive SCANIA — prototype de recherche</title>
+  <title>Maintenance prédictive SCANIA — tableau de bord de recherche</title>
   <link rel="stylesheet" href="/ui/style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="wrap top-inner">
-      <div>
-        <p class="eyebrow">Composant X · véhicules SCANIA</p>
-        <h1>Maintenance prédictive</h1>
+  <!-- Local SVG icons (no remote dependency). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 16l4-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4h6v3H9zM8.5 11h7M8.5 15h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-user-check" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 11.5l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 12l9-9M16 7l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon"><use href="#i-truck"/></svg></span>
+        <div>
+          <p class="eyebrow">Composant X · flotte SCANIA</p>
+          <h1>Maintenance prédictive</h1>
+        </div>
       </div>
       <div class="badges" aria-label="Statut du système">
-        <span class="badge badge-warn" id="model-status">RESEARCH_ONLY</span>
-        <span class="badge">GMAO simulée</span>
+        <span class="badge badge-research" id="model-status">RESEARCH_ONLY</span>
+        <span class="badge badge-ghost">GMAO simulée</span>
         <span class="badge badge-model" id="model-badge">Modèle : chargement…</span>
       </div>
     </div>
   </header>
 
+  <nav class="stepper-bar" aria-label="Parcours de la démonstration">
+    <ol class="wrap stepper" id="stepper">
+      <li class="step is-active" data-step="1" aria-current="step"><span class="step-dot"><svg class="icon"><use href="#i-truck"/></svg></span><span class="step-text"><span class="step-label">Véhicule</span><span class="step-state" id="st-1">À choisir</span></span></li>
+      <li class="step" data-step="2"><span class="step-dot"><svg class="icon"><use href="#i-gauge"/></svg></span><span class="step-text"><span class="step-label">Analyse</span><span class="step-state" id="st-2">En attente</span></span></li>
+      <li class="step" data-step="3"><span class="step-dot"><svg class="icon"><use href="#i-clipboard"/></svg></span><span class="step-text"><span class="step-label">Proposition</span><span class="step-state" id="st-3">En attente</span></span></li>
+      <li class="step" data-step="4"><span class="step-dot"><svg class="icon"><use href="#i-user-check"/></svg></span><span class="step-text"><span class="step-label">Validation</span><span class="step-state" id="st-4">En attente</span></span></li>
+    </ol>
+  </nav>
+
   <main class="wrap">
-    <p class="notice" id="demo-notice" role="note">
-      Les véhicules proposés ont servi à l'entraînement du modèle : cette démonstration vérifie
-      le fonctionnement de l'application, pas sa performance.
+    <p class="research-strip" id="demo-notice" role="note">
+      <svg class="icon"><use href="#i-flask"/></svg>
+      <span>Prototype de recherche. Les véhicules proposés ont servi à l'entraînement du modèle :
+        la démonstration vérifie le fonctionnement, pas la performance.</span>
     </p>
 
-    <div class="grid">
-      <section class="card" aria-labelledby="h-vehicle">
-        <h2 id="h-vehicle"><span class="step">1</span>Véhicule de démonstration</h2>
-        <label for="vehicle">Véhicule</label>
+    <div class="dash">
+      <!-- 1. Vehicle -->
+      <section class="card card-vehicle" aria-labelledby="h-vehicle">
+        <header class="card-head">
+          <span class="card-icon"><svg class="icon"><use href="#i-truck"/></svg></span>
+          <div><p class="card-kicker">Étape 1</p><h2 id="h-vehicle">Véhicule</h2></div>
+        </header>
+        <label for="vehicle">Véhicule de démonstration</label>
         <select id="vehicle"><option value="">Chargement…</option></select>
-        <dl class="facts" id="history" hidden>
+        <div id="vehicle-id" class="vehicle-id" hidden>
+          <span class="vehicle-num" id="v-num"></span>
+          <span class="muted small">identifiant anonymisé</span>
+        </div>
+        <dl class="kv" id="history" hidden>
           <div><dt>Relevés transmis</dt><dd id="f-readouts"></dd></div>
+          <div><dt>Variables anonymisées</dt><dd id="f-sensors"></dd></div>
           <div><dt>Premier relevé</dt><dd id="f-first"></dd></div>
           <div><dt>Dernier relevé</dt><dd id="f-last"></dd></div>
-          <div><dt>Variables anonymisées</dt><dd id="f-sensors"></dd></div>
-          <div><dt>Manquantes au dernier relevé</dt><dd id="f-missing"></dd></div>
+          <div class="kv-wide"><dt>Valeurs manquantes au dernier relevé</dt><dd id="f-missing"></dd></div>
         </dl>
-        <p class="muted small" id="f-context" hidden></p>
-        <p class="muted small">Les instants sont des pas de temps anonymisés, pas des heures.</p>
-        <button type="button" id="btn-score" class="primary" disabled>Calculer le score</button>
+        <p class="hint">Instants exprimés en pas de temps anonymisés, pas en heures.</p>
+        <button type="button" id="btn-score" class="btn btn-primary" disabled>
+          <svg class="icon"><use href="#i-gauge"/></svg>Analyser le véhicule
+        </button>
       </section>
 
-      <section class="card" aria-labelledby="h-score" aria-live="polite">
-        <h2 id="h-score"><span class="step">2</span>Score de risque</h2>
-        <p class="calib" role="note">Score non calibré, ce n'est pas une probabilité.</p>
-        <div id="score-empty" class="empty">Sélectionnez un véhicule puis calculez le score.</div>
+      <!-- 2. Analysis -->
+      <section class="card card-analysis" aria-labelledby="h-score" aria-live="polite">
+        <header class="card-head">
+          <span class="card-icon card-icon-teal"><svg class="icon"><use href="#i-gauge"/></svg></span>
+          <div><p class="card-kicker">Étape 2</p><h2 id="h-score">Analyse du risque</h2></div>
+        </header>
+        <p class="calib" role="note"><svg class="icon"><use href="#i-info"/></svg>Score non calibré, ce n'est pas une probabilité.</p>
+        <div id="score-empty" class="empty">
+          <svg class="icon icon-lg"><use href="#i-gauge"/></svg>
+          <p>Choisissez un véhicule puis lancez l'analyse.</p>
+        </div>
         <div id="score-box" hidden>
-          <div class="score-row">
-            <div>
-              <div class="score-label">Score de risque</div>
-              <div class="score" id="s-value"></div>
+          <div class="metrics">
+            <div class="metric metric-score">
+              <span class="metric-label">Score de risque</span>
+              <span class="metric-value" id="s-value"></span>
             </div>
-            <div id="s-alert" class="chip"></div>
+            <div class="metric">
+              <span class="metric-label">Seuil d'alerte figé</span>
+              <span class="metric-value metric-value-sm" id="s-threshold"></span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Véhicule</span>
+              <span class="metric-value metric-value-sm" id="s-vehicle"></span>
+            </div>
           </div>
-          <div class="gauge" aria-hidden="true">
-            <div class="gauge-fill" id="s-fill"></div>
-            <div class="gauge-mark" id="s-mark"></div>
+          <div class="scale" aria-hidden="true">
+            <div class="scale-track"><div class="scale-fill" id="s-fill"></div><div class="scale-mark" id="s-mark"></div></div>
+            <div class="scale-legend"><span>0</span><span id="s-mark-label"></span><span>1</span></div>
           </div>
-          <div class="gauge-legend"><span>0</span><span id="s-threshold-label"></span><span>1</span></div>
-          <dl class="facts">
-            <div><dt>Seuil figé</dt><dd id="s-threshold"></dd></div>
-            <div><dt>Modèle</dt><dd id="s-model"></dd></div>
-            <div><dt>Statut</dt><dd id="s-status"></dd></div>
-            <div><dt>Instant évalué</dt><dd id="s-step"></dd></div>
-          </dl>
-          <p class="warn" id="s-incomplete" hidden>
-            Données incomplètes : l'agent proposera une revue des données plutôt qu'une inspection.
+          <div class="verdict" id="s-verdict" role="status">
+            <svg class="icon"><use id="s-verdict-use" href="#i-info"/></svg>
+            <span id="s-verdict-text"></span>
+          </div>
+          <p class="verdict verdict-data" id="s-incomplete" hidden>
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <span>Données incomplètes : l'agent proposera une revue des données, pas une inspection.</span>
           </p>
+          <p class="small muted" id="s-step"></p>
         </div>
       </section>
 
-      <section class="card wide" aria-labelledby="h-plan">
-        <h2 id="h-plan"><span class="step">3</span>Proposition d'inspection</h2>
-        <p class="muted">
-          Disponibilités saisies manuellement pour la démonstration. Aucune conversion des
-          48 pas de temps en heures ou en jours : le délai et les créneaux sont des choix humains.
-        </p>
-        <div class="slots" id="slots"></div>
-        <button type="button" id="btn-add-slot" class="ghost">Ajouter un créneau</button>
-        <div class="row">
-          <div>
-            <label for="minutes">Durée d'inspection (minutes)</label>
-            <input id="minutes" type="number" min="1" max="1440" value="60">
+      <!-- 3. Proposal -->
+      <section class="card card-proposal" aria-labelledby="h-plan">
+        <header class="card-head">
+          <span class="card-icon card-icon-violet"><svg class="icon"><use href="#i-clipboard"/></svg></span>
+          <div><p class="card-kicker">Étape 3</p><h2 id="h-plan">Proposition de l'agent</h2></div>
+          <span class="state state-idle" id="p-state">En attente de l'analyse</span>
+        </header>
+        <fieldset class="constraints">
+          <legend><svg class="icon"><use href="#i-calendar"/></svg>Disponibilités saisies manuellement</legend>
+          <p class="hint">Les créneaux et la date limite sont des choix humains : les 48 pas de temps ne
+            sont pas convertis en heures ni en jours.</p>
+          <div class="slots" id="slots"></div>
+          <button type="button" id="btn-add-slot" class="btn btn-ghost btn-sm">Ajouter un créneau</button>
+          <div class="row">
+            <div>
+              <label for="minutes">Durée d'inspection (minutes)</label>
+              <input id="minutes" type="number" min="1" max="1440" value="60">
+            </div>
+            <div>
+              <label for="deadline">Date limite</label>
+              <input id="deadline" type="datetime-local">
+            </div>
           </div>
-          <div>
-            <label for="deadline">Date limite (saisie humaine)</label>
-            <input id="deadline" type="datetime-local">
-          </div>
-          <div>
-            <label for="agent-token">Jeton de l'agent (droit de proposition)</label>
-            <input id="agent-token" type="password" autocomplete="off" spellcheck="false">
-          </div>
+        </fieldset>
+        <div class="token-row">
+          <label for="agent-token"><svg class="icon"><use href="#i-key"/></svg>Jeton de l'agent (droit de proposition)</label>
+          <input id="agent-token" type="password" autocomplete="off" spellcheck="false">
         </div>
-        <button type="button" id="btn-propose" class="primary" disabled>Préparer la proposition</button>
+        <button type="button" id="btn-propose" class="btn btn-primary" disabled>
+          <svg class="icon"><use href="#i-clipboard"/></svg>Préparer la proposition
+        </button>
+        <p class="inline-error" id="p-error" role="alert" hidden></p>
         <div id="proposal" class="result" hidden>
-          <dl class="facts">
-            <div><dt>Action proposée</dt><dd id="p-action"></dd></div>
+          <div class="action-hero" id="p-action-box">
+            <span class="action-label">Action proposée</span>
+            <span class="action-value" id="p-action"></span>
+          </div>
+          <dl class="kv">
             <div><dt>Planification</dt><dd id="p-plan"></dd></div>
             <div><dt>Créneau</dt><dd id="p-slot"></dd></div>
-            <div><dt>Tâche</dt><dd id="p-task"></dd></div>
-            <div><dt>Pièces</dt><dd>À évaluer par le technicien</dd></div>
-            <div><dt>Statut</dt><dd id="p-status"></dd></div>
-            <div><dt>Référence du brouillon</dt><dd class="mono" id="p-draft"></dd></div>
+            <div class="kv-wide"><dt>Tâche</dt><dd id="p-task"></dd></div>
+            <div><dt>Pièces</dt><dd id="p-parts"></dd></div>
+            <div><dt>Ordre de travail</dt><dd id="p-order"></dd></div>
           </dl>
-          <p class="muted small">Aucun diagnostic physique n'est déduit des variables anonymisées.
-            Aucun ordre de travail n'est créé à cette étape.</p>
+          <p class="hint">Aucun diagnostic physique n'est déduit des variables anonymisées.</p>
         </div>
       </section>
 
-      <section class="card wide" aria-labelledby="h-approve">
-        <h2 id="h-approve"><span class="step">4</span>Validation humaine</h2>
-        <p class="muted">Seul un approbateur déclaré peut transformer la proposition en ordre de
-          travail. Le nom enregistré est celui identifié par le serveur à partir de son jeton.</p>
-        <div class="row">
-          <div>
-            <label for="approver-token">Jeton de l'approbateur (droit de validation)</label>
-            <input id="approver-token" type="password" autocomplete="off" spellcheck="false">
-          </div>
+      <!-- 4. Validation -->
+      <section class="card card-approval" aria-labelledby="h-approve">
+        <header class="card-head">
+          <span class="card-icon card-icon-navy"><svg class="icon"><use href="#i-user-check"/></svg></span>
+          <div><p class="card-kicker">Étape 4</p><h2 id="h-approve">Validation humaine</h2></div>
+          <span class="state state-idle" id="o-state">En attente d'une proposition</span>
+        </header>
+        <p class="hint">Seul un approbateur déclaré transforme une proposition d'inspection en ordre de
+          travail. Le nom enregistré est celui que le serveur associe à son jeton.</p>
+        <div class="token-row">
+          <label for="approver-token"><svg class="icon"><use href="#i-key"/></svg>Jeton de l'approbateur (droit de validation)</label>
+          <input id="approver-token" type="password" autocomplete="off" spellcheck="false">
         </div>
         <div class="actions">
-          <button type="button" id="btn-approve" class="primary" disabled>Valider la proposition</button>
-          <button type="button" id="btn-status" class="ghost" disabled>Consulter le statut</button>
+          <button type="button" id="btn-approve" class="btn btn-primary" disabled>
+            <svg class="icon"><use href="#i-user-check"/></svg>Valider la proposition
+          </button>
+          <button type="button" id="btn-status" class="btn btn-ghost" disabled>
+            <svg class="icon"><use href="#i-clock"/></svg>Consulter le statut
+          </button>
         </div>
-        <div id="order" class="result" hidden>
-          <dl class="facts">
-            <div><dt>Statut du brouillon</dt><dd id="o-draft"></dd></div>
-            <div><dt>Ordre de travail</dt><dd id="o-order"></dd></div>
-            <div><dt>Approbateur</dt><dd id="o-approver"></dd></div>
-            <div><dt>Validé le</dt><dd id="o-date"></dd></div>
-          </dl>
-        </div>
+        <p class="inline-error" id="o-error" role="alert" hidden></p>
+        <dl class="kv" id="order" hidden>
+          <div><dt>Brouillon</dt><dd id="o-draft"></dd></div>
+          <div><dt>Ordre de travail</dt><dd id="o-order"></dd></div>
+          <div><dt>Approbateur</dt><dd id="o-approver"></dd></div>
+          <div><dt>Validé le</dt><dd id="o-date"></dd></div>
+        </dl>
       </section>
 
-      <section class="card wide limits" aria-labelledby="h-limits">
-        <h2 id="h-limits">Limites à connaître</h2>
-        <ul>
-          <li>Évaluation finale unique sur 3 710 véhicules réservés : environ 11 % d'alertes,
-            environ 1 alerte sur 9 suivie d'une réparation dans les 48 pas, environ 4 réparations
-            sur 10 signalées.</li>
-          <li>Le seuil correspond à 10 % d'alertes visées sur les données de développement :
-            convention de démonstration, sans garantie sur de nouvelles données.</li>
-          <li>Le score classe les véhicules ; il n'est pas calibré et n'est pas une probabilité
-            de panne ni une durée de vie restante.</li>
-          <li>Résultats établis pour un instant par véhicule, pas pour une surveillance continue.</li>
-          <li>Aucune intervention sans validation humaine ; GMAO simulée, prototype de recherche.</li>
-        </ul>
+      <!-- Demonstration context, separate from the prediction -->
+      <section class="card card-context" aria-labelledby="h-context" id="context-card" hidden>
+        <header class="card-head">
+          <span class="card-icon card-icon-violet"><svg class="icon"><use href="#i-flask"/></svg></span>
+          <div><p class="card-kicker">Hors prédiction</p><h2 id="h-context">Contexte de démonstration</h2></div>
+        </header>
+        <p>Issue connue de ce véhicule d'entraînement : <strong id="c-label"></strong>.</p>
+        <p class="hint">Information du jeu de démonstration, affichée après l'analyse. Elle n'entre pas
+          dans le calcul du score et ne mesure pas la performance du modèle.</p>
       </section>
+
+      <!-- Secondary panels -->
+      <details class="card card-secondary" id="tech">
+        <summary><span class="card-icon card-icon-navy"><svg class="icon"><use href="#i-chip"/></svg></span>Détails techniques</summary>
+        <dl class="kv kv-tech">
+          <div><dt>Modèle</dt><dd id="t-name">—</dd></div>
+          <div><dt>Version du registre</dt><dd id="t-version">—</dd></div>
+          <div class="kv-wide"><dt>Run MLflow</dt><dd class="mono" id="t-run">—</dd></div>
+          <div class="kv-wide"><dt>Empreinte SHA-256 du modèle</dt><dd class="mono" id="t-sha">—</dd></div>
+          <div><dt>Empreinte vérifiée au chargement</dt><dd id="t-verified">—</dd></div>
+          <div><dt>Type de sortie</dt><dd class="mono" id="t-type">—</dd></div>
+          <div><dt>Seuil exact</dt><dd class="mono" id="t-threshold">—</dd></div>
+          <div><dt>Unité de temps</dt><dd class="mono">ANONYMIZED_STEP_NOT_HOURS</dd></div>
+          <div class="kv-wide"><dt>Référence du brouillon</dt><dd class="mono" id="t-draft">—</dd></div>
+        </dl>
+      </details>
+
+      <details class="card card-secondary" id="limits">
+        <summary><span class="card-icon card-icon-teal"><svg class="icon"><use href="#i-book"/></svg></span>Limites à connaître</summary>
+        <ul class="limits">
+          <li>Évaluation finale unique sur 3 710 véhicules réservés : environ 11 % d'alertes, environ
+            1 alerte sur 9 suivie d'une réparation dans les 48 pas, environ 4 réparations sur 10 signalées.</li>
+          <li>Seuil fixé pour 10 % d'alertes sur les données de développement : convention de
+            démonstration, sans garantie sur de nouvelles données.</li>
+          <li>Le score classe les véhicules ; il n'indique ni probabilité de panne ni durée de vie restante.</li>
+          <li>Résultats établis pour un instant par véhicule, pas pour une surveillance continue.</li>
+          <li>Aucune intervention sans validation humaine ; GMAO simulée.</li>
+        </ul>
+      </details>
     </div>
 
     <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>

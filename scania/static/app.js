@@ -1,12 +1,15 @@
-// SCANIA demonstration UI. Tokens stay in the password fields only: never kept in
-// browser storage, never put in a URL, never logged.
+// SCANIA demonstration dashboard. Tokens stay in the password fields only: never kept in
+// browser storage, never put in a URL, never logged. All data shown come from the API.
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const state = { payload: null, prediction: null, draftId: null, threshold: null };
+const state = { payload: null, vehicle: null, prediction: null, draftId: null, action: null };
 const fmt = (x, d = 3) =>
   Number(x).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const step = (x) => `pas ${fmt(x, 1)} (anonymisé)`;
+const step = (x) => `pas ${fmt(x, 1)}`;
+const when = (iso) => new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+
+// ---- Feedback -------------------------------------------------------------------------------
 
 function toast(message, error = false) {
   const t = $("toast");
@@ -14,16 +17,51 @@ function toast(message, error = false) {
   t.className = error ? "toast error" : "toast";
   t.hidden = false;
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { t.hidden = true; }, 5000);
+  toast.timer = setTimeout(() => { t.hidden = true; }, 4500);
 }
 
+function showError(id, message) {
+  const el = $(id);
+  el.textContent = message;
+  el.hidden = !message;
+}
+
+function setState(id, text, kind) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = `state state-${kind}`;
+}
+
+// Stepper: kind = "todo" | "active" | "done" | "error" | "skip"
+function setStep(n, kind, text) {
+  const li = document.querySelector(`.step[data-step="${n}"]`);
+  li.classList.remove("is-active", "is-done", "is-error", "is-skip");
+  if (kind !== "todo") li.classList.add(`is-${kind}`);
+  if (kind === "active") li.setAttribute("aria-current", "step");
+  else li.removeAttribute("aria-current");
+  $(`st-${n}`).textContent = text;
+}
+
+const MESSAGES = {
+  403: "Accès refusé : jeton absent, invalide ou sans ce droit.",
+  404: "Élément introuvable.",
+  409: "Action impossible dans l'état actuel.",
+  422: "Requête refusée : données invalides.",
+};
+
 async function api(path, options = {}) {
-  const res = await fetch(path, { cache: "no-store", ...options });
+  let res;
+  try {
+    res = await fetch(path, { cache: "no-store", ...options });
+  } catch {
+    throw new Error("Service injoignable.");
+  }
   let body = null;
   try { body = await res.json(); } catch { body = null; }
   if (!res.ok) {
-    const detail = body && body.detail ? (typeof body.detail === "string" ? body.detail : "requête refusée") : res.statusText;
-    throw new Error(`${res.status} — ${detail}`);
+    // Server detail only where it explains a state conflict (e.g. no future slot).
+    const detail = res.status === 409 && body && typeof body.detail === "string" ? ` (${body.detail})` : "";
+    throw new Error(`${MESSAGES[res.status] || `Erreur ${res.status}.`}${detail}`);
   }
   return body;
 }
@@ -34,16 +72,25 @@ function tokenHeader(inputId) {
   return { "x-write-token": value };
 }
 
+// ---- Model and vehicles ---------------------------------------------------------------------
+
 async function loadHealth() {
   try {
     const h = await api("/health");
-    state.threshold = h.threshold;
     const name = h.model_name || "modèle injecté";
-    $("model-badge").textContent = `Modèle : ${name} v${h.model_version}`;
+    $("model-badge").textContent = `${name} · v${h.model_version}`;
     $("model-status").textContent = h.model_status || "RESEARCH_ONLY";
+    $("t-name").textContent = name;
+    $("t-version").textContent = h.model_version;
+    $("t-run").textContent = h.run_id || "—";
+    $("t-sha").textContent = h.model_sha256 || "—";
+    $("t-verified").textContent =
+      h.sha256_verified === true ? "Oui" : h.sha256_verified === false ? "Non (sélection sans empreinte)" : "—";
+    $("t-type").textContent = h.score_type;
+    $("t-threshold").textContent = String(h.threshold);
   } catch (e) {
     $("model-badge").textContent = "Modèle indisponible";
-    toast(`Service indisponible : ${e.message}`, true);
+    toast(e.message, true);
   }
 }
 
@@ -51,12 +98,10 @@ async function loadVehicles() {
   const select = $("vehicle");
   try {
     const data = await api("/demo/vehicles");
-    if (data.notice) $("demo-notice").textContent = data.notice;
     select.textContent = "";
-    const first = new Option("Choisir un véhicule…", "");
-    select.add(first);
+    select.add(new Option("Choisir un véhicule…", ""));
     for (const v of data.vehicles) {
-      const opt = new Option(`Véhicule ${v.vehicle_id} — ${v.readouts} relevés`, String(v.vehicle_id));
+      const opt = new Option(`Véhicule ${v.vehicle_id} · ${v.readouts} relevés`, String(v.vehicle_id));
       opt.dataset.info = JSON.stringify(v);
       select.add(opt);
     }
@@ -68,40 +113,68 @@ async function loadVehicles() {
   }
 }
 
+// ---- Step 1: vehicle ------------------------------------------------------------------------
+
+function resetFrom(n) {
+  if (n <= 2) {
+    state.prediction = null;
+    $("score-box").hidden = true;
+    $("score-empty").hidden = false;
+    $("context-card").hidden = true;
+    setStep(2, "todo", "En attente");
+  }
+  if (n <= 3) {
+    state.draftId = null;
+    state.action = null;
+    $("proposal").hidden = true;
+    $("btn-propose").disabled = !state.prediction;
+    showError("p-error", "");
+    setState("p-state", state.prediction ? "Prête à préparer" : "En attente de l'analyse", "idle");
+    $("t-draft").textContent = "—";
+    setStep(3, "todo", "En attente");
+  }
+  $("order").hidden = true;
+  $("btn-approve").disabled = true;
+  $("btn-status").disabled = true;
+  showError("o-error", "");
+  setState("o-state", "En attente d'une proposition", "idle");
+  setStep(4, "todo", "En attente");
+}
+
 async function chooseVehicle() {
   const opt = $("vehicle").selectedOptions[0];
   state.payload = null;
-  resetScore();
+  state.vehicle = null;
+  resetFrom(2);
   $("btn-score").disabled = true;
-  if (!opt || !opt.value) { $("history").hidden = true; $("f-context").hidden = true; return; }
+  if (!opt || !opt.value) {
+    $("history").hidden = true;
+    $("vehicle-id").hidden = true;
+    setStep(1, "active", "À choisir");
+    return;
+  }
   const v = JSON.parse(opt.dataset.info);
+  state.vehicle = v;
+  $("v-num").textContent = `n° ${v.vehicle_id}`;
   $("f-readouts").textContent = v.readouts;
+  $("f-sensors").textContent = v.sensors;
   $("f-first").textContent = step(v.first_time_step);
   $("f-last").textContent = step(v.last_time_step);
-  $("f-sensors").textContent = v.sensors;
   $("f-missing").textContent = `${v.missing_in_last_readout} sur ${v.sensors}`;
+  $("vehicle-id").hidden = false;
   $("history").hidden = false;
-  $("f-context").textContent =
-    `Contexte connu car véhicule d'entraînement : ${v.category_label}. ` +
-    "Il ne mesure pas la performance du modèle.";
-  $("f-context").hidden = false;
   try {
     state.payload = await api(`/demo/vehicles/${encodeURIComponent(v.vehicle_id)}`);
     $("btn-score").disabled = false;
-  } catch (e) { toast(e.message, true); }
+    setStep(1, "done", `n° ${v.vehicle_id}`);
+    setStep(2, "active", "À lancer");
+  } catch (e) {
+    setStep(1, "error", "Erreur");
+    toast(e.message, true);
+  }
 }
 
-function resetScore() {
-  state.prediction = null;
-  state.draftId = null;
-  $("score-box").hidden = true;
-  $("score-empty").hidden = false;
-  $("proposal").hidden = true;
-  $("order").hidden = true;
-  $("btn-propose").disabled = true;
-  $("btn-approve").disabled = true;
-  $("btn-status").disabled = true;
-}
+// ---- Step 2: analysis -----------------------------------------------------------------------
 
 async function score() {
   if (!state.payload) return;
@@ -113,22 +186,39 @@ async function score() {
     });
     state.prediction = p;
     $("s-value").textContent = fmt(p.risk_score);
-    $("s-threshold").textContent = fmt(p.threshold, 6);
-    $("s-threshold-label").textContent = `seuil ${fmt(p.threshold)}`;
-    $("s-model").textContent = `${p.model_name || "modèle injecté"} v${p.model_version}`;
-    $("s-status").textContent = p.status;
-    $("s-step").textContent = step(p.time_step);
-    const chip = $("s-alert");
-    chip.textContent = p.alert ? "Au-dessus du seuil : inspection à examiner" : "Sous le seuil : surveillance";
-    chip.className = p.alert ? "chip alert" : "chip calm";
+    $("s-threshold").textContent = fmt(p.threshold);
+    $("s-vehicle").textContent = `n° ${p.vehicle_id}`;
+    $("s-mark-label").textContent = `seuil ${fmt(p.threshold)}`;
     $("s-fill").style.width = `${Math.max(0, Math.min(1, p.risk_score)) * 100}%`;
-    $("s-mark").style.left = `calc(${p.threshold * 100}% - 1px)`;
+    $("s-mark").style.left = `calc(${p.threshold * 100}% - 1.5px)`;
+    const verdict = $("s-verdict");
+    if (p.alert) {
+      verdict.className = "verdict is-above";
+      $("s-verdict-use").setAttribute("href", "#i-alert");
+      $("s-verdict-text").textContent = "Seuil d'alerte dépassé — inspection à examiner";
+    } else {
+      verdict.className = "verdict is-below";
+      $("s-verdict-use").setAttribute("href", "#i-info");
+      $("s-verdict-text").textContent = "Seuil d'alerte non dépassé — aucun risque exclu";
+    }
     $("s-incomplete").hidden = !p.data_incomplete;
+    $("s-step").textContent =
+      `Instant évalué : ${step(p.time_step)} (anonymisé) · statut ${p.status}`;
     $("score-empty").hidden = true;
     $("score-box").hidden = false;
-    $("btn-propose").disabled = false;
-  } catch (e) { toast(e.message, true); }
+    // Demonstration context, only after the analysis and apart from the prediction.
+    $("c-label").textContent = state.vehicle ? state.vehicle.category_label : "";
+    $("context-card").hidden = !state.vehicle;
+    setStep(2, "done", p.alert ? "Seuil dépassé" : "Sous le seuil");
+    resetFrom(3);
+    setStep(3, "active", "À préparer");
+  } catch (e) {
+    setStep(2, "error", "Erreur");
+    toast(e.message, true);
+  }
 }
+
+// ---- Step 3: proposal -----------------------------------------------------------------------
 
 function addSlot(startValue = "", endValue = "") {
   const row = document.createElement("div");
@@ -136,20 +226,23 @@ function addSlot(startValue = "", endValue = "") {
   const n = $("slots").children.length + 1;
   for (const [label, value, cls] of [["Début", startValue, "s-start"], ["Fin", endValue, "s-end"]]) {
     const wrap = document.createElement("div");
+    const id = `slot-${n}-${cls}`;
     const l = document.createElement("label");
+    l.htmlFor = id;
     l.textContent = `${label} du créneau ${n}`;
     const input = document.createElement("input");
     input.type = "datetime-local";
     input.className = cls;
+    input.id = id;
     input.value = value;
-    l.append(input);
-    wrap.append(l);
+    wrap.append(l, input);
     row.append(wrap);
   }
   const remove = document.createElement("button");
   remove.type = "button";
-  remove.className = "ghost";
+  remove.className = "btn btn-ghost btn-sm";
   remove.textContent = "Retirer";
+  remove.setAttribute("aria-label", `Retirer le créneau ${n}`);
   remove.addEventListener("click", () => row.remove());
   row.append(remove);
   $("slots").append(row);
@@ -174,17 +267,17 @@ function constraints() {
 
 const ACTIONS = {
   INSPECTION_REVIEW: "Inspection à examiner",
-  MONITOR: "Surveillance (sous le seuil)",
-  DATA_REVIEW: "Revue des données (données incomplètes)",
+  MONITOR: "Surveillance",
+  DATA_REVIEW: "Revue des données",
 };
 const PLANS = {
   PROPOSED_MANUAL_CONSTRAINTS: "Créneau proposé parmi les disponibilités saisies",
   HUMAN_SCHEDULING_REQUIRED: "Planification humaine nécessaire",
 };
-const STATUSES = { PENDING_HUMAN_APPROVAL: "En attente de validation humaine", APPROVED: "Validé" };
 
 async function propose() {
   if (!state.prediction) return;
+  showError("p-error", "");
   try {
     const body = { ...state.payload, constraints: constraints() };
     const r = await api("/agent/proposals", {
@@ -194,33 +287,68 @@ async function propose() {
     });
     const d = r.proposal;
     state.draftId = d.draft_id;
+    state.action = d.action;
     $("p-action").textContent = ACTIONS[d.action] || d.action;
+    $("p-action-box").className = d.action === "INSPECTION_REVIEW" ? "action-hero is-inspection" : "action-hero";
     $("p-plan").textContent = PLANS[d.plan.status] || d.plan.status;
-    $("p-slot").textContent = d.plan.slot
-      ? `${new Date(d.plan.slot.start).toLocaleString("fr-FR")} → ${new Date(d.plan.slot.end).toLocaleString("fr-FR")}`
-      : "Aucun";
-    $("p-task").textContent = "Inspecter le composant X ; le technicien détermine la cause et les pièces";
-    $("p-status").textContent = STATUSES[d.status] || d.status;
-    $("p-draft").textContent = `${d.draft_id.slice(0, 16)}…`;
+    $("p-slot").textContent = d.plan.slot ? `${when(d.plan.slot.start)} → ${when(d.plan.slot.end)}` : "Aucun";
+    $("p-task").textContent = d.action === "INSPECTION_REVIEW"
+      ? "Inspecter le composant X ; le technicien détermine la cause et les pièces"
+      : d.action === "DATA_REVIEW" ? "Vérifier la qualité des relevés transmis" : "Poursuivre le suivi des relevés";
+    const inspection = d.action === "INSPECTION_REVIEW";
+    $("p-parts").textContent = inspection ? "À évaluer par le technicien" : "Sans objet";
+    $("p-order").textContent = inspection ? "Aucun avant validation humaine" : "Aucun (pas d'inspection)";
+    $("t-draft").textContent = d.draft_id;
     $("proposal").hidden = false;
-    $("btn-approve").disabled = false;
+    setStep(3, "done", ACTIONS[d.action] || d.action);
+    const approvable = d.action === "INSPECTION_REVIEW" && d.plan.slot && d.status !== "APPROVED";
+    if (d.action !== "INSPECTION_REVIEW") {
+      setState("p-state", "Proposition enregistrée", "done");
+      setState("o-state", "Non applicable : pas d'inspection", "na");
+      setStep(4, "skip", "Non applicable");
+      $("btn-approve").disabled = true;
+    } else if (!d.plan.slot) {
+      setState("p-state", "En attente de planification", "pending");
+      setState("o-state", "Créneau requis avant validation", "na");
+      setStep(4, "skip", "Créneau requis");
+      $("btn-approve").disabled = true;
+    } else {
+      setState("p-state", "En attente de validation", "pending");
+      setState("o-state", "En attente de validation", "pending");
+      setStep(4, "active", "À valider");
+      $("btn-approve").disabled = !approvable;
+    }
     $("btn-status").disabled = false;
-    toast("Proposition préparée. Aucun ordre de travail n'est créé sans validation.");
-  } catch (e) { toast(e.message, true); }
+    if (d.status === "APPROVED") await status();
+    else toast("Proposition enregistrée. Aucun ordre de travail sans validation humaine.");
+  } catch (e) {
+    showError("p-error", e.message);
+    setState("p-state", "Erreur", "error");
+    setStep(3, "error", "Erreur");
+  }
 }
 
+// ---- Step 4: validation and status ----------------------------------------------------------
+
 function showOrder(s) {
-  const draft = s.draft || s;
+  const draft = s.draft || {};
   const order = s.work_order;
-  $("o-draft").textContent = STATUSES[draft.status] || draft.status;
-  $("o-order").textContent = order ? `${order.id} (${order.status === "OPEN" ? "ouvert" : order.status})` : "Aucun : en attente de validation";
+  $("o-draft").textContent = draft.status === "APPROVED" ? "Approuvé" : "En attente de validation";
+  $("o-order").textContent = order ? `${order.id} · ${order.status === "OPEN" ? "ouvert" : order.status}` : "Aucun";
   $("o-approver").textContent = order ? order.approver : "—";
-  $("o-date").textContent = order ? new Date(order.approved_at).toLocaleString("fr-FR") : "—";
+  $("o-date").textContent = order ? when(order.approved_at) : "—";
   $("order").hidden = false;
+  if (order) {
+    setState("o-state", "Approuvé · ordre créé", "done");
+    setState("p-state", "Approuvée", "done");
+    setStep(4, "done", "Ordre créé");
+    $("btn-approve").disabled = true;
+  }
 }
 
 async function approve() {
   if (!state.draftId) return;
+  showError("o-error", "");
   try {
     await api(`/gmao-mock/drafts/${state.draftId}/approve`, {
       method: "POST",
@@ -229,17 +357,26 @@ async function approve() {
     });
     await status();
     toast("Proposition validée par l'approbateur identifié.");
-  } catch (e) { toast(e.message, true); }
+  } catch (e) {
+    showError("o-error", e.message);
+    setState("o-state", "Erreur", "error");
+    setStep(4, "error", "Erreur");
+  }
 }
 
 async function status() {
   if (!state.draftId) return;
-  try { showOrder(await api(`/gmao-mock/drafts/${state.draftId}`)); } catch (e) { toast(e.message, true); }
+  try {
+    showOrder(await api(`/gmao-mock/drafts/${state.draftId}`));
+  } catch (e) {
+    showError("o-error", e.message);
+  }
 }
 
+// ---- Start ----------------------------------------------------------------------------------
+
 document.addEventListener("DOMContentLoaded", () => {
-  const now = new Date();
-  const start = new Date(now.getTime() + 24 * 3600 * 1000);
+  const start = new Date(Date.now() + 24 * 3600 * 1000);
   start.setMinutes(0, 0, 0);
   addSlot(localValue(start), localValue(new Date(start.getTime() + 2 * 3600 * 1000)));
   $("deadline").value = localValue(new Date(start.getTime() + 2 * 24 * 3600 * 1000));
