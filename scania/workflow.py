@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sqlite3
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 from typing import TypedDict
@@ -135,7 +136,7 @@ class Store:
     def __init__(self, path: Path):
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as c:
+        with closing(self.connect()) as c, c:
             c.execute(
                 "CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY, payload TEXT NOT NULL)"
             )
@@ -151,7 +152,7 @@ class Store:
     def save(self, payload):
         body = json.dumps(payload, sort_keys=True)
         key = hashlib.sha256(body.encode()).hexdigest()
-        with self.connect() as c:
+        with closing(self.connect()) as c, c:
             c.execute("INSERT OR IGNORE INTO drafts VALUES (?,?)", (key, body))
             stored = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()[0]
         # Replaying an approved proposal returns its current (approved) state.
@@ -159,7 +160,7 @@ class Store:
 
     def get(self, key):
         """Current state of a draft and its work order, if one exists (read-only)."""
-        with self.connect() as c:
+        with closing(self.connect()) as c, c:
             row = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()
             if not row:
                 raise KeyError(key)
@@ -182,7 +183,7 @@ class Store:
     def approve(self, key, approver, now):
         if not approver.strip():
             raise ValueError("Named approver required")
-        with self.connect() as c:
+        with closing(self.connect()) as c, c:
             c.execute("BEGIN IMMEDIATE")
             row = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()
             if not row:
