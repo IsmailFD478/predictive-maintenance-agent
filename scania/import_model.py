@@ -198,8 +198,6 @@ def import_model(
     from mlflow import MlflowClient
     from mlflow.exceptions import MlflowException
 
-    from scania.train import load_version
-
     if normalize_uri(target_uri) == normalize_uri(prov["source_tracking_uri"]):
         raise ValueError("Destination registry must differ from the read-only source")
     out_dir = Path(out_dir)
@@ -240,15 +238,8 @@ def import_model(
         if sha256(copy) != prov["source_sha256"]:
             client.set_model_version_tag(name, number, "import_verified", "false")
             raise ValueError("Downloaded artifact hash differs from the source")
-    bundle = load_version(
-        {
-            "name": name,
-            "version": number,
-            "run_id": version.run_id,
-            "artifact_path": "model/" + fname,
-            "tracking_uri": target_uri,
-        }
-    )
+        # Deserialize exactly the download just verified, never a second fetch.
+        bundle = check_bundle(copy)
     if (
         float(bundle["threshold"]) != prov["threshold"]
         or len(bundle["columns"]) != prov["n_columns"]
@@ -268,6 +259,8 @@ def import_model(
         "metrics_copied_from_source": prov["metrics_copied_from_source"],
         "metrics_computed_during_import": None,
         "import_verified_sha256": prov["source_sha256"],
+        "threshold": prov["threshold"],
+        "n_columns": prov["n_columns"],
     }
     comparable = {k: v for k, v in (previous or {}).items() if k != "imported_at"}
     if previous is not None and comparable == selection:

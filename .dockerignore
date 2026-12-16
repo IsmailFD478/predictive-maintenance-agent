@@ -9,6 +9,9 @@ mlruns
 ml/notebooks
 
 .venv-scania
+.venv-*
+*.db*
+*.zip
 artifacts
 .dvc
 .dvc-cache

@@ -27,6 +27,7 @@ __pycache__/
 
 # SCANIA artifacts and local services
 .venv-scania/
+.venv-scania-*/
 artifacts/
 scania-mlflow.db*
 data/*.db*
