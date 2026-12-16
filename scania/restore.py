@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from scania import import_model as im
@@ -80,6 +81,9 @@ def local_source(key: str) -> dict:
 
 
 def main() -> None:
+    # MLflow prints Unicode run links even on redirected Windows CP1252 streams.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=["v1", "c1"])
     parser.add_argument("--docker", action="store_true")
