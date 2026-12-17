@@ -154,8 +154,11 @@ def test_trajectories_run_to_failure(fleet: FleetConfig) -> None:
 
 
 def test_cli_writes_run_files(tmp_path: Path) -> None:
+    # This offline CLI test needs only the fleet, never database credentials.
     out_dir = main(
         [
+            "--config",
+            str(FLEET_PATH),
             "--seed",
             "11",
             "--days",
