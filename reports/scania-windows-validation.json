@@ -1,0 +1,281 @@
+{
+  "health": {
+    "status": "OK",
+    "model_name": "scania-risk48-c1-final",
+    "model_version": "1",
+    "run_id": "24b6c20b8e1f462998be8613ecdda9ac",
+    "model_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243",
+    "sha256_verified": true,
+    "threshold": 0.657407128264385,
+    "score_type": "RISK_SCORE_NOT_PROBABILITY",
+    "model_status": "RESEARCH_ONLY",
+    "gmao": "LOCAL_TEST_MOCK"
+  },
+  "logical_cpu": 4,
+  "ram_mib": 24456,
+  "published": 46,
+  "hz": 4.9789,
+  "readouts": 46,
+  "all": {
+    "n": 46,
+    "median_ms": 7609.217,
+    "p95_ms": 11421.243,
+    "max_ms": 13183.318
+  },
+  "alert": {
+    "n": 2,
+    "median_ms": 8151.457,
+    "p95_ms": 10773.241,
+    "max_ms": 11064.55
+  },
+  "unobserved": 0,
+  "shap_nonempty": 46,
+  "observations_ms": [
+    [
+      0,
+      4346.364,
+      false
+    ],
+    [
+      1,
+      9212.739,
+      false
+    ],
+    [
+      2,
+      13183.318,
+      false
+    ],
+    [
+      3,
+      8917.499,
+      false
+    ],
+    [
+      4,
+      11231.754,
+      false
+    ],
+    [
+      5,
+      9260.135,
+      false
+    ],
+    [
+      6,
+      9118.27,
+      false
+    ],
+    [
+      7,
+      8168.355,
+      false
+    ],
+    [
+      8,
+      10706.076,
+      false
+    ],
+    [
+      9,
+      10169.026,
+      false
+    ],
+    [
+      10,
+      11631.341,
+      false
+    ],
+    [
+      11,
+      11484.406,
+      false
+    ],
+    [
+      12,
+      9568.165,
+      false
+    ],
+    [
+      13,
+      7856.097,
+      false
+    ],
+    [
+      14,
+      7131.927,
+      false
+    ],
+    [
+      15,
+      10765.159,
+      false
+    ],
+    [
+      16,
+      7500.749,
+      false
+    ],
+    [
+      17,
+      10481.646,
+      false
+    ],
+    [
+      18,
+      6381.864,
+      false
+    ],
+    [
+      19,
+      10133.636,
+      false
+    ],
+    [
+      20,
+      6760.232,
+      false
+    ],
+    [
+      21,
+      6696.76,
+      false
+    ],
+    [
+      22,
+      5633.577,
+      false
+    ],
+    [
+      23,
+      6442.748,
+      false
+    ],
+    [
+      24,
+      7556.841,
+      false
+    ],
+    [
+      25,
+      7661.593,
+      false
+    ],
+    [
+      26,
+      7671.669,
+      false
+    ],
+    [
+      27,
+      7683.058,
+      false
+    ],
+    [
+      28,
+      4480.76,
+      false
+    ],
+    [
+      29,
+      5487.055,
+      false
+    ],
+    [
+      30,
+      7188.719,
+      false
+    ],
+    [
+      31,
+      7093.398,
+      false
+    ],
+    [
+      32,
+      5249.386,
+      false
+    ],
+    [
+      33,
+      6743.014,
+      false
+    ],
+    [
+      34,
+      4847.889,
+      false
+    ],
+    [
+      35,
+      3131.053,
+      false
+    ],
+    [
+      36,
+      2449.584,
+      false
+    ],
+    [
+      37,
+      5994.412,
+      false
+    ],
+    [
+      38,
+      2099.617,
+      false
+    ],
+    [
+      39,
+      1950.65,
+      false
+    ],
+    [
+      40,
+      1799.682,
+      false
+    ],
+    [
+      41,
+      5238.363,
+      true
+    ],
+    [
+      42,
+      11064.55,
+      true
+    ],
+    [
+      43,
+      10414.686,
+      false
+    ],
+    [
+      44,
+      10374.558,
+      false
+    ],
+    [
+      45,
+      10348.996,
+      false
+    ]
+  ],
+  "drafts": 1,
+  "orders": 1,
+  "checks": [
+    {
+      "identity": true,
+      "action": true,
+      "slot": true,
+      "approval": true,
+      "repeat": true,
+      "tracking": true
+    }
+  ],
+  "conforming": 1,
+  "denials": 7,
+  "notifications": 2,
+  "min_sampled_mib": 4118
+}

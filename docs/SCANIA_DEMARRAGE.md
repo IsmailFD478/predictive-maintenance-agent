@@ -1,3 +1,5 @@
+> **Archive historique avant l'intégration du 17/12/2026.** Pour toute installation, suivre [le guide Windows commun](SCANIA_WINDOWS.md). Les commandes et résultats ci-dessous sont conservés pour la traçabilité.
+
 # Migration SCANIA — prototype expérimental
 
 Cette branche ajoute une chaîne **distincte** pour les données réelles SCANIA Component X.

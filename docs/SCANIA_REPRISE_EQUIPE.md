@@ -1,3 +1,5 @@
+> **Archive historique avant l'intégration du 17/12/2026.** Pour toute installation, suivre [le guide Windows commun](SCANIA_WINDOWS.md). Les commandes et résultats ci-dessous sont conservés pour la traçabilité.
+
 # Reprise SCANIA en équipe
 
 Asmaa EL RHERARI, Ismail FAIDA et Hind HILAL • 16 décembre 2026

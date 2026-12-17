@@ -9,6 +9,9 @@ Chaîne complète sur **données réelles SCANIA Component X** :
 > avec supervision Grafana et registre MLflow.
 
 Brief : [`docs/PROJET_MAINTENANCE_PREDICTIVE.md`](docs/PROJET_MAINTENANCE_PREDICTIVE.md).
+Sous Windows, suivre le [guide commun de recette isolée](docs/SCANIA_WINDOWS.md).
+La cible `make scania-replay` réinitialise le parc SQL. Pour préserver un parc existant,
+utiliser une instance distincte et omettre l'option `--reset`.
 Intégration des deux chaînes, choix et limites : [`docs/INTEGRATION_SCANIA.md`](docs/INTEGRATION_SCANIA.md).
 Bilan scientifique du modèle : [`docs/SCANIA_BILAN.md`](docs/SCANIA_BILAN.md).
 
