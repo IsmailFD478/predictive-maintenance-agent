@@ -35,3 +35,6 @@ dist/
 *.egg-info/
 scania/build/
 build/
+
+# Jeton local de l approbateur SCANIA (scripts/scania_tokens.py)
+.scania-approver-token

@@ -1,5 +1,8 @@
-# Infrastructure : broker MQTT, base séries temporelles, Grafana, ingestion.
-# Les variables viennent de .env (voir .env.example). Odoo arrivera au jalon 7.
+# Chaîne complète sur données réelles SCANIA Component X :
+#   relevés (MQTT) → ingestion → TimescaleDB → score C1 + SHAP → agent LangGraph
+#   → GMAO simulée (validation humaine dans /ui) ; supervision Grafana ; registre MLflow.
+# Les variables viennent de .env (voir .env.example ; `make scania-tokens` pour les jetons).
+# La chaîne synthétique historique (jalons 1 à 3) reste disponible : --profile synthetique.
 
 name: predictive-maintenance
 
@@ -96,10 +99,10 @@ services:
       retries: 3
       start_period: 15s
 
-  # Diffusion d'un run généré : docker compose --profile sim run --rm simulator
+  # Chaîne synthétique historique : docker compose --profile synthetique run --rm simulator
   simulator:
     build: .
-    profiles: ["sim"]
+    profiles: ["synthetique"]
     command: ["python", "-m", "simulator.stream", "--latest"]
     env_file: .env
     environment: *internal-endpoints
@@ -135,9 +138,10 @@ services:
       retries: 10
       start_period: 20s
 
-  # Scoring continu : toutes les 5 min, indicateurs + modèle en production → anomaly_scores / anomalies
+  # Chaîne synthétique historique : anomalies toutes les 5 min → anomaly_scores / anomalies
   anomaly-scorer:
     build: .
+    profiles: ["synthetique"]
     command: ["python", "-m", "ml.anomaly.scorer"]
     restart: unless-stopped
     env_file: .env
@@ -154,7 +158,101 @@ services:
       retries: 3
       start_period: 60s
 
+  # --- Chaîne SCANIA (données réelles) -------------------------------------------------
+  # Le modèle vient du registre MLflow commun, désigné par une sélection en lecture seule
+  # (`make scania-register`). Jamais monté en écriture : artifacts/scania, scania-v2,
+  # scania-ablation, scania-final-c1 (artefacts figés de la chaîne d'Asmaa).
+
+  # API : prédiction, explication SHAP, agent, GMAO simulée, page /ui
+  scania-api:
+    build: .
+    command: ["uvicorn", "scania.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      <<: *internal-endpoints
+      SCANIA_SELECTION: /models/selection.json
+      SCANIA_DB: /state/scania-orders.db
+      SCANIA_DEMO_DIR: /demo
+    ports:
+      - "127.0.0.1:${SCANIA_API_PORT:-8002}:8000"
+    volumes:
+      - ./artifacts/scania-team/mlflow/c1:/models:ro
+      - ./data/processed/scania-demo:/demo:ro
+      - scania-orders:/state
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Score C1 + SHAP après chaque relevé ingéré → scania_risk
+  scania-scorer:
+    build: .
+    command: ["python", "-m", "scania.scorer"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      <<: *internal-endpoints
+      SCANIA_SELECTION: /models/selection.json
+    volumes:
+      - ./artifacts/scania-team/mlflow/c1:/models:ro
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      mlflow:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/scania-scorer.alive') > 120)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 60s
+
+  # Agent : alerte → proposition d'OT dans la GMAO simulée → suivi de la validation humaine
+  scania-agent:
+    build: .
+    command: ["python", "-m", "scania.agent_service"]
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      <<: *internal-endpoints
+      SCANIA_API_URL: http://scania-api:8000
+    depends_on:
+      scania-api:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/scania-agent.alive') > 120)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+
+  # Diffusion des relevés réels (véhicules de développement) : make scania-replay
+  scania-replay:
+    build: .
+    profiles: ["replay"]
+    command: ["python", "-m", "scania.replay"]
+    env_file: .env
+    environment: *internal-endpoints
+    volumes:
+      - ./data/raw/scania:/app/data/raw/scania:ro
+      - ./data/processed/scania-demo:/app/data/processed/scania-demo:ro
+      - ./data/processed/scania-v2/protocol.json:/app/data/processed/scania-v2/protocol.json:ro
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+
 volumes:
+  scania-orders:
   mlflow-data:
   mosquitto-data:
   timescale-data:

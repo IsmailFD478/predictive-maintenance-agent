@@ -1,4 +1,4 @@
-name: SCANIA prototype
+name: CI
 on: [push, pull_request]
 permissions:
   contents: read
@@ -13,22 +13,20 @@ jobs:
       OPENBLAS_NUM_THREADS: '2'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: scania/requirements.lock
-      # psutil: memory guards of the SCANIA scripts; dvc-data: DVC hash check of the import.
-      # Neither is needed by the API image.
-      - run: python -m pip install -r scania/requirements.lock pytest==9.2.0 ruff==0.17.7 build psutil==7.2.2 dvc-data==3.18.3
-      - run: ruff check scania tests
-      # All SCANIA tests. The checkout has no SCANIA data, model, registry or holdout
-      # (none is versioned in Git): tests that need them are skipped and listed (-rs).
-      - name: SCANIA tests (skipped tests listed)
-        run: python -m pytest -q -rs tests/test_scania*.py
-      - run: python -m build scania --wheel --outdir dist
-      # The installed wheel must serve /ui, outside the repository.
-      - name: /ui from the installed wheel
+          enable-cache: true
+      # Un seul environnement pour tout le dépôt (uv.lock) : chaîne SCANIA et chaîne historique.
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      # Le dépôt ne contient ni données SCANIA, ni modèle, ni registre (livrés hors Git) :
+      # les tests qui en ont besoin sont ignorés et listés (-rs).
+      - name: Tests unitaires (tests ignorés listés)
+        run: uv run pytest -q -rs
+      - run: uv build scania --wheel --out-dir dist
+      # La roue installée doit servir /ui, hors du dépôt.
+      - name: /ui depuis la roue installée
         run: |
           python -m venv /tmp/wheel-env
           /tmp/wheel-env/bin/pip install --quiet dist/*.whl httpx==0.29.0
@@ -46,8 +44,8 @@ jobs:
               assert "Score non calibré, ce n'est pas une probabilité" in c.get("/ui").text
           print("ui served from", scania.__file__)
           PY
-      - run: docker compose -f compose.scania.yml config --quiet
-      - run: docker build -f scania/Dockerfile -t scania-api:ci .
+      - run: cp .env.example .env && docker compose --profile synthetique --profile replay config --quiet
+      - run: docker build -t predictive-maintenance:ci .
       - uses: actions/upload-artifact@v4
         with:
           name: scania-wheel

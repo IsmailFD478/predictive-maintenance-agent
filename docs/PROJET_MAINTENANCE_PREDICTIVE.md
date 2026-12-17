@@ -1,6 +1,6 @@
 # Agent de maintenance prédictive — Brief projet
 
-> **Mise à jour du périmètre (décembre 2026).** Le professeur exige des données réelles et un modèle entraîné par le groupe. La chaîne actuelle utilise **SCANIA Component X** (données réelles anonymisées, DOI 10.5878/jvb5-d390) : voir [`SCANIA_DEMARRAGE.md`](SCANIA_DEMARRAGE.md), [`SCANIA_RESULTATS_INITIAL.md`](SCANIA_RESULTATS_INITIAL.md) et [`../README_SCANIA_V2.md`](../README_SCANIA_V2.md). Les sections ci-dessous décrivent la **version synthétique historique** (jalons 1 à 3 : simulateur, MQTT, TimescaleDB, anomalies) ; elles restent valables pour ce code, mais leur décision « 100 % synthétique » (sections 1 et 7) est remplacée pour les modèles évalués du projet.
+> **Mise à jour du périmètre (décembre 2026).** Le professeur exige des données réelles et un modèle entraîné par le groupe. Le projet utilise **SCANIA Component X** (données réelles anonymisées, DOI 10.5878/jvb5-d390), intégré à l'infrastructure de ce brief (MQTT, TimescaleDB, Grafana, MLflow) : voir [`INTEGRATION_SCANIA.md`](INTEGRATION_SCANIA.md) (architecture, choix, couverture F1–F8, limites) et [`SCANIA_BILAN.md`](SCANIA_BILAN.md) (modèle C1). Les sections 1 et 7 (« 100 % synthétique », parc de 6 machines) décrivent la **version historique** des jalons 1 à 3 ; le reste du brief s'applique à la chaîne SCANIA avec les adaptations de la section 11.
 
 > Document de référence pour Claude Code. Il décrit le contexte, les objectifs, l'architecture cible, la stack technique, les données et le plan de réalisation. **Lis ce fichier en entier avant de générer du code.**
 
@@ -307,11 +307,11 @@ predictive-maintenance-agent/
 1. **Cadrage** : configuration du parc (6 machines, 3 types), schéma de données, docker-compose (Mosquitto, TimescaleDB, Grafana).
 2. **Données** : générateur synthétique (dégradation + défauts injectés, graine aléatoire enregistrée), diffusion MQTT, ingestion, prétraitement évalué contre les labels. Commencer par PUMP-01.
 3. **Détection d'anomalies** : baseline, features, modèles, évaluation. ✅ Retenu : score z robuste + EWMA (écrêtage, persistance, hystérésis), comparé à Isolation Forest et autoencodeur sur 20 graines — voir [`resultats_jalon3.md`](resultats_jalon3.md).
-4. **RUL** : modèle par type de machine, évaluation RMSE + score NASA, intervalles de confiance, validation externe sur C-MAPSS.
-5. **Explicabilité** : SHAP + diagnostic métier.
-6. **Agent** : graphe LangGraph, outils, planification, garde-fous.
-7. **GMAO** : intégration Odoo (ou mock), création d'OT de bout en bout.
-8. **Dashboard et démo** : scénario de panne rejouée de bout en bout.
+4. **RUL** : modèle par type de machine, évaluation RMSE + score NASA, intervalles de confiance, validation externe sur C-MAPSS. ⚠️ Remplacé sur SCANIA par le score de risque à 48 pas de C1 (pas de durée) ; travail synthétique interrompu sur la branche `archive/jalon4-rul-synthetique`. Un modèle de survie sur `train_tte.csv` reste possible (nouvel entraînement, à décider).
+5. **Explicabilité** : SHAP + diagnostic métier. ✅ SHAP exact sur C1, par relevé (Grafana, `/ui`, OT).
+6. **Agent** : graphe LangGraph, outils, planification, garde-fous. ✅ évaluer → expliquer → prioriser → planifier → préparer ; validation humaine obligatoire.
+7. **GMAO** : intégration Odoo (ou mock), création d'OT de bout en bout. ⚠️ GMAO simulée (API, audit, idempotence) ; Odoo non fait.
+8. **Dashboard et démo** : scénario de panne rejouée de bout en bout. ✅ relevés réels rejoués → OT validé (`make scania-replay`).
 9. **Rapport et soutenance**.
 
 ## 12. KPIs du projet

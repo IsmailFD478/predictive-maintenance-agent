@@ -1,19 +1,55 @@
 # CLAUDE.md
 
-Le brief de référence est [`docs/PROJET_MAINTENANCE_PREDICTIVE.md`](docs/PROJET_MAINTENANCE_PREDICTIVE.md) : **lis-le en entier avant de générer du code** (contexte, architecture, données synthétiques, jalons, consignes de la section 13).
+Brief : [`docs/PROJET_MAINTENANCE_PREDICTIVE.md`](docs/PROJET_MAINTENANCE_PREDICTIVE.md).
+Chaîne actuelle et choix d'intégration : [`docs/INTEGRATION_SCANIA.md`](docs/INTEGRATION_SCANIA.md).
+Avancer jalon par jalon ; proposer un plan avant chaque jalon.
 
-**Périmètre actuel : données réelles SCANIA Component X** (exigence du professeur : le groupe entraîne son propre modèle, scikit-learn sur SCANIA ; **aucun modèle préentraîné, aucun LLM type Qwen/Llama** ; l'agent est un workflow LangGraph déterministe). Le choix « 100 % synthétique » du brief est historique (jalons 1 à 3). Chaîne SCANIA : `scania/` (v1 : `data.py`, `train.py` ; v2 : `v2.py`), environnement `.venv-scania`, docs [`docs/SCANIA_DEMARRAGE.md`](docs/SCANIA_DEMARRAGE.md), [`docs/SCANIA_RESULTATS_INITIAL.md`](docs/SCANIA_RESULTATS_INITIAL.md), [`README_SCANIA_V2.md`](README_SCANIA_V2.md). **Données originales intouchables** (exigence du professeur) : ne jamais modifier `data/raw/scania/` (CSV ni manifeste) ; toute préparation écrit des fichiers séparés ; documenter transformations, exclusions et cibles dérivées, sans corriger ni réétiqueter d'observation. La validation officielle, déjà très consultée, est réservée à des contrôles limités ; les décisions se prennent sur un découpage par véhicule du train autorisé (hors holdout). Le test officiel a déjà été consulté (v1) ; `data/processed/scania-v2/holdout.parquet` est réservé à l'évaluation finale et ne sert jamais au développement ni à la sélection. Ablation par familles : `python -m scania.ablation` (validation seule, résultats dans `artifacts/scania-ablation/` et [`docs/SCANIA_ABLATION.md`](docs/SCANIA_ABLATION.md)) ; elle refuse d'écraser un dossier de résultats existant. Diagnostic des performances (lecture seule, sans entraînement) : `python -m scania.diagnose` → [`docs/SCANIA_DIAGNOSTIC.md`](docs/SCANIA_DIAGNOSTIC.md). ; comparaison v1 avec/sans `age`/`history_count` : `python -m scania.age_ablation` (refuse l'écrasement ; rapporter plusieurs graines, l'AP v1 varie de 0,055 à 0,072 selon la graine). Arrêt précoce interne : `python -m scania.early_stopping` → [`docs/SCANIA_PROTOCOLE_ARRET_PRECOCE.md`](docs/SCANIA_PROTOCOLE_ARRET_PRECOCE.md) (seule source d'aléa du modèle v1 ; plis de développement par véhicule dans `reports/scania-dev-folds-v1.csv`). Sélection des instants d'apprentissage (L0/L1) : préparation `python -m scania.construction` → `data/processed/scania-construction/` (ensemble d'évaluation figé, SHA-256 dans son `manifest.json`), ajustements `python -m scania.construction_eval` (résultat L1 − L0 non concluant). Comparaison consolidée LR / C1 / R sur les 19 840 véhicules autorisés : préparation `python -m scania.consolidated` → `data/processed/scania-dev-consolidated/`, protocole [`docs/SCANIA_PROTOCOLE_CONSOLIDE.md`](docs/SCANIA_PROTOCOLE_CONSOLIDE.md) (exécution : `python -m scania.consolidated_run run|summarize`, C1 retenu comme candidat, non promu) ; analyse de finalisation et plan de l'évaluation finale (lecture seule des prédictions hors pli) : `python -m scania.finalization_analysis` → [`docs/SCANIA_FINALISATION.md`](docs/SCANIA_FINALISATION.md) ; gel de l'évaluation finale de C1 (seuil 0,657407128264385, budget 10 % de démonstration, scores de risque non calibrés, aucun comparateur) : [`docs/SCANIA_GEL_EVALUATION_FINALE.md`](docs/SCANIA_GEL_EVALUATION_FINALE.md), valeurs dans `scania/final_config.py` ; vérification sur le développement `python -m scania.holdout_v1 verify-dev` (faite, identique) ; entraînement final `python -m scania.final_model run`, préparation du holdout au schéma V1 `python -m scania.holdout_v1 prepare-holdout --confirm-final-evaluation` et évaluation unique `python -m scania.final_evaluation --confirm-final-evaluation` : **exécutés une seule fois le 13/12/2026** (modèle `artifacts/scania-final-c1/`, non enregistré ; holdout AP 0,129, IC 95 % [0,094 ; 0,189], résultats et limites dans la section 9 du document de gel) ; **le holdout réservé est désormais consulté** : ne plus s'en servir pour choisir ou régler un modèle, et ne jamais relancer l'évaluation (marqueur `reports/scania-final-evaluation.started`) ; bilan scientifique [`docs/SCANIA_BILAN.md`](docs/SCANIA_BILAN.md) ; plan d'intégration de C1 dans l'API (proposé, non exécuté ; V1 conservée pour le retour arrière) [`docs/SCANIA_PLAN_INTEGRATION.md`](docs/SCANIA_PLAN_INTEGRATION.md) ; chaîne finale enregistrée dans DVC (`pipelines/scania-final/`, étapes gelées, `dvc commit` seulement) ; modèle final enregistré dans MLflow Windows `scania-risk48-c1-final` v1 (`python -m scania.register_final register`, idempotent, sans alias, non déployé) ; API : modèle choisi par `SCANIA_SELECTION` (V1 par défaut ; C1 : `config/scania/selection-c1-final.json`), chargement vérifié par `scania.api.load_selected` (nom, version, run, SHA-256, seuil ; erreur bloquante sans repli), sortie `risk_score` non calibré (`RISK_SCORE_NOT_PROBABILITY`), seuil toujours celui du modèle chargé ; page de démonstration `/ui` (jetons saisis, jamais stockés) et jeu figé de 6 véhicules de développement ayant servi à l'entraînement (`python -m scania.demo build` → `data/processed/scania-demo/`, refuse l'écrasement ; fonctionnement, pas performance) ; **recette Docker de C1 reportée (mémoire insuffisante : moteur Docker seul ≈ 2,2 Go), déploiement Docker de C1 non validé** ; procédure de reprise et empreintes : [`docs/SCANIA_REPRISE_DOCKER_C1.md`](docs/SCANIA_REPRISE_DOCKER_C1.md) ; mémoire disponible limitée (≈ 2 Go libres), protocole [`docs/SCANIA_PROTOCOLE_CONSTRUCTION.md`](docs/SCANIA_PROTOCOLE_CONSTRUCTION.md). Docker : le trainer et l'API n'utilisent que `artifacts/scania-docker/` ; import du modèle v1 existant via `python -m scania.import_model check|import` (MLflow Docker sur le port 5003), jamais de copie de `scania-mlflow.db`. Les tests utilisant un registre SQLite temporaire doivent faire `monkeypatch.chdir(tmp_path)`, sinon les artefacts atterrissent dans `mlruns/` du dépôt.
+## Périmètre
 
-## Repères rapides (chaîne synthétique historique)
+**Données réelles SCANIA Component X** (exigence du professeur) : le groupe entraîne ses propres
+modèles scikit-learn ; **aucun modèle préentraîné, aucun LLM** ; l'agent est un workflow
+LangGraph déterministe. La chaîne synthétique (jalons 1 à 3 : `simulator/`, `preprocessing/`,
+`ml/`) est historique : elle reste testée mais ne fournit plus les données du projet.
 
-- Python 3.12 géré par `uv` (`uv sync`, `uv run …`). Ne pas utiliser le Python système.
-- `make up` démarre Mosquitto + TimescaleDB + Grafana + ingestion (le conteneur `db-init` applique migrations et seed) ; `make test` (unitaires), `make test-integration` (stack démarrée), `make lint`.
-- Données : `make generate` → `make replay` (vide la télémétrie, redémarre l'ingestion, diffuse via MQTT) → `make evaluate`.
-- Configuration du parc : `config/fleet.yaml`, validée par `common/config.py` — source unique pour les machines, types, pièces et planning.
-- Schéma SQL : `db/init/01_schema.sql` (premier démarrage du conteneur) puis `db/migrations/*.sql` (idempotentes, `python -m db.migrate`). Seed : `python -m db.seed` (idempotent).
-- Règles d'ingestion : fonctions pures dans `ingestion/validate.py`, réutilisées par `preprocessing/evaluate.py` (ne pas dupliquer).
-- Le notebook est généré : modifier `ml/notebooks/build_eda_notebook.py`, puis `make eda`.
-- Anomalies : `make train` (modèles → MLflow, alias `production`), conteneur `anomaly-scorer` (toutes les 5 min), `make anomaly-eval` (comparaison multi-graines, choix dans `data/processed/anomaly_eval/best.json`). Les modèles se chargent par version (`ml/anomaly/registry.py`), jamais par chemin.
-- Toute modification de la chaîne (nettoyage, indicateurs, profil, alertes) doit être revalidée par `make anomaly-eval SEEDS=20` : plusieurs « améliorations » plausibles ont dégradé les résultats (voir `docs/resultats_jalon3.md`).
+## Règles SCANIA (non négociables)
+
+- Ne jamais modifier `data/raw/scania/` (CSV ni manifeste) : toute préparation écrit ailleurs ;
+  documenter transformations, exclusions et cibles dérivées, sans corriger ni réétiqueter.
+- **Aucun réentraînement de C1** et **jamais** d'évaluation sur le holdout : les 3 710 véhicules
+  réservés (`data/processed/scania-v2/protocol.json`) ont été consultés une fois, le 13/12/2026
+  (AP 0,129) ; ne plus s'en servir pour choisir ou régler quoi que ce soit, ne jamais relancer
+  `scania.final_evaluation` (marqueur `reports/scania-final-evaluation.started`).
+- Validation et test officiels déjà consultés : contrôles limités seulement. Toute décision se
+  prend sur un découpage par véhicule du train autorisé, avec un protocole écrit avant.
+- Le score C1 est **non calibré** (`RISK_SCORE_NOT_PROBABILITY`) : jamais présenté comme une
+  probabilité ni comme une durée de vie restante. Les pas de temps sont anonymisés : jamais
+  convertis en heures. Seuil : celui du modèle chargé (0,657407128264385 pour C1).
+- La démonstration n'utilise que des véhicules de développement (`scania.replay` le vérifie).
+- Les 13 modules `scania/*.py` listés dans `[tool.ruff.format] exclude` sont des dépendances DVC
+  figées : ne pas les modifier ni les reformater (`ruff format` ciblé sur ses propres fichiers).
+- Jetons : `SCANIA_WRITE_TOKEN` (agent, propose) et `SCANIA_APPROVERS` (empreintes des humains,
+  valident) restent distincts ; jamais journalisés ni affichés (`make scania-tokens`).
+
+## Repères
+
+- Un seul environnement : `uv sync`, `uv run …` (versions alignées sur celles de C1 :
+  scikit-learn 1.8.0, pandas 2.2.3, numpy 2.3.5). Ne pas utiliser le Python système.
+- `make scania-setup` (une fois), `make up`, `make scania-replay`, `make scania-status` ;
+  `make test`, `make test-integration` (stack démarrée), `make lint`.
+- Modèles chargés depuis MLflow par une **sélection** vérifiée (`scania.api.load_selected` :
+  nom, version, run, SHA-256, seuil, colonnes ; erreur bloquante sans repli). C1 est importé dans
+  le registre commun par `python -m scania.restore c1 --tracking-uri http://localhost:5001`.
+- `scania.scorer` réutilise `scania.api.predict` : ne pas dupliquer le calcul du score.
+- Règles d'ingestion : fonctions pures (`ingestion/scania_validate.py`, `ingestion/validate.py`).
+- Schéma : `db/init/01_schema.sql` puis `db/migrations/*.sql` (idempotentes, `python -m db.migrate`).
+- Tableau Grafana SCANIA généré : modifier `infra/grafana/generator/build_scania_dashboard.py`.
+- Planification : `config/scania/workshop.yaml` (saisie humaine, jamais déduite du modèle).
+- Tests avec registre SQLite temporaire : `monkeypatch.chdir(tmp_path)`, sinon les artefacts
+  atterrissent dans `mlruns/` du dépôt.
+- Chaîne historique : toute modification du nettoyage ou des anomalies se revalide par
+  `make anomaly-eval SEEDS=20` (voir `docs/resultats_jalon3.md`).
 - Secrets uniquement dans `.env` (jamais versionné), lus via `common/settings.py`.
-- Avancer jalon par jalon ; proposer un plan avant chaque jalon.
+
+Historique détaillé des expériences SCANIA (ablation, arrêt précoce, construction, comparaison
+consolidée, finalisation, gel) : [`docs/SCANIA_BILAN.md`](docs/SCANIA_BILAN.md) et les documents
+`docs/SCANIA_*.md` qu'il cite.

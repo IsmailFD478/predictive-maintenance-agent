@@ -40,9 +40,7 @@ def histories(csv: Path, n: int, max_rows: int = 500) -> list[dict]:
         obs = [
             {
                 "time_step": float(r.time_step),
-                "values": {
-                    c: (None if pd.isna(r[c]) else float(r[c])) for c in sensors
-                },
+                "values": {c: (None if pd.isna(r[c]) else float(r[c])) for c in sensors},
             }
             for _, r in h.iterrows()
         ]

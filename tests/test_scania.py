@@ -61,7 +61,13 @@ def constraints():
 
 def test_agent_and_mock_approval_idempotent(tmp_path):
     state = run(prediction(), constraints(), NOW)
-    assert state["trace"] == ["evaluate_risk", "find_available_slot", "prepare_work_order"]
+    assert state["trace"] == [
+        "evaluate_risk",
+        "explain_risk",
+        "set_priority",
+        "find_available_slot",
+        "prepare_work_order",
+    ]
     store = Store(tmp_path / "orders.db")
     a = store.save(state["draft"])
     b = store.save(state["draft"])
@@ -130,7 +136,7 @@ def test_api_schema_and_auth(tmp_path, monkeypatch):
             headers={"x-write-token": "test-only-token"},
         )
         assert good.status_code == 200
-        assert len(good.json()["trace"]) == 3
+        assert len(good.json()["trace"]) == 5
 
 
 def test_promotion_refuses_low_recall_and_ignores_test():
@@ -184,13 +190,13 @@ def test_prepare_real_format_fixture_censors_and_disjoint(tmp_path):
 
 
 def _bind_mounts():
-    """Host bind mounts of compose.scania.yml as (service, host, target, mode)."""
+    """Host bind mounts of the project docker-compose.yml as (service, host, target, mode)."""
     import posixpath
     from pathlib import Path
 
     import yaml
 
-    spec = yaml.safe_load((Path(__file__).resolve().parents[1] / "compose.scania.yml").read_text())
+    spec = yaml.safe_load((Path(__file__).resolve().parents[1] / "docker-compose.yml").read_text())
     mounts = []
     for name, service in spec["services"].items():
         for volume in service.get("volumes", []):
@@ -204,16 +210,25 @@ def _bind_mounts():
 
 
 def test_compose_cannot_overwrite_local_v1_v2_artifacts():
-    protected = ["artifacts/scania", "artifacts/scania-v2", "artifacts/scania-ablation"]
+    protected = [
+        "artifacts/scania",
+        "artifacts/scania-v2",
+        "artifacts/scania-ablation",
+        "artifacts/scania-final-c1",
+        "data/raw/scania",
+    ]
     mounts = _bind_mounts()
-    for service, host, _target, _mode in mounts:
-        for p in protected:
-            # Neither the protected folder nor any parent of it may be mounted.
+    scania = [m for m in mounts if m[0].startswith("scania")]
+    for service, host, _target, mode in scania:
+        for p in protected[:-1]:
+            # Neither a frozen artefact folder nor any parent of it may be mounted.
             assert host != p and not host.startswith(p + "/"), (service, host)
             assert not p.startswith(host + "/") and host != ".", (service, host)
-    writable = {(s, h, t) for s, h, t, m in mounts if m != "ro"}
-    assert writable == {("trainer", "artifacts/scania-docker", "/app/artifacts/scania")}
-    assert ("api", "artifacts/scania-docker", "/models", "ro") in mounts
+        # The SCANIA services never write to the host: models, demo set and raw data are
+        # read-only; the mock GMAO lives in a named volume.
+        assert mode == "ro", (service, host)
+    assert ("scania-api", "artifacts/scania-team/mlflow/c1", "/models", "ro") in mounts
+    assert ("scania-scorer", "artifacts/scania-team/mlflow/c1", "/models", "ro") in mounts
 
 
 def _api_client(tmp_path, monkeypatch, approvers="DEMO_APPROVER=" + "0" * 64):

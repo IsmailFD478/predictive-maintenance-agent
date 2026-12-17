@@ -1,4 +1,11 @@
-"""LangGraph workflow with human calendar constraints; no step-to-hour conversion."""
+"""LangGraph workflow with human calendar constraints; no step-to-hour conversion.
+
+Steps (deterministic, no LLM): evaluate the risk score against the model threshold,
+diagnose with the exact SHAP factors, set a priority, find the first available slot in a
+human-made calendar before a human deadline, and prepare a work-order draft that a named
+human approver must validate. Component X is anonymised: parts and root cause are left to
+the technician; the diagnosis lists the signals behind the score, never an invented cause.
+"""
 
 import hashlib
 import json
@@ -27,7 +34,11 @@ class Constraints(BaseModel):
     slots: list[Slot] = Field(default_factory=list)
     inspection_minutes: int = Field(default=60, ge=1, le=1440)
     deadline: datetime | None = None
-    planning_source: str = Field(default="DEMONSTRATION_MANUAL", pattern="^DEMONSTRATION_MANUAL$")
+    # Both sources are human-made calendars: a manual entry, or the workshop calendar
+    # configured in config/scania/workshop.yaml. The model never sets the deadline.
+    planning_source: str = Field(
+        default="DEMONSTRATION_MANUAL", pattern="^(DEMONSTRATION_MANUAL|WORKSHOP_CALENDAR)$"
+    )
 
     @model_validator(mode="after")
     def valid(self):
@@ -41,6 +52,8 @@ class State(TypedDict, total=False):
     constraints: Constraints
     now: datetime
     decision: dict
+    diagnosis: dict
+    priority: dict
     plan: dict
     draft: dict
     trace: list[str]
@@ -58,6 +71,55 @@ def decide(state):
     return {
         "decision": {"action": action, "automatic_maintenance_authorized": False},
         "trace": state.get("trace", []) + ["evaluate_risk"],
+    }
+
+
+def diagnose(state):
+    """Signals behind the score (exact SHAP factors); no root cause is invented."""
+    p = state["prediction"]
+    explanation = p.get("explanation")
+    if not explanation:
+        diagnosis = {"status": "NO_EXPLANATION_AVAILABLE", "factors": [], "families": []}
+    else:
+        factors = [
+            {k: f[k] for k in ("feature", "label", "value", "contribution", "direction")}
+            for f in explanation["factors"]
+        ]
+        diagnosis = {
+            "status": "SIGNALS_IDENTIFIED",
+            "method": explanation["method"],
+            "summary": "; ".join(f"{f['label']} ({f['direction']})" for f in factors[:3]),
+            "factors": factors,
+            "families": explanation["families"],
+            "root_cause": "TO_BE_DETERMINED_BY_TECHNICIAN",
+        }
+    return {"diagnosis": diagnosis, "trace": state["trace"] + ["explain_risk"]}
+
+
+# Demonstration convention (not a business rule): share of the distance between the
+# threshold and 1 that the score covers.
+HIGH_PRIORITY_MARGIN = 0.5
+
+
+def prioritize(state):
+    p = state["prediction"]
+    action = state["decision"]["action"]
+    risk = p.get("risk_score", p["risk_within_48_steps"])
+    threshold = p["threshold"]
+    margin = (risk - threshold) / (1 - threshold) if threshold < 1 else 0.0
+    if action == "DATA_REVIEW":
+        level = "DATA_REVIEW"
+    elif action != "INSPECTION_REVIEW":
+        level = "NONE"
+    else:
+        level = "HIGH" if margin >= HIGH_PRIORITY_MARGIN else "NORMAL"
+    return {
+        "priority": {
+            "level": level,
+            "margin_over_threshold": round(margin, 4),
+            "rule": f"HIGH if (score - threshold) / (1 - threshold) >= {HIGH_PRIORITY_MARGIN}",
+        },
+        "trace": state["trace"] + ["set_priority"],
     }
 
 
@@ -105,6 +167,8 @@ def draft(state):
             else {}
         ),
         "action": state["decision"]["action"],
+        "priority": state["priority"],
+        "diagnosis": state["diagnosis"],
         "plan": state["plan"],
         "task": "Inspect anonymous Component X; technician determines cause and parts",
         "parts": [],
@@ -119,12 +183,19 @@ def run(prediction, constraints, now):
     from langgraph.graph import END, START, StateGraph
 
     graph = StateGraph(State)
-    for name, fn in [("assess", decide), ("schedule", plan), ("prepare", draft)]:
+    steps = [
+        ("assess", decide),
+        ("diagnose", diagnose),
+        ("prioritize", prioritize),
+        ("schedule", plan),
+        ("prepare", draft),
+    ]
+    for name, fn in steps:
         graph.add_node(name, fn)
-    graph.add_edge(START, "assess")
-    graph.add_edge("assess", "schedule")
-    graph.add_edge("schedule", "prepare")
-    graph.add_edge("prepare", END)
+    graph.add_edge(START, steps[0][0])
+    for (a, _), (b, _) in zip(steps, steps[1:], strict=False):
+        graph.add_edge(a, b)
+    graph.add_edge(steps[-1][0], END)
     return graph.compile().invoke(
         {"prediction": prediction, "constraints": constraints, "now": now, "trace": []}
     )

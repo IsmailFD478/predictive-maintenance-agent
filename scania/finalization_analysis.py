@@ -130,9 +130,7 @@ def fold_thresholds(frame: pd.DataFrame, score: str, budgets=BUDGETS) -> dict:
     """Stability of the score threshold across the five fold models."""
     out = {}
     for b in budgets:
-        per_fold = {
-            int(f): float(np.quantile(g[score], 1 - b)) for f, g in frame.groupby("fold")
-        }
+        per_fold = {int(f): float(np.quantile(g[score], 1 - b)) for f, g in frame.groupby("fold")}
         t = float(np.median(list(per_fold.values())))
         applied = {
             int(f): {
@@ -155,14 +153,10 @@ def load(prep=PREP, run=RUN) -> pd.DataFrame:
         raise ValueError("Consolidated run incomplete")
     oof = pd.read_parquet(run / "oof_predictions.parquet")
     ev = read_parquet(prep / "evaluation.parquet")
-    frame = oof.merge(
-        ev[["vehicle_id", "gap_to_repair", "repaired", "readouts"]], on="vehicle_id"
-    )
+    frame = oof.merge(ev[["vehicle_id", "gap_to_repair", "repaired", "readouts"]], on="vehicle_id")
     if len(frame) != len(oof) or len(oof) != summary["evaluation"]["vehicles"]:
         raise ValueError("Predictions and evaluation set differ")
-    reference = {
-        f["file"]: f["sha256"] for f in json.loads(SOURCE_MANIFEST.read_text())["files"]
-    }
+    reference = {f["file"]: f["sha256"] for f in json.loads(SOURCE_MANIFEST.read_text())["files"]}
     for name in ("train_tte.csv", "train_specifications.csv"):
         if sha256(RAW / name) != reference[name]:
             raise ValueError(f"{name} differs from the reference manifest")
@@ -242,12 +236,16 @@ def errors(frame: pd.DataFrame, score: str) -> dict:
         },
         "false_negatives_outside_top20": {
             **describe(fn),
-            "by_window_class": fn.window_class.value_counts().sort_index().astype(int)
-            .rename(str).to_dict(),
+            "by_window_class": fn.window_class.value_counts()
+            .sort_index()
+            .astype(int)
+            .rename(str)
+            .to_dict(),
             "median_gap": float(fn.gap_to_repair.median()),
         },
         "true_positives_top20": {
-            **describe(tp20), "median_gap": float(tp20.gap_to_repair.median())
+            **describe(tp20),
+            "median_gap": float(tp20.gap_to_repair.median()),
         },
     }
 

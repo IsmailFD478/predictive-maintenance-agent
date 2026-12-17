@@ -10,22 +10,29 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pyyaml>=6.0",
     "paho-mqtt>=2.1",
-    "numpy>=2.5.5",
-    "pandas>=3.1.2",
+    "numpy==2.3.5",
+    "pandas==2.2.3",
     "pyarrow>=26.0.1",
-    "scikit-learn>=1.9.1",
-    "scipy>=1.18.1",
+    "scikit-learn==1.8.0",
+    "scipy==1.17.0",
     "mlflow>=3.18.1",
     "torch>=2.15.0",
+    "fastapi>=0.141.1",
+    "uvicorn>=0.30.6",
+    "langgraph>=1.3.3",
+    "shap>=0.54.1",
+    "httpx>=0.29.0",
 ]
 
 [dependency-groups]
 dev = [
+    "dvc-data>=3.18.3",
     "ipykernel>=7.4.0",
     "matplotlib>=3.11.2",
     "nbconvert>=7.17.2",
     "nbformat>=5.11.1",
-    "pandas-stubs>=3.1.2.261202",
+    "pandas-stubs<3",
+    "psutil>=7.2.2",
     "pytest>=8.3",
     "ruff>=0.8",
     "types-PyYAML>=6.0",
@@ -38,6 +45,16 @@ package = false
 line-length = 100
 target-version = "py312"
 extend-exclude = ["*.ipynb"]  # notebooks générés par ml/notebooks/build_eda_notebook.py
+
+[tool.ruff.format]
+# Modules SCANIA dont l'empreinte est figée par DVC (dépendances des étapes gelées) :
+# même un changement de mise en page invaliderait la traçabilité. Ne pas les reformater.
+exclude = [
+    "scania/ablation.py", "scania/consolidated.py", "scania/consolidated_eval.py",
+    "scania/consolidated_run.py", "scania/construction.py", "scania/data.py",
+    "scania/diagnose.py", "scania/final_config.py", "scania/final_evaluation.py",
+    "scania/final_model.py", "scania/holdout_v1.py", "scania/train.py", "scania/v2.py",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

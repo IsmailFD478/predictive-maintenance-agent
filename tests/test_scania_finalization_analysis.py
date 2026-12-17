@@ -45,8 +45,11 @@ def test_calibration_reports_overestimation():
 
 def test_fold_thresholds_median_applied():
     frame = pd.DataFrame(
-        {"fold": [0] * 10 + [1] * 10, "s": np.r_[np.arange(10), np.arange(10)] / 10,
-         "target": [0] * 9 + [1] + [0] * 9 + [1]}
+        {
+            "fold": [0] * 10 + [1] * 10,
+            "s": np.r_[np.arange(10), np.arange(10)] / 10,
+            "target": [0] * 9 + [1] + [0] * 9 + [1],
+        }
     )
     out = fa.fold_thresholds(frame, "s", budgets=(0.1,))["0.1"]
     assert out["per_fold"][0] == out["per_fold"][1]

@@ -229,3 +229,13 @@ dd { margin: 2px 0 0; font-weight: 650; overflow-wrap: anywhere; }
   background: var(--night); color: #fff; padding: 11px 18px; border-radius: 10px; margin: 0;
   box-shadow: 0 10px 30px rgba(11, 29, 58, .3); font-weight: 600; }
 .toast.error { background: var(--alert); }
+
+/* Explication SHAP du score */
+.why { margin-top: 14px; border-top: 1px solid var(--line, #e3e7ef); padding-top: 12px; }
+.why-title { font-size: .95rem; margin: 0 0 4px; }
+.why-list { margin: 8px 0 0; padding-left: 1.2rem; display: grid; gap: 6px; }
+.why-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-size: .86rem; }
+.why-value { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+@media (max-width: 560px) { .why-list li { grid-template-columns: 1fr; } }
+.why-up .why-value { color: #b42318; }
+.why-down .why-value { color: #067647; }

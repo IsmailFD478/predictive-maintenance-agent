@@ -1,0 +1,17 @@
+# Calendrier de l'atelier utilisé par l'agent pour proposer un créneau d'inspection.
+# C'est une saisie humaine (convention de démonstration), pas une sortie du modèle :
+# le score C1 ne donne aucune durée, et les pas de temps anonymisés ne sont jamais
+# convertis en heures. La date limite vient de la politique ci-dessous.
+timezone: Europe/Paris
+inspection_minutes: 60
+# Politique de l'atelier : toute alerte est inspectée dans ce délai (jours calendaires).
+deadline_days: 7
+# Créneaux d'ouverture de l'atelier, par jour de la semaine (lundi = 0).
+opening_hours:
+  0: [["08:00", "12:00"], ["13:30", "17:00"]]
+  1: [["08:00", "12:00"], ["13:30", "17:00"]]
+  2: [["08:00", "12:00"], ["13:30", "17:00"]]
+  3: [["08:00", "12:00"], ["13:30", "17:00"]]
+  4: [["08:00", "12:00"]]
+# Nombre de baies d'inspection : inspections simultanées possibles sur un même créneau.
+bays: 1

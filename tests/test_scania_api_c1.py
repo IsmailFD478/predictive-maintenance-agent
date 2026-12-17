@@ -195,9 +195,7 @@ def test_predict_matches_direct_predictions_on_development_vehicles(tmp_path):
     from scania.diagnose import read_csv
 
     meta = json.loads((MODEL / "metadata.json").read_text())
-    assert hashlib.sha256((MODEL / "model.joblib").read_bytes()).hexdigest() == meta[
-        "model_sha256"
-    ]
+    assert hashlib.sha256((MODEL / "model.joblib").read_bytes()).hexdigest() == meta["model_sha256"]
     b = joblib.load(MODEL / "model.joblib")
     reserved = set(json.loads(PROTOCOL.read_text())["reserved_ids"])
     ev = pd.read_parquet(PREP / "evaluation.parquet").set_index("vehicle_id")

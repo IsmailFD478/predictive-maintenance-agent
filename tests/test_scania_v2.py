@@ -113,9 +113,9 @@ def test_prepare_never_opens_official_test(tmp_path, monkeypatch):
     pd.DataFrame({"vehicle_id": [9], "engine": ["C"]}).to_csv(
         raw / "validation_specifications.csv", index=False
     )
-    pd.DataFrame(
-        {"vehicle_id": [9, 9], "time_step": [0, 3], "a_0": [1, 2], "a_1": [2, 3]}
-    ).to_csv(raw / "validation_operational_readouts.csv", index=False)
+    pd.DataFrame({"vehicle_id": [9, 9], "time_step": [0, 3], "a_0": [1, 2], "a_1": [2, 3]}).to_csv(
+        raw / "validation_operational_readouts.csv", index=False
+    )
     monkeypatch.setattr(module, "reserve", lambda _: ({1, 2, 3}, {4}))
     out = tmp_path / "processed"
     prepare(raw, out, 3)
@@ -165,12 +165,8 @@ def test_training_logs_registry_without_reading_holdout(tmp_path, monkeypatch):
         selection = json.loads((out / "selection.json").read_text())
         assert selection["feature_schema"] == 2
         assert selection["status"] == "RESEARCH_ONLY"
-        version = mlflow.MlflowClient().get_model_version(
-            selection["name"], selection["version"]
-        )
+        version = mlflow.MlflowClient().get_model_version(selection["name"], selection["version"])
         assert version.run_id == selection["run_id"]
-        assert (
-            data / "holdout.parquet"
-        ).read_bytes() == b"MUST NEVER BE READ BY TRAINING"
+        assert (data / "holdout.parquet").read_bytes() == b"MUST NEVER BE READ BY TRAINING"
     finally:
         mlflow.set_tracking_uri(previous)

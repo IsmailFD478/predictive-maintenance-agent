@@ -23,6 +23,26 @@ function toast(message, error = false) {
   toast.timer = setTimeout(() => { t.hidden = true; }, 4500);
 }
 
+// SHAP factors of the score (textContent only: no HTML from the server is interpreted).
+function renderWhy(explanation) {
+  const list = $("s-why-list");
+  list.textContent = "";
+  const factors = (explanation && explanation.factors) || [];
+  $("s-why").hidden = factors.length === 0;
+  for (const f of factors) {
+    const li = document.createElement("li");
+    li.className = f.contribution > 0 ? "why-up" : "why-down";
+    const label = document.createElement("span");
+    label.textContent = f.label;
+    const value = document.createElement("span");
+    value.className = "why-value";
+    const sign = f.contribution > 0 ? "+" : "";
+    value.textContent = `${sign}${f.contribution.toFixed(3)} · ${f.direction}`;
+    li.append(label, value);
+    list.append(li);
+  }
+}
+
 function showError(id, message) {
   const el = $(id);
   el.textContent = message;
@@ -211,6 +231,7 @@ async function score() {
       $("s-verdict-text").textContent = "Seuil d'alerte non dépassé — aucun risque exclu";
     }
     $("s-incomplete").hidden = !p.data_incomplete;
+    renderWhy(p.explanation);
     $("s-step").textContent =
       `Instant évalué : ${step(p.time_step)} (anonymisé) · statut ${p.status}`;
     $("score-empty").hidden = true;

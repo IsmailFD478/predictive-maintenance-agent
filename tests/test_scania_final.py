@@ -132,8 +132,11 @@ def test_final_metrics_threshold_and_bootstrap():
     y = (rng.random(n) < 0.1).astype(int)
     p = np.clip(0.4 * y + rng.random(n) * 0.8, 0, 1)
     ev = pd.DataFrame(
-        {"target": y, "window_class": np.where(y == 1, rng.integers(1, 5, n), 0),
-         "time_step": rng.uniform(0, 300, n)}
+        {
+            "target": y,
+            "window_class": np.where(y == 1, rng.integers(1, 5, n), 0),
+            "time_step": rng.uniform(0, 300, n),
+        }
     )
     out = fe.final_metrics(ev, p, threshold=0.6)
     alert = p >= 0.6

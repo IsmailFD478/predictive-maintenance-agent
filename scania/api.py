@@ -29,6 +29,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from scania.data import features
+from scania.explain import explain
 from scania.workflow import Constraints, Store, run
 
 
@@ -160,6 +161,7 @@ def predict(request, bundle, version, name=None):
     f = features(pd.DataFrame(rows))
     x = pd.DataFrame([f]).reindex(columns=bundle["columns"])
     p = float(bundle["model"].predict_proba(x)[0, 1])
+    explanation = explain(bundle, x)
     threshold = float(bundle["threshold"])
     last = max(request.observations, key=lambda r: r.time_step)
     missing = sum(v is None for v in last.values.values()) / max(1, len(expected))
@@ -178,6 +180,8 @@ def predict(request, bundle, version, name=None):
         "data_incomplete": missing > 0.2 or len(rows) < 2,
         "missing_fraction": missing,
         "rul": None,
+        # Exact SHAP factors of the raw score (log-odds); None for non-tree test models.
+        "explanation": explanation[0] if explanation else None,
         "time_unit": "ANONYMIZED_STEP_NOT_HOURS",
     }
 
@@ -250,9 +254,7 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
     @app.post("/predict")
     def prediction(req: PredictRequest):
         try:
-            return predict(
-                req, app.state.bundle, app.state.version, app.state.info["model_name"]
-            )
+            return predict(req, app.state.bundle, app.state.version, app.state.info["model_name"])
         except ValueError as e:
             raise HTTPException(422, str(e)) from e
 
@@ -309,9 +311,7 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
 
     @app.get("/ui/app.js")
     def ui_js():
-        return FileResponse(
-            STATIC / "app.js", media_type="text/javascript", headers=UI_HEADERS
-        )
+        return FileResponse(STATIC / "app.js", media_type="text/javascript", headers=UI_HEADERS)
 
     @app.get("/ui/style.css")
     def ui_css():

@@ -1,13 +1,41 @@
-.PHONY: env install up migrate seed down reset logs generate replay evaluate eda test test-integration lint format anomaly-eval train score eda-anomaly
+.PHONY: env install up up-synthetique migrate seed down reset logs generate replay evaluate eda test test-integration lint format anomaly-eval train score eda-anomaly scania-setup scania-protocol scania-tokens scania-register scania-replay scania-status
+
+MLFLOW_PORT ?= 5001
+PROTOCOL_MD5 := 3b081a200eec26408c55dc6aecc27010
 
 env:  ## Crée .env à partir de .env.example (sans écraser)
 	@test -f .env || cp .env.example .env
 
-install:  ## Installe Python 3.12 et les dépendances
+install:  ## Installe Python 3.12 et les dépendances (un seul environnement pour tout le dépôt)
 	uv sync
 
-up: env  ## Démarre la stack (migrations + seed + ingestion inclus) et attend qu'elle soit saine
+up: env  ## Démarre la chaîne SCANIA complète (lancer `make scania-setup` une fois avant)
+	@test -f artifacts/scania-team/mlflow/c1/selection.json || { echo "C1 non enregistré : lancer make scania-setup"; exit 1; }
 	docker compose up -d --build --wait
+
+up-synthetique: env  ## Démarre aussi la chaîne synthétique historique (jalons 1 à 3)
+	docker compose --profile synthetique up -d --build --wait
+
+# --- Chaîne SCANIA (données réelles) --------------------------------------------------
+
+scania-setup: env scania-protocol scania-tokens scania-register  ## Première installation SCANIA (données livrées en place)
+
+scania-protocol:  ## Recrée la liste des véhicules réservés (préparation sans entraînement) et vérifie son empreinte DVC
+	@test -f data/processed/scania-v2/protocol.json || uv run python -m scania.v2 prepare --max-train-vehicles 5000
+	@test "$$(md5 -q data/processed/scania-v2/protocol.json 2>/dev/null || md5sum data/processed/scania-v2/protocol.json | cut -d' ' -f1)" = "$(PROTOCOL_MD5)" && echo "protocol.json conforme à la chaîne DVC"
+
+scania-tokens: env  ## Crée les jetons agent et approbateur (jamais affichés)
+	uv run python scripts/scania_tokens.py $(ARGS)
+
+scania-register:  ## Enregistre C1 dans le MLflow commun (empreintes et DVC vérifiés)
+	docker compose up -d --build --wait mlflow
+	uv run python -m scania.restore c1 --tracking-uri http://localhost:$(MLFLOW_PORT)
+
+scania-replay:  ## Vide puis rejoue le parc SCANIA par MQTT (ex. make scania-replay ARGS="--development 20 --seed 7")
+	docker compose --profile replay run --rm --build scania-replay python -m scania.replay --reset $(ARGS)
+
+scania-status:  ## Derniers scores du parc et propositions de l'agent
+	docker compose exec -T timescaledb sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "SELECT * FROM scania_fleet_status" -c "SELECT vehicle_id, action, priority, status, slot_start FROM scania_proposals ORDER BY created_at DESC LIMIT 10"'
 
 migrate:  ## Applique les migrations SQL (idempotent)
 	uv run python -m db.migrate

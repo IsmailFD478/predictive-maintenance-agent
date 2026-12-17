@@ -87,16 +87,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=["v1", "c1"])
     parser.add_argument("--docker", action="store_true")
+    parser.add_argument(
+        "--tracking-uri",
+        help="registre MLflow commun du projet (ex. http://localhost:5001) ; la sélection "
+        "est écrite dans artifacts/scania-team/mlflow/<modèle>/",
+    )
     args = parser.parse_args()
     prov = local_source(args.model)
-    target = (
-        "http://127.0.0.1:5003"
-        if args.docker
-        else "sqlite:///" + (ROOT / "registry.db").resolve().as_posix()
-    )
-    out = ROOT / ("docker" if args.docker else "local") / args.model
+    if args.tracking_uri:
+        target, folder, selection_uri = args.tracking_uri, "mlflow", args.tracking_uri
+    elif args.docker:
+        target, folder, selection_uri = "http://127.0.0.1:5003", "docker", "http://mlflow:5000"
+    else:
+        target = "sqlite:///" + (ROOT / "registry.db").resolve().as_posix()
+        folder, selection_uri = "local", target
+    out = ROOT / folder / args.model
     ROOT.mkdir(parents=True, exist_ok=True)
-    result = im.import_model(prov, target, out, "http://mlflow:5000" if args.docker else target)
+    result = im.import_model(prov, target, out, selection_uri)
     print(json.dumps(result, indent=2))
 
 

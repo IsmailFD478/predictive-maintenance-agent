@@ -1,7 +1,11 @@
-# Image commune des services Python (ingestion, simulateur, initialisation de la base).
+# Image commune de tous les services Python : ingestion, initialisation de la base, MLflow,
+# API SCANIA (modèle C1, agent, GMAO simulée, /ui), score continu, agent, diffusion.
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 
 ENV UV_COMPILE_BYTECODE=1 \
+    MLFLOW_DISABLE_TELEMETRY=true \
+    DO_NOT_TRACK=1 \
+    LANGSMITH_TRACING=false \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
     PYTHONUNBUFFERED=1 \
@@ -20,8 +24,9 @@ COPY ingestion ./ingestion
 COPY simulator ./simulator
 COPY preprocessing ./preprocessing
 COPY ml ./ml
+COPY scania ./scania
 
-RUN useradd --create-home --uid 1000 app && mkdir -p /app/data && chown app /app/data
+RUN useradd --create-home --uid 1000 app && mkdir -p /app/data /state && chown app /app/data /state
 USER app
 
 CMD ["python", "-m", "ingestion.service"]

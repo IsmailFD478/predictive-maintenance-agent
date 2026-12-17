@@ -177,6 +177,9 @@ def test_cli_exposes_lock_out():
     root = Path(__file__).resolve().parents[1]
     r = subprocess.run(
         [sys.executable, "-m", "scania.import_model", "--help"],
-        capture_output=True, text=True, cwd=root, check=True,
+        capture_output=True,
+        text=True,
+        cwd=root,
+        check=True,
     )
     assert "--lock-out" in r.stdout

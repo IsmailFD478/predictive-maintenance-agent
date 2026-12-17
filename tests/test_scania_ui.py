@@ -43,8 +43,9 @@ def test_demo_endpoints_check_manifest_hash(tmp_path):
     import hashlib
 
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    (demo / "manifest.json").write_text(json.dumps({"notice": "n", "vehicles": [
-        {"vehicle_id": 1, "payload_sha256": sha}]}))
+    (demo / "manifest.json").write_text(
+        json.dumps({"notice": "n", "vehicles": [{"vehicle_id": 1, "payload_sha256": sha}]})
+    )
     with client(tmp_path, demo) as c:
         assert c.get("/demo/vehicles").json()["vehicles"][0]["vehicle_id"] == 1
         assert c.get("/demo/vehicles/1").json() == REQ
@@ -58,16 +59,25 @@ def test_status_endpoint_is_read_only(tmp_path, monkeypatch):
     with client(tmp_path) as c:
         assert c.get("/gmao-mock/drafts/" + "0" * 64).status_code == 404
         assert c.get("/gmao-mock/drafts/bad").status_code == 404
-        d = c.post("/agent/proposals", json={**REQ, "constraints": {}},
-                   headers={"x-write-token": "agent-test-token"}).json()["proposal"]
+        d = c.post(
+            "/agent/proposals",
+            json={**REQ, "constraints": {}},
+            headers={"x-write-token": "agent-test-token"},
+        ).json()["proposal"]
         s = c.get(f"/gmao-mock/drafts/{d['draft_id']}").json()
         assert s["work_order"] is None and s["draft"]["status"] == "PENDING_HUMAN_APPROVAL"
         assert c.get(f"/gmao-mock/drafts/{d['draft_id']}").json()["work_order"] is None
 
 
 def test_choose_is_fixed_and_refuses_reserved():
-    ev = pd.DataFrame({"vehicle_id": range(60), "pos": [3] * 60,
-                       "repaired": [1] * 40 + [0] * 20, "target": [1] * 20 + [0] * 40})
+    ev = pd.DataFrame(
+        {
+            "vehicle_id": range(60),
+            "pos": [3] * 60,
+            "repaired": [1] * 40 + [0] * 20,
+            "target": [1] * 20 + [0] * 40,
+        }
+    )
     a, b = choose(ev, set()), choose(ev, set())
     assert a.vehicle_id.tolist() == b.vehicle_id.tolist()
     assert (a.category.value_counts() == PER_CATEGORY).all() and len(a) == 3 * PER_CATEGORY
@@ -111,7 +121,11 @@ def test_ui_ignores_responses_for_a_previous_vehicle():
     """Each vehicle selection starts a new generation; late responses are dropped."""
     js = (STATIC / "app.js").read_text(encoding="utf-8")
     assert "const gen = ++state.gen;" in js.split("async function chooseVehicle()")[1][:120]
-    for handler in ("async function score()", "async function propose()",
-                    "async function approve()", "async function status()"):
+    for handler in (
+        "async function score()",
+        "async function propose()",
+        "async function approve()",
+        "async function status()",
+    ):
         body = js.split(handler)[1].split("\nasync function")[0].split("\nfunction")[0]
         assert "const gen = state.gen;" in body and "stale(gen)" in body, handler
