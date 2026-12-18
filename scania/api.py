@@ -336,9 +336,7 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
 
     @app.get("/decision-center", response_class=HTMLResponse)
     def decision_center_ui():
-        return FileResponse(
-            STATIC / "decision_center.html", media_type="text/html", headers=UI_HEADERS
-        )
+        return ui()
 
     @app.get("/decision-center/app.js")
     def decision_center_js():
@@ -375,6 +373,20 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
     @app.get("/ui/style.css")
     def ui_css():
         return FileResponse(STATIC / "style.css", media_type="text/css", headers=UI_HEADERS)
+
+    @app.get("/ui/brand.png")
+    def ui_brand():
+        return FileResponse(STATIC / "brand.png", media_type="image/png", headers=UI_HEADERS)
+
+    @app.get("/ui/brand-shield.png")
+    def ui_brand_shield():
+        return FileResponse(STATIC / "brand-shield.png", media_type="image/png", headers=UI_HEADERS)
+
+    @app.get("/ui/brand-wordmark.png")
+    def ui_brand_wordmark():
+        return FileResponse(
+            STATIC / "brand-wordmark.png", media_type="image/png", headers=UI_HEADERS
+        )
 
     @app.post("/gmao-mock/drafts/{key}/approve")
     def approve(key: str, body: Approval, approver: str = Depends(approver_access)):

@@ -56,3 +56,20 @@ def test_unified_navigation_preserves_roles_and_scopes_styles():
     assert 'data-suite-target="decisions"' in html
     assert "http://" not in css and "https://" not in css
     assert "http://" not in js and "https://" not in js
+
+
+def test_removed_reference_copy_is_absent_but_audit_and_workflow_remain():
+    html = (STATIC / "ui.html").read_text(encoding="utf-8")
+    for removed in (
+        "Parcours d’analyse prédictive",
+        "Véhicules de démonstration ayant servi à l'entraînement",
+        "badge-research",
+        "badge-ghost",
+        "badge-model",
+        "Limites scientifiques à connaître",
+        "Prototype de recherche. Score C1 non calibré",
+    ):
+        assert removed not in html
+    assert 'id="tech"' in html
+    assert 'id="t-status"' in html
+    assert "GMAO simulée" in html

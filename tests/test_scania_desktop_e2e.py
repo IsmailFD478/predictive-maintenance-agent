@@ -49,7 +49,9 @@ def test_workflow_bridge_keeps_separate_auth_and_reuses_existing_api():
     assert "filterHistory(vehicleId)" in js
     assert 'get("filter-form")' in js
     assert 'dispatchEvent(new Event("submit"' in js
-    assert "Revoir ce véhicule dans l’analyse" in js
+    html = (STATIC / "ui.html").read_text(encoding="utf-8")
+    assert "Retour à l’analyse du véhicule" in html
+    assert 'get("suite-from-history")' in js
     assert "Ce véhicule ne figure pas dans le jeu de démonstration" in js
     assert "scania:workflow" not in js  # no invented backend or synthetic workflow
     for forbidden in (

@@ -13,4 +13,4 @@ package-dir = {scania = "."}
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
 [tool.setuptools.package-data]
-scania = ["static/*.html", "static/*.js", "static/*.css"]
+scania = ["static/*.html", "static/*.js", "static/*.css", "static/brand.png", "static/brand-shield.png", "static/brand-wordmark.png"]
