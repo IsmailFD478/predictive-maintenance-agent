@@ -21,14 +21,16 @@ import secrets
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import pandas as pd
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from scania.data import features
+from scania.decision_center import list_decisions
 from scania.explain import explain
 from scania.workflow import Constraints, Store, run
 
@@ -304,6 +306,64 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
         if file_sha256(path) != known[vehicle_id]["payload_sha256"]:
             raise HTTPException(500, "Demonstration payload differs from its manifest")
         return json.loads(path.read_text())
+
+
+    @app.get(
+        "/decision-center/decisions",
+        dependencies=[Depends(approver_access)],
+    )
+    def decision_history(
+        response: Response,
+        vehicle_id: int | None = Query(default=None, ge=0),
+        status: Literal["PENDING_HUMAN_APPROVAL", "APPROVED"] | None = None,
+        limit: int = Query(default=50, ge=1, le=100),
+        offset: int = Query(default=0, ge=0),
+    ):
+        response.headers["Cache-Control"] = "no-store"
+        return list_decisions(app.state.store, vehicle_id, status, limit, offset)
+
+    @app.get(
+        "/decision-center/decisions/{key}",
+        dependencies=[Depends(approver_access)],
+    )
+    def decision_details(key: str, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        if not DRAFT_KEY.match(key):
+            raise HTTPException(404, "Unknown decision")
+        try:
+            return app.state.store.get(key)
+        except KeyError as exc:
+            raise HTTPException(404, "Unknown decision") from exc
+
+    @app.get("/decision-center", response_class=HTMLResponse)
+    def decision_center_ui():
+        return FileResponse(
+            STATIC / "decision_center.html", media_type="text/html", headers=UI_HEADERS
+        )
+
+    @app.get("/decision-center/app.js")
+    def decision_center_js():
+        return FileResponse(
+            STATIC / "decision_center.js", media_type="text/javascript", headers=UI_HEADERS
+        )
+
+    @app.get("/decision-center/style.css")
+    def decision_center_css():
+        return FileResponse(
+            STATIC / "decision_center.css", media_type="text/css", headers=UI_HEADERS
+        )
+
+    @app.get("/decision-center/unified.css")
+    def decision_center_unified_css():
+        return FileResponse(
+            STATIC / "decision_center_unified.css", media_type="text/css", headers=UI_HEADERS
+        )
+
+    @app.get("/decision-center/unified.js")
+    def decision_center_unified_js():
+        return FileResponse(
+            STATIC / "decision_center_unified.js", media_type="text/javascript", headers=UI_HEADERS
+        )
 
     @app.get("/ui", response_class=HTMLResponse)
     def ui():
