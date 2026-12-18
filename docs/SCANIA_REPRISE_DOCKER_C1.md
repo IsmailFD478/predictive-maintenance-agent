@@ -1,3 +1,5 @@
+> **Archive historique avant l'intégration du 17/12/2026.** Pour toute installation, suivre [le guide Windows commun](SCANIA_WINDOWS.md). Les commandes et résultats ci-dessous sont conservés pour la traçabilité.
+
 # SCANIA — reprise de la recette Docker de C1 (procédure, non exécutée)
 
 **Statut au 14/12/2026 : recette Docker de C1 non réalisée. Le déploiement Docker de C1

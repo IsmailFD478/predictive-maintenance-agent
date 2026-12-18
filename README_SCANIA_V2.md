@@ -1,3 +1,5 @@
+> **Archive historique avant l'intégration du 17/12/2026.** Pour toute installation, suivre [le guide Windows commun](docs/SCANIA_WINDOWS.md). Les commandes et résultats ci-dessous sont conservés pour la traçabilité.
+
 # SCANIA v2 — expérience séparée, validation mesurée, holdout non évalué
 
 Modèle entraîné par le groupe sur SCANIA avec scikit-learn, sans modèle préentraîné ;

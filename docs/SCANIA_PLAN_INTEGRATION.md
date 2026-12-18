@@ -1,3 +1,5 @@
+> **Archive historique avant l'intégration du 17/12/2026.** Pour toute installation, suivre [le guide Windows commun](SCANIA_WINDOWS.md). Les commandes et résultats ci-dessous sont conservés pour la traçabilité.
+
 # SCANIA : plan d'intégration de C1 dans l'application (proposé, non exécuté)
 
 Rédigé le 13/12/2026, après l'évaluation finale ([`SCANIA_BILAN.md`](SCANIA_BILAN.md)).
