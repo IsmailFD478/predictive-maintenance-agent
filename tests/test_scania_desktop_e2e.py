@@ -25,8 +25,8 @@ def test_one_entrypoint_keeps_all_workflow_panels_and_scripts(tmp_path):
             'id="filter-form"',
             'id="access-form"',
             'id="csv"',
-            '/decision-center/unified.css',
-            '/decision-center/unified.js',
+            "/decision-center/unified.css",
+            "/decision-center/unified.js",
         ):
             assert marker in ui.text, marker
         assert "<iframe" not in ui.text.lower()
@@ -48,7 +48,7 @@ def test_workflow_bridge_keeps_separate_auth_and_reuses_existing_api():
     assert 'document.getElementById("disconnect")' in js
     assert "filterHistory(vehicleId)" in js
     assert 'get("filter-form")' in js
-    assert "dispatchEvent(new Event(\"submit\"" in js
+    assert 'dispatchEvent(new Event("submit"' in js
     assert "Revoir ce véhicule dans l’analyse" in js
     assert "Ce véhicule ne figure pas dans le jeu de démonstration" in js
     assert "scania:workflow" not in js  # no invented backend or synthetic workflow
