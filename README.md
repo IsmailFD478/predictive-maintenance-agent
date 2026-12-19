@@ -1,96 +1,203 @@
-# Agent de maintenance prédictive
+# SCANIA Predictive Maintenance Agent
 
-Asmaa EL RHERARI, Ismail FAIDA et Hind HILAL.
+Plateforme académique de maintenance prédictive combinant analyse de données SCANIA, modèles de machine learning, suivi des véhicules et aide à la décision pour les interventions de maintenance.
 
-Chaîne complète sur **données réelles SCANIA Component X** :
+Le projet propose un parcours allant de l’ingestion des relevés jusqu’à la proposition d’une intervention, sa validation humaine et la création d’un ordre de travail dans une GMAO simulée.
 
-> relevés capteurs (MQTT) → ingestion contrôlée → TimescaleDB → score de risque C1 + explication SHAP
-> → agent LangGraph déterministe → proposition d'ordre de travail → **validation humaine** → GMAO simulée,
-> avec supervision Grafana et registre MLflow.
+## Membres de l’équipe
 
-Brief : [`docs/PROJET_MAINTENANCE_PREDICTIVE.md`](docs/PROJET_MAINTENANCE_PREDICTIVE.md).
-Sous Windows, suivre le [guide commun de recette isolée](docs/SCANIA_WINDOWS.md).
-La cible `make scania-replay` réinitialise le parc SQL. Pour préserver un parc existant,
-utiliser une instance distincte et omettre l'option `--reset`.
-Intégration des deux chaînes, choix et limites : [`docs/INTEGRATION_SCANIA.md`](docs/INTEGRATION_SCANIA.md).
-Bilan scientifique du modèle : [`docs/SCANIA_BILAN.md`](docs/SCANIA_BILAN.md).
+- **Asmaa EL RHERARI**
+- **Ismail FAIDA**
+- **Hind HILAL**
 
-> **À lire avant toute démonstration.** C1 donne un **score de risque non calibré** (pas une
-> probabilité, pas une durée de vie restante) : « réparation du composant X dans les 48 prochains
-> pas de temps ». Les pas de temps sont **anonymisés** et ne sont jamais convertis en heures.
-> Les véhicules rejoués ont servi à l'entraînement : la démonstration montre le fonctionnement,
-> pas la performance (AP 0,129 sur les véhicules réservés ; voir le bilan).
+## Objectif
+
+L’objectif est d’aider une équipe de maintenance à identifier les véhicules nécessitant une attention et à préparer une décision documentée.
+
+La plateforme utilise des données du jeu **SCANIA Component X**. Elle fournit notamment :
+
+- Un score de risque issu du modèle C1.
+- Des explications associées aux résultats du modèle.
+- Une interface de suivi du parc et d’aide à la décision.
+- Une proposition de maintenance soumise à validation humaine.
+- Un historique des décisions et des ordres de travail simulés.
+
+## Parcours fonctionnel
+
+1. **Sélection du véhicule** : choisir un véhicule disponible dans le parc.
+2. **Analyse** : consulter le score de risque et les explications associées.
+3. **Proposition** : préparer une action de surveillance ou d’inspection.
+4. **Approbation** : lorsqu’une inspection est proposée, un responsable autorisé peut la valider.
+5. **Suivi** : consulter l’historique des décisions et l’ordre de travail simulé.
+
+La création d’une proposition nécessite un jeton agent. La validation et l’accès au registre nécessitent les droits prévus pour l’approbateur.
+
+## Architecture
+
+```text
+Données SCANIA Component X
+          │
+          ▼
+     Replay des relevés
+          │
+          ▼
+  MQTT / service d’ingestion
+          │
+          ▼
+      TimescaleDB
+          │
+          ├──────────────► Grafana : tableaux de bord
+          │
+          ▼
+  Scoring et agent SCANIA
+          │
+          ├──────────────► MLflow : suivi des modèles
+          │
+          ▼
+       API FastAPI
+          │
+          ▼
+  Interface de maintenance
+          │
+          ▼
+Validation humaine → GMAO simulée → Historique
+```
+
+## Technologies principales
+
+| Domaine | Technologies |
+|---|---|
+| Langage | Python |
+| API et interface | FastAPI, JavaScript, HTML, CSS |
+| Conteneurisation | Docker, Docker Compose |
+| Messagerie | MQTT, Eclipse Mosquitto |
+| Base de données | PostgreSQL / TimescaleDB |
+| Visualisation | Grafana |
+| Suivi des modèles | MLflow |
+| Qualité du code | Ruff, Pytest |
+| Gestion de version | Git, GitHub Actions |
+| Dépendances Python | `uv` |
 
 ## Prérequis
 
-- Docker Desktop démarré (≈ 4 Go de mémoire libre conseillés)
-- [`uv`](https://docs.astral.sh/uv/) : installe Python 3.12 et **un seul environnement** pour tout le dépôt
-- Les deux livraisons hors Git d'Asmaa (`SCANIA-A-modeles-demo`, `SCANIA-B-CSV-V2`) copiées à leur
-  place, sans écrasement : `data/raw/scania/`, `data/processed/scania-demo/`, `artifacts/`
-  (contrôle : `scripts/scania_unpack.py`, ou `shasum -a 256 -c SHA256SUMS` dans chaque livraison).
+- Git
+- Docker Desktop avec Docker Compose
+- Python et `uv`
+- Mémoire disponible suffisante pour les services
+- Package privé des artefacts SCANIA requis pour le déploiement
 
-## Démarrage
+Le package privé doit être obtenu auprès de l’équipe selon les modalités convenues. Il contient les artefacts nécessaires à la démonstration et n’est pas inclus dans ce dépôt.
 
-```bash
-make install         # environnement Python unique (uv.lock)
-make scania-setup    # une fois : liste des véhicules réservés, jetons, enregistrement de C1 dans MLflow
-make up              # toute la chaîne, attend que chaque service soit sain
-make scania-replay   # rejoue le parc de démonstration (6 véhicules) par MQTT
+## Déploiement local
+
+Cloner le dépôt :
+
+```powershell
+git clone https://github.com/IsmailFD478/predictive-maintenance-agent.git
+cd predictive-maintenance-agent
 ```
 
-Pour un parc plus grand : `make scania-replay ARGS="--development 20 --seed 7 --speed 50"`
-(véhicules de développement tirés au hasard, jamais les véhicules réservés).
+Consulter le guide de déploiement pour les prérequis et les détails propres à la version utilisée :
 
-| Service | Adresse | Rôle |
-|---|---|---|
-| Grafana | <http://localhost:3000> | tableau « Parc SCANIA — risque, explications et OT » |
-| Interface `/ui` | <http://127.0.0.1:8002/ui> | analyse d'un véhicule, facteurs SHAP, proposition, **validation humaine** |
-| API | <http://127.0.0.1:8002/health> | modèle chargé, SHA-256 vérifié, seuil |
-| MLflow | <http://localhost:5001> | registre : `scania-risk48-c1-final` (+ modèles historiques) |
-| MQTT | `localhost:1883` | topic `scania/{vehicle_id}/readout` |
-| TimescaleDB | `localhost:5433` | `scania_readouts`, `scania_risk`, `scania_proposals`, `notifications` |
-
-Les identifiants Grafana sont dans `.env`. Le jeton de l'approbateur humain est dans
-`.scania-approver-token` (créé par `make scania-tokens`, jamais affiché ni versionné) : c'est lui
-qu'on saisit dans `/ui` pour valider un OT. Le jeton de l'agent ne peut jamais valider.
-
-`make scania-status` résume le parc et les propositions ; `make test` (unitaires),
-`make test-integration` (stack démarrée), `make lint`.
-
-## Ce que fait chaque brique
-
-| Brique | Code | Détail |
-|---|---|---|
-| Diffusion des relevés | `scania/replay.py` | véhicules de développement uniquement, contrôle des véhicules réservés |
-| Ingestion | `ingestion/service.py`, `ingestion/scania_validate.py` | schéma exact des 105 capteurs, valeurs finies et positives, pas de temps jamais en arrière, doublons ignorés, rejets tracés |
-| Score + explication | `scania/scorer.py`, `scania/explain.py` | même fonction que l'API ; SHAP exact (additivité contrôlée) |
-| Agent | `scania/workflow.py`, `scania/agent_service.py` | évaluer → expliquer → prioriser → planifier → préparer ; notification ; suivi de la validation |
-| Planification | `config/scania/workshop.yaml` | calendrier de l'atelier et délai d'inspection : **saisies humaines**, jamais déduites du modèle |
-| GMAO simulée | `scania/workflow.py` (`Store`) | brouillons idempotents, OT créé seulement par un approbateur nommé, audit |
-| Modèle | `scania/final_model.py`, `scania/restore.py` | C1 figé (gradient boosting, 422 caractéristiques), aucun réentraînement |
-| Supervision | `infra/grafana/generator/build_scania_dashboard.py` | tableau généré (modifier le script, pas le JSON) |
-
-## Chaîne synthétique historique (jalons 1 à 3)
-
-Le générateur, le prétraitement évalué contre des défauts injectés et la détection d'anomalies
-restent dans le dépôt (`simulator/`, `preprocessing/`, `ml/`) et dans le tableau « Chaîne
-synthétique (historique) ». Ils ne servent plus de données de projet (le professeur exige des
-données réelles) : `make up-synthetique`, puis `make generate` et `make replay`.
-Résultats : [`docs/resultats_jalon3.md`](docs/resultats_jalon3.md). Le travail RUL synthétique
-interrompu est conservé sur la branche `archive/jalon4-rul-synthetique`.
-
-## Structure
-
-```
-scania/          chaîne SCANIA : préparation, modèles, API, agent, score continu, diffusion
-ingestion/       service MQTT → TimescaleDB (SCANIA et historique)
-db/              schéma initial et migrations idempotentes (005 = SCANIA)
-config/scania/   capteurs officiels, calendrier de l'atelier, sélection C1
-infra/           Mosquitto, Grafana (provisioning, tableaux, générateur de tableau)
-docs/            brief, intégration, protocoles et résultats SCANIA, jalons historiques
-pipelines/       étapes DVC gelées de la chaîne SCANIA
-simulator/ preprocessing/ ml/   chaîne synthétique historique
+```text
+docs/SCANIA_DEPLOYMENT.md
 ```
 
-Données : SCANIA Component X v2, [DOI 10.5878/jvb5-d390](https://doi.org/10.5878/jvb5-d390),
-licence CC BY 4.0. Les CSV originaux ne sont jamais modifiés.
+Avec un package privé disponible sur le Bureau, la commande documentée est :
+
+```powershell
+uv run --frozen python -m scripts.scania_deploy --bundle "$HOME\Desktop\SCANIA_DEPLOYMENT_INPUTS.zip"
+```
+
+Le lanceur vérifie les entrées nécessaires et démarre les services du projet.
+
+Les adresses suivantes correspondent à la configuration locale documentée :
+
+| Service | Adresse |
+|---|---|
+| Interface SCANIA | http://127.0.0.1:18002/ui |
+| Grafana | http://127.0.0.1:13000 |
+| MLflow | http://127.0.0.1:15001 |
+
+Ces adresses sont locales à la machine sur laquelle la stack fonctionne.
+
+## Utilisation
+
+### Analyse et proposition
+
+1. Ouvrir l’interface SCANIA.
+2. Sélectionner un véhicule.
+3. Lancer ou consulter son analyse.
+4. Examiner le score et l’action proposée.
+5. Si nécessaire, renseigner les créneaux d’intervention.
+6. Saisir le **jeton agent** et préparer la proposition.
+
+### Approbation
+
+Pour une proposition nécessitant une inspection :
+
+1. Accéder à l’étape d’approbation.
+2. Vérifier le véhicule, l’action et le créneau proposé.
+3. Saisir le **jeton approbateur**.
+4. Valider la proposition.
+5. Consulter l’ordre de travail généré dans la GMAO simulée.
+
+Pour une action de **surveillance**, une validation d’inspection peut ne pas être applicable.
+
+### Registre des décisions
+
+Le registre permet à un approbateur autorisé de consulter les décisions enregistrées et de filtrer l’historique.
+
+Les jetons sont propres à l’environnement de déploiement. Ils ne doivent pas être publiés dans GitHub ni transmis dans une conversation publique.
+
+## Tests et qualité
+
+Les contrôles suivants utilisent les dépendances verrouillées :
+
+```powershell
+uv run --frozen python -m ruff check .
+uv run --frozen python -m ruff format --check .
+uv run --frozen python -m pytest
+```
+
+Les résultats doivent être interprétés pour le **commit effectivement testé**. Les résultats de la CI sont disponibles dans l’onglet **Actions** du dépôt.
+
+## État de validation
+
+La version de déploiement présentée par l’équipe a notamment permis de vérifier :
+
+- Huit services Docker indiqués comme sains.
+- Six véhicules dans TimescaleDB.
+- Quarante-six relevés et quarante-six scores.
+- Une réponse HTTP 200 de l’interface `/ui`.
+- Une décision d’inspection approuvée avec un ordre de travail simulé.
+
+**La validation de la version combinant les PR #11 et #12 doit encore être confirmée avant de considérer l’intégration finale comme terminée.** Vérifier l’état actuel des PR et de la CI sur GitHub.
+
+## Limites du projet
+
+- Le projet est un **prototype académique et de recherche**.
+- Le score C1 est un **score de risque non calibré** : il ne doit pas être présenté comme une probabilité de panne.
+- Le score ne représente pas une durée de vie restante.
+- Les pas de temps SCANIA sont anonymisés et ne doivent pas être convertis arbitrairement en heures.
+- Les variables anonymisées ne permettent pas de déduire directement un diagnostic physique précis.
+- La démonstration mentionnée utilise des véhicules de développement ; elle ne constitue pas une validation industrielle indépendante.
+- Les propositions nécessitant une intervention restent soumises à une validation humaine.
+- La GMAO utilisée dans le workflow présenté est **simulée**.
+- Les résultats de démonstration sur six véhicules ne prouvent pas à eux seuls la performance sur l’ensemble du parc ou en production.
+
+## Documentation
+
+Selon les fichiers présents dans la version utilisée, consulter :
+
+- `docs/SCANIA_DEPLOYMENT.md` : déploiement local.
+- `docs/SCANIA_FINAL_ACCEPTANCE.md` : résultats et limites de validation.
+- Les descriptions des PR GitHub : changements, revues et état de la CI.
+
+## Données et utilisation
+
+Les données de démonstration proviennent du jeu **SCANIA Component X**. Les conditions de téléchargement, d’utilisation et de partage des données et des artefacts doivent être vérifiées avant leur redistribution.
+
+## Statut
+
+Projet académique de maintenance prédictive. La livraison finale dépend de la validation de la version intégrée, de la revue de l’équipe et des contrôles GitHub applicables.
