@@ -1,0 +1,337 @@
+"""One-command isolated SCANIA deployment."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import secrets
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import psutil
+import yaml
+
+from scania.replay import demo_fleet, reserved_ids
+from scania.restore import local_source
+from scripts.scania_deploy_bundle import install_bundle
+from scripts.scania_tokens import set_var
+
+ROOT = Path(__file__).resolve().parents[1]
+STATE = ROOT / "artifacts/deployment"
+PROJECT = "scania-deployment-hind"
+IMAGE = "scania-deployment:07d1297"
+
+PORTS = {
+    "mosquitto": (11883, 1883),
+    "timescaledb": (15433, 5432),
+    "grafana": (13000, 3000),
+    "mlflow": (15001, 5000),
+    "scania-api": (18002, 8000),
+}
+
+
+def run(*args, capture=False, env=None):
+    result = subprocess.run(args, check=True, text=True, capture_output=capture, env=env)
+    return result.stdout.strip() if capture else None
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def digest(path, algorithm):
+    with Path(path).open("rb") as stream:
+        return hashlib.file_digest(stream, algorithm).hexdigest()
+
+
+def memory_check():
+    require(
+        psutil.virtual_memory().available > 1536 * 1024**2,
+        "Insufficient memory. Stop another stack without deleting its volumes.",
+    )
+
+
+def verify_inputs():
+    local_source("c1")
+    require(
+        digest("data/processed/scania-v2/protocol.json", "md5")
+        == "3b081a200eec26408c55dc6aecc27010",
+        "Invalid protocol",
+    )
+    require(
+        digest("data/processed/scania-demo/manifest.json", "sha256")
+        == "1fe65cd4f48640bb71d964415ff1db0da8c13af7b51b060c0fb3eb2665d74173",
+        "Invalid demo manifest",
+    )
+    require(
+        digest("data/raw/scania/train_specifications.csv", "sha256")
+        == "47cc9a67aee19d5e2ee8620fe8e467490b2125bacc7787ce781ce9f3c1f0c38f",
+        "Invalid specifications",
+    )
+    rows, vehicles = demo_fleet()
+    require(
+        len(vehicles) == 6 and not ({v["vehicle_id"] for v in vehicles} & reserved_ids()),
+        "Invalid demonstration fleet",
+    )
+    return len(rows)
+
+
+def prepare():
+    existing = run(
+        "docker",
+        "ps",
+        "-aq",
+        "--filter",
+        f"label=com.docker.compose.project={PROJECT}",
+        capture=True,
+    )
+
+    if not STATE.exists():
+        volumes = run(
+            "docker",
+            "volume",
+            "ls",
+            "-q",
+            "--filter",
+            f"label=com.docker.compose.project={PROJECT}",
+            capture=True,
+        )
+        require(not existing and not volumes, "Existing deployment project")
+
+        for port, _ in PORTS.values():
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1", port))
+
+        STATE.mkdir(parents=True)
+        (STATE / "project.txt").write_text(PROJECT, encoding="utf-8")
+
+        env = Path(".env.example").read_text(encoding="utf8")
+        values = {
+            "POSTGRES_DB": "scania_deployment",
+            "POSTGRES_PASSWORD": secrets.token_hex(24),
+            "GRAFANA_ADMIN_PASSWORD": secrets.token_hex(24),
+            "POSTGRES_PORT": "15433",
+            "MQTT_PORT": "11883",
+            "GRAFANA_PORT": "13000",
+            "MLFLOW_PORT": "15001",
+            "SCANIA_API_PORT": "18002",
+            "MLFLOW_TRACKING_URI": "http://127.0.0.1:15001",
+        }
+
+        for key, value in values.items():
+            env = set_var(env, key, value)
+
+        (STATE / ".env").write_text(env, encoding="utf8")
+
+        subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts/scania_tokens.py"),
+                "--approver",
+                "RESPONSABLE_MAINTENANCE",
+            ],
+            cwd=STATE,
+            check=True,
+        )
+
+        services = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf8"))["services"]
+
+        lines = ["services:"]
+
+        for name, service in services.items():
+            changes = []
+
+            if "build" in service:
+                changes.append(f"image: {IMAGE}")
+
+            if "env_file" in service:
+                changes.append("env_file: !override [./artifacts/deployment/.env]")
+
+            if name in PORTS:
+                host, internal = PORTS[name]
+                changes.append(f'ports: !override ["127.0.0.1:{host}:{internal}"]')
+
+            if name == "mlflow":
+                changes.append('environment: {MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"}')
+                changes.append("command: " + json.dumps(service["command"] + ["--workers=1"]))
+
+            if changes:
+                lines.append(f"  {name}:")
+                lines.extend("    " + change for change in changes)
+
+        (STATE / "override.yaml").write_text("\n".join(lines) + "\n", encoding="utf8")
+
+    for filename in [".env", "override.yaml", ".scania-approver-token"]:
+        require((STATE / filename).is_file(), f"Missing {filename}")
+
+    for container in existing.splitlines():
+        working_dir = run(
+            "docker",
+            "inspect",
+            "--format",
+            '{{index .Config.Labels "com.docker.compose.project.working_dir"}}',
+            container,
+            capture=True,
+        )
+        require(
+            Path(working_dir).resolve() == ROOT,
+            "Another workspace owns this Docker project",
+        )
+
+
+def main():
+    global PROJECT
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle", type=Path)
+    parser.add_argument("--project", default=PROJECT)
+    args = parser.parse_args()
+
+    if not re.fullmatch(r"scania-deployment-[a-z0-9-]+", args.project):
+        parser.error("Invalid deployment project name")
+
+    PROJECT = args.project
+
+    if args.bundle:
+        installed = install_bundle(ROOT, args.bundle.resolve())
+        print(f"Verified bundle: {installed} files installed")
+
+    marker = STATE / "project.txt"
+
+    if marker.exists():
+        require(marker.read_text().strip() == PROJECT, "Project mismatch")
+    elif STATE.exists():
+        require(
+            PROJECT == "scania-deployment-hind",
+            "Existing workspace requires its original project name",
+        )
+
+    os.chdir(ROOT)
+    memory_check()
+    expected = verify_inputs()
+    prepare()
+    marker.write_text(PROJECT, encoding="utf-8")
+
+    env = dict(os.environ)
+
+    for line in (STATE / ".env").read_text().splitlines():
+        if "=" in line and not line.startswith("#"):
+            env.pop(line.split("=", 1)[0], None)
+
+    for key in ["COMPOSE_PROJECT_NAME", "COMPOSE_FILE", "COMPOSE_PROFILES"]:
+        env.pop(key, None)
+
+    dc = [
+        "docker",
+        "compose",
+        "-p",
+        PROJECT,
+        "--env-file",
+        str(STATE / ".env"),
+        "-f",
+        "docker-compose.yml",
+        "-f",
+        str(STATE / "override.yaml"),
+    ]
+
+    def compose(*args, capture=False):
+        return run(*dc, *args, capture=capture, env=env)
+
+    compose("config", "--quiet")
+
+    run("docker", "build", "-t", IMAGE, ".", env=env)
+
+    compose("up", "-d", "--no-build", "--wait", "mlflow")
+
+    memory_check()
+
+    run(
+        sys.executable,
+        "-m",
+        "scania.restore",
+        "c1",
+        "--tracking-uri",
+        "http://127.0.0.1:15001",
+        env=env,
+    )
+
+    compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "300")
+
+    memory_check()
+
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    with opener.open("http://127.0.0.1:18002/health", timeout=15) as response:
+        health = json.load(response)
+
+    require(
+        health["sha256_verified"] and health["model_name"] == "scania-risk48-c1-final",
+        "API model verification failed",
+    )
+
+    def counts():
+        result = compose(
+            "exec",
+            "-T",
+            "timescaledb",
+            "psql",
+            "-U",
+            "pm_user",
+            "-d",
+            "scania_deployment",
+            "-tA",
+            "-c",
+            "SELECT (SELECT count(*) FROM scania_vehicles),"
+            "(SELECT count(*) FROM scania_readouts),"
+            "(SELECT count(*) FROM scania_risk);",
+            capture=True,
+        )
+        return tuple(map(int, result.split("|")))
+
+    if counts() == (0, 0, 0):
+        compose(
+            "--profile",
+            "replay",
+            "run",
+            "--rm",
+            "--no-deps",
+            "scania-replay",
+            "python",
+            "-m",
+            "scania.replay",
+            "--speed",
+            "0",
+        )
+
+    deadline = time.monotonic() + 240
+
+    while time.monotonic() < deadline:
+        if counts() == (6, expected, expected):
+            break
+        time.sleep(5)
+
+    require(
+        counts() == (6, expected, expected),
+        f"Incomplete pipeline: {counts()}",
+    )
+
+    with opener.open("http://127.0.0.1:13000/api/health", timeout=15) as response:
+        require(json.load(response)["database"] == "ok", "Grafana unavailable")
+
+    compose("ps")
+
+    print("VEHICLES, READOUTS, SCORES:", counts())
+    print("Frontend: http://127.0.0.1:18002/ui")
+    print("Grafana:  http://127.0.0.1:13000")
+    print("MLflow:   http://127.0.0.1:15001")
+    print("SCANIA_DEPLOYMENT_READY")
+
+
+if __name__ == "__main__":
+    main()
