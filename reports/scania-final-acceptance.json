@@ -1,24 +1,87 @@
 {
-  "base_commit": "a95af61",
-  "status": "INCOMPLETE",
+  "status": "INTEGRATION_PENDING_DOCKER_RUL",
   "release_ready": false,
-  "targeted_tests": {"passed": 21, "failed": 0},
-  "previously_failed_tests_rechecked": {"passed": 2, "failed": 0},
-  "full_suite_global_run": "ABORTED_WITHOUT_SUMMARY",
-  "full_suite_split_runs": {"passed": 276, "failed": 1, "skipped": 1, "deselected": 9},
-  "full_suite_failure": "tests/test_scania_final.py::test_build_counts_exclusions_and_checks_causality: memory guard, available 1475 MB below 1500 MB",
-  "ruff_check": "PASSED",
-  "ruff_format": "PASSED",
+  "main_sha": "6bba94ae2cd3f7eb318abfdb29157aab119e6c8d",
+  "pr11": {
+    "merged": true,
+    "head_sha": "7bdab0093d2ac36f684c8a12b3934ecb31719265",
+    "docker": {
+      "workflow": "SCANIA_DOCKER_WORKFLOW_ACCEPTANCE_PASSED",
+      "healthy_services": 8,
+      "vehicles": 6,
+      "scores": 46,
+      "ui_http_status_inside_container": 200,
+      "readouts": 46
+    },
+    "ci_run": 39,
+    "ci": "PASSED"
+  },
+  "pr12": {
+    "head_sha": "dad70a026b386b91ddd30a09d0b83bc7338e8403",
+    "approved_by": "Userhilal",
+    "rul_artifacts_local": "UNAVAILABLE",
+    "ci_run": 37,
+    "ci": "PASSED"
+  },
+  "integration": {
+    "pr": 13,
+    "ci": "PASSED",
+    "combined_rul": "NOT_VALIDATED",
+    "ci_run": 42,
+    "head_sha": "7fa152e5aec14b9f86bc3d2c5aebed4e6baaeb8e",
+    "combined_docker": "NOT_VALIDATED",
+    "local_tests": {
+      "skipped": 2,
+      "passed": 291,
+      "deselected": 9
+    }
+  },
+  "ruff": "PASSED_IN_CI",
   "coverage_percent": null,
-  "verified_bundle_files": 11,
-  "verified_demo_manifest_vehicles": 6,
-  "expected_demo_readouts": 46,
-  "stabilized_docker": "BLOCKED_BY_MEMORY_GUARD_AFTER_MLFLOW",
-  "stabilized_ingested_vehicles": null,
-  "stabilized_ingested_readouts": null,
-  "stabilized_ingested_scores": null,
-  "previous_stack_restored_healthy_services": 8,
-  "profiles_26_and_100_validated": false,
-  "profiles_26_and_100_blocker": "train_tte.csv unavailable",
-  "ci": "NOT_RUN"
+  "c1_bundle": {
+    "path": "C:\\Users\\hindh\\Desktop\\SCANIA_DEPLOYMENT_INPUTS.zip",
+    "files_verified": 11,
+    "sha256": "82723098CCFDB83AFA452DDF4B75F597E7AFD3FC51305D2C945F7CDF0A197016",
+    "bytes": 648192
+  },
+  "limitations": [
+    "Combined Docker deployment and RUL artifact verification remain outstanding",
+    "Professor sharing address and authorization are not confirmed",
+    "Profiles 26 and 100 are unvalidated"
+  ],
+  "historical_results": {
+    "base_commit": "a95af61",
+    "status": "INCOMPLETE",
+    "release_ready": false,
+    "targeted_tests": {
+      "passed": 21,
+      "failed": 0
+    },
+    "previously_failed_tests_rechecked": {
+      "passed": 2,
+      "failed": 0
+    },
+    "full_suite_global_run": "ABORTED_WITHOUT_SUMMARY",
+    "full_suite_split_runs": {
+      "passed": 276,
+      "failed": 1,
+      "skipped": 1,
+      "deselected": 9
+    },
+    "full_suite_failure": "tests/test_scania_final.py::test_build_counts_exclusions_and_checks_causality: memory guard, available 1475 MB below 1500 MB",
+    "ruff_check": "PASSED",
+    "ruff_format": "PASSED",
+    "coverage_percent": null,
+    "verified_bundle_files": 11,
+    "verified_demo_manifest_vehicles": 6,
+    "expected_demo_readouts": 46,
+    "stabilized_docker": "BLOCKED_BY_MEMORY_GUARD_AFTER_MLFLOW",
+    "stabilized_ingested_vehicles": null,
+    "stabilized_ingested_readouts": null,
+    "stabilized_ingested_scores": null,
+    "previous_stack_restored_healthy_services": 8,
+    "profiles_26_and_100_validated": false,
+    "profiles_26_and_100_blocker": "train_tte.csv unavailable",
+    "ci": "NOT_RUN"
+  }
 }
