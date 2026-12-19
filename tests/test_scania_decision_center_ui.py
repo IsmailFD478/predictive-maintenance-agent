@@ -17,7 +17,9 @@ def test_decision_center_static_routes(tmp_path):
             assert response.status_code == 200
             assert response.headers["cache-control"] == "no-store"
             assert "default-src 'self'" in response.headers["content-security-policy"]
-        assert "Maintenance <span>Decision Center</span>" in client.get("/decision-center").text
+        page = client.get("/decision-center")
+        assert "Registre des décisions" in page.text
+        assert page.text == client.get("/ui").text
 
 
 def test_decision_center_no_token_storage_or_remote_resources():

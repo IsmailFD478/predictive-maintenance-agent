@@ -18,12 +18,13 @@ def client(tmp_path, demo=None):
     return TestClient(create_app(bundle(0.5), "1", tmp_path / "o.db", demo or tmp_path / "none"))
 
 
-def test_ui_served_with_notice_and_strict_headers(tmp_path):
+def test_ui_served_with_audit_notice_and_strict_headers(tmp_path):
     with client(tmp_path) as c:
         r = c.get("/ui")
         assert r.status_code == 200 and "default-src 'self'" in r.headers["content-security-policy"]
         assert "Score non calibré, ce n'est pas une probabilité" in r.text
-        assert "servi à l'entraînement" in r.text
+        assert "Véhicules de démonstration ayant servi à l'entraînement" not in r.text
+        assert 'id="tech"' in r.text and 'id="t-status"' in r.text
         assert c.get("/ui/app.js").status_code == 200 and c.get("/ui/style.css").status_code == 200
 
 

@@ -1,3 +1,5 @@
+> **Archive historique avant l'intégration du 17/12/2026.** Pour toute installation, suivre [le guide Windows commun](SCANIA_WINDOWS.md). Les commandes et résultats ci-dessous sont conservés pour la traçabilité.
+
 # SCANIA — réception du déploiement Docker de démonstration (13 décembre 2026)
 
 Déploiement du modèle v1 **existant** (aucun réentraînement ; le service `trainer` n'a pas

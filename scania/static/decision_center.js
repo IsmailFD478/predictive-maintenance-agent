@@ -4,6 +4,9 @@
   const byId = (id) => document.getElementById(id);
   const BASE = "/decision-center/decisions";
   const state = { token: null, offset: 0, limit: 10, total: 0, rows: [], vehicle: "", status: "", revision: 0 };
+  let detailRevision = 0;
+  const history = () => byId("suite-decisions");
+  const signal = (name, detail) => history()?.dispatchEvent(new CustomEvent(name, { detail }));
 
   function notice(message, kind = "") {
     const node = byId("status-message");
@@ -106,6 +109,9 @@
   async function reload() {
     const revision = ++state.revision;
     notice("Chargement des décisions…");
+    byId("csv").disabled = true;
+    byId("prev").disabled = true;
+    byId("next").disabled = true;
     try {
       const [current, all, pending, approved] = await Promise.all([
         request(query()),
@@ -119,6 +125,7 @@
       setText("stat-total", all.total);
       setText("stat-pending", pending.total);
       setText("stat-approved", approved.total);
+      if (byId("stat-orders")) setText("stat-orders", approved.total);
       renderRows(current.items);
       const start = current.total ? current.offset + 1 : 0;
       const end = Math.min(current.offset + current.items.length, current.total);
@@ -131,8 +138,17 @@
     } catch (error) {
       if (revision !== state.revision) return;
       notice(error.message, "error");
-      if (!state.rows.length) renderRows([]);
+      state.rows = [];
+      renderEmpty("Les décisions n’ont pas pu être chargées.");
     }
+  }
+
+  function renderEmpty(message) {
+    const row = document.createElement("tr");
+    const text = cell(row, message);
+    text.className = "empty";
+    text.colSpan = 6;
+    byId("decision-rows").replaceChildren(row);
   }
 
   function addDetail(label, value) {
@@ -148,10 +164,11 @@
 
   async function openDetail(id) {
     const revision = state.revision;
+    const detail = ++detailRevision;
     notice("Ouverture du dossier…");
     try {
       const data = await request(`${BASE}/${encodeURIComponent(id)}`);
-      if (revision !== state.revision) return;
+      if (revision !== state.revision || detail !== detailRevision) return;
       const draft = data.draft || {};
       const order = data.work_order || null;
       const diagnosis = draft.diagnosis || {};
@@ -171,6 +188,9 @@
       addDetail("Date de validation", order && order.approved_at);
       addDetail("Créneau proposé", draft.plan && draft.plan.slot
         ? `${draft.plan.slot.start} → ${draft.plan.slot.end}` : "Non défini");
+      if (byId("suite-from-history")) {
+        byId("suite-from-history").dataset.vehicle = String(draft.vehicle_id ?? "");
+      }
       setText("detail-diagnosis", diagnosis.summary || diagnosis.status || "Explication non disponible pour cette proposition.");
       const factors = byId("detail-factors");
       factors.replaceChildren();
@@ -186,10 +206,11 @@
         }
       }
       byId("details").hidden = false;
-      byId("details").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!history()?.hidden) byId("details").scrollIntoView({ block: "start" });
       notice("Dossier consulté en lecture seule.", "success");
+      signal("scania:decision-viewed", data.draft_id);
     } catch (error) {
-      if (revision === state.revision) notice(error.message, "error");
+      if (revision === state.revision && detail === detailRevision) notice(error.message, "error");
     }
   }
 
@@ -225,10 +246,12 @@
     byId("access-token").value = "";
     byId("details").hidden = true;
     byId("detail-fields").replaceChildren();
-    byId("decision-rows").replaceChildren();
+    renderEmpty("Authentification requise.");
     setText("stat-total", "—"); setText("stat-pending", "—"); setText("stat-approved", "—");
+    if (byId("stat-orders")) setText("stat-orders", "—");
     setText("page-info", "Aucune donnée chargée");
     enableControls(false);
+    signal("scania:history-access", false);
     notice("Session locale effacée. Reconnectez-vous pour consulter les décisions.");
   }
 
@@ -239,11 +262,16 @@
       if (!token) return notice("Saisissez le jeton d’approbateur.", "error");
       state.token = token;
       state.offset = 0;
+      state.vehicle = byId("vehicle-filter").value;
+      state.status = byId("status-filter").value;
+      byId("connect").disabled = true;
       await reload();
-      if (byId("status-message").classList.contains("success")) {
+      if (!byId("disconnect").disabled) {
         byId("access-token").value = "";
+        signal("scania:history-access", true);
       } else {
         state.token = null;
+        enableControls(false);
       }
     });
     byId("disconnect").addEventListener("click", logout);
@@ -272,7 +300,11 @@
       state.offset += state.limit;
       reload();
     });
-    byId("close-detail").addEventListener("click", () => { byId("details").hidden = true; });
+    byId("close-detail").addEventListener("click", () => {
+      detailRevision++;
+      byId("details").hidden = true;
+    });
+    history()?.addEventListener("scania:decision-open", (event) => openDetail(event.detail));
     byId("csv").addEventListener("click", exportCsv);
   });
 })();

@@ -36,10 +36,7 @@ def list_decisions(
     elif status == "PENDING_HUMAN_APPROVAL":
         conditions.append("o.id IS NULL")
 
-    source = (
-        " FROM drafts AS d"
-        " LEFT JOIN orders AS o ON o.draft_id = d.id"
-    )
+    source = " FROM drafts AS d LEFT JOIN orders AS o ON o.draft_id = d.id"
     where = " WHERE " + " AND ".join(conditions) if conditions else ""
 
     with closing(store.connect()) as conn:
@@ -50,7 +47,8 @@ def list_decisions(
 
         rows = conn.execute(
             "SELECT d.id, d.payload, o.payload"
-            + source + where
+            + source
+            + where
             + " ORDER BY d.rowid DESC LIMIT ? OFFSET ?",
             [*parameters, limit, offset],
         ).fetchall()
@@ -68,11 +66,7 @@ def list_decisions(
                 "vehicle_id": draft.get("vehicle_id"),
                 "observation_step": draft.get("observation_step"),
                 "action": draft.get("action"),
-                "priority": (
-                    priority.get("level")
-                    if isinstance(priority, dict)
-                    else None
-                ),
+                "priority": (priority.get("level") if isinstance(priority, dict) else None),
                 "risk_score": draft.get(
                     "risk_score",
                     draft.get("risk_within_48_steps"),
@@ -81,10 +75,7 @@ def list_decisions(
                 "score_type": "RISK_SCORE_NOT_PROBABILITY",
                 "model_name": draft.get("model_name"),
                 "model_version": draft.get("model_version"),
-                "status": (
-                    "APPROVED" if order
-                    else "PENDING_HUMAN_APPROVAL"
-                ),
+                "status": ("APPROVED" if order else "PENDING_HUMAN_APPROVAL"),
                 "work_order_id": order.get("id") if order else None,
                 "approver": order.get("approver") if order else None,
             }
