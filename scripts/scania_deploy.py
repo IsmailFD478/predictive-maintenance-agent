@@ -16,9 +16,10 @@ from pathlib import Path
 import psutil
 import yaml
 
+from scania.import_model import import_model
 from scania.replay import demo_fleet, reserved_ids
 from scania.restore import local_source
-from scripts.scania_deploy_bundle import install_bundle
+from scripts.scania_deploy_bundle import RUL_META_SHA256, install_bundle, verified_rul
 from scripts.scania_tokens import set_var
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -245,20 +246,53 @@ def main():
 
     compose("config", "--quiet")
 
+    # Each registry owns its selection. Preserve selections of other local stacks.
+    services = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf8"))["services"]
+    model_override = STATE / "model.yaml"
+    lines = ["services:"]
+    for name in ("scania-api", "scania-scorer"):
+        mounts = [
+            "./artifacts/deployment/c1:/models:ro" if v.endswith(":/models:ro") else v
+            for v in services[name]["volumes"]
+        ]
+        lines.extend([f"  {name}:", "    volumes: !override " + json.dumps(mounts)])
+    model_override.write_text("\n".join(lines) + "\n", encoding="utf8")
+    dc.extend(["-f", str(model_override)])
+
+    # Dedicated override also works when deployment state predates RUL.
+    if verified_rul(ROOT):
+        optional = STATE / "rul.yaml"
+        optional.write_text(
+            yaml.safe_dump(
+                {
+                    "services": {
+                        "scania-api": {
+                            "environment": {
+                                "SCANIA_RUL_DIR": "/rul",
+                                "SCANIA_RUL_META_SHA256": RUL_META_SHA256,
+                            },
+                            "volumes": ["./artifacts/scania-rul:/rul:ro"],
+                        }
+                    }
+                }
+            ),
+            encoding="utf8",
+        )
+        dc.extend(["-f", str(optional)])
+    else:
+        print("Optional RUL unavailable or invalid; C1 remains available.")
+
     run("docker", "build", "-t", IMAGE, ".", env=env)
 
     compose("up", "-d", "--no-build", "--wait", "mlflow")
 
     memory_check()
 
-    run(
-        sys.executable,
-        "-m",
-        "scania.restore",
-        "c1",
-        "--tracking-uri",
+    import_model(
+        local_source("c1"),
         "http://127.0.0.1:15001",
-        env=env,
+        STATE / "c1",
+        "http://mlflow:5000",
     )
 
     compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "300")

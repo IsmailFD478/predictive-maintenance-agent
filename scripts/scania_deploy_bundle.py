@@ -7,6 +7,25 @@ from pathlib import Path
 from zipfile import ZipFile
 
 MANIFEST = "data/processed/scania-demo/manifest.json"
+RUL_META = "artifacts/scania-rul/metadata.json"
+RUL_MODEL = "artifacts/scania-rul/model.joblib"
+RUL_META_SHA256 = "6dc0e29de6e89499fb1ae221b278f269ea6af43707cbd39f6108b894325417d6"
+
+
+def verified_rul(root: Path) -> bool:
+    """Authenticate optional survival files before any deserialization."""
+    meta, model = root / RUL_META, root / RUL_MODEL
+    if not meta.is_file() or not model.is_file():
+        return False
+    raw = meta.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != RUL_META_SHA256:
+        return False
+    info = json.loads(raw)
+    return (
+        info.get("status") == "RESEARCH_ONLY"
+        and hashlib.sha256(model.read_bytes()).hexdigest() == info["model_sha256"]
+    )
+
 
 PINNED = {
     "artifacts/scania-final-c1/model.joblib": (
@@ -69,7 +88,11 @@ def install_bundle(root: Path, bundle: Path) -> int:
                 vehicle["payload_sha256"],
             )
 
-        if len(expected) != 11 or set(entries) != set(expected):
+        if RUL_META in entries or RUL_MODEL in entries:
+            info = json.loads(verified(RUL_META, "sha256", RUL_META_SHA256))
+            expected[RUL_META] = ("sha256", RUL_META_SHA256)
+            expected[RUL_MODEL] = ("sha256", info["model_sha256"])
+        if set(entries) != set(expected):
             raise ValueError("Unexpected deployment bundle contents")
 
         files = {name: verified(name, *checks) for name, checks in expected.items()}
