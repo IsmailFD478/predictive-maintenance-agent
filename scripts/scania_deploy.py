@@ -16,7 +16,7 @@ from pathlib import Path
 import psutil
 import yaml
 
-from scania.replay import demo_fleet, reserved_ids
+from scania.replay import demo_fleet, development_fleet, reserved_ids
 from scania.restore import local_source
 from scripts.scania_deploy_bundle import install_bundle
 from scripts.scania_tokens import set_var
@@ -24,7 +24,7 @@ from scripts.scania_tokens import set_var
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "artifacts/deployment"
 PROJECT = "scania-deployment-hind"
-IMAGE = "scania-deployment:07d1297"
+IMAGE = "scania-deployment:local"
 
 PORTS = {
     "mosquitto": (11883, 1883),
@@ -57,7 +57,7 @@ def memory_check():
     )
 
 
-def verify_inputs():
+def verify_inputs(vehicle_count=6, seed=7):
     local_source("c1")
     require(
         digest("data/processed/scania-v2/protocol.json", "md5")
@@ -79,7 +79,13 @@ def verify_inputs():
         len(vehicles) == 6 and not ({v["vehicle_id"] for v in vehicles} & reserved_ids()),
         "Invalid demonstration fleet",
     )
-    return len(rows)
+    if vehicle_count > 6:
+        extra, selected = development_fleet(
+            vehicle_count - 6, seed, {v["vehicle_id"] for v in vehicles}
+        )
+        vehicles += selected
+        return len(vehicles), len(rows) + len(extra)
+    return len(vehicles), len(rows)
 
 
 def prepare():
@@ -186,17 +192,22 @@ def prepare():
 
 
 def main():
-    global PROJECT
+    global PROJECT, IMAGE
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--project", default=PROJECT)
+    parser.add_argument("--vehicles", type=int, choices=(6, 26, 100), default=6)
+    parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()
 
     if not re.fullmatch(r"scania-deployment-[a-z0-9-]+", args.project):
         parser.error("Invalid deployment project name")
 
     PROJECT = args.project
+    revision = run("git", "rev-parse", "--short=12", "HEAD", capture=True)
+    dirty = bool(run("git", "status", "--porcelain", capture=True))
+    IMAGE = f"scania-deployment:{revision}{'-dirty' if dirty else ''}"
 
     if args.bundle:
         installed = install_bundle(ROOT, args.bundle.resolve())
@@ -214,7 +225,7 @@ def main():
 
     os.chdir(ROOT)
     memory_check()
-    expected = verify_inputs()
+    expected_vehicles, expected_readouts = verify_inputs(args.vehicles, args.seed)
     prepare()
     marker.write_text(PROJECT, encoding="utf-8")
 
@@ -294,7 +305,8 @@ def main():
         )
         return tuple(map(int, result.split("|")))
 
-    if counts() == (0, 0, 0):
+    if counts() != (expected_vehicles, expected_readouts, expected_readouts):
+        replay_args = ["--development", str(args.vehicles - 6), "--seed", str(args.seed)]
         compose(
             "--profile",
             "replay",
@@ -307,17 +319,18 @@ def main():
             "scania.replay",
             "--speed",
             "0",
+            *replay_args,
         )
 
     deadline = time.monotonic() + 240
 
     while time.monotonic() < deadline:
-        if counts() == (6, expected, expected):
+        if counts() == (expected_vehicles, expected_readouts, expected_readouts):
             break
         time.sleep(5)
 
     require(
-        counts() == (6, expected, expected),
+        counts() == (expected_vehicles, expected_readouts, expected_readouts),
         f"Incomplete pipeline: {counts()}",
     )
 

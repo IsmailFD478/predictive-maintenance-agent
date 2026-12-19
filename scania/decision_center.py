@@ -5,7 +5,24 @@ from contextlib import closing
 
 from scania.workflow import Store
 
-STATUSES = {"PENDING_HUMAN_APPROVAL", "APPROVED"}
+STATUSES = {
+    "MONITOR",
+    "DATA_REVIEW",
+    "PENDING_HUMAN_APPROVAL",
+    "APPROVED",
+    "REJECTED",
+    "CANCELLED",
+    "EXPIRED",
+}
+
+STATUS_SQL = (
+    "CASE WHEN o.id IS NOT NULL THEN 'APPROVED' "
+    "WHEN json_extract(d.payload, '$.status') IN ('REJECTED','CANCELLED','EXPIRED') "
+    "THEN json_extract(d.payload, '$.status') "
+    "WHEN json_extract(d.payload, '$.action') = 'MONITOR' THEN 'MONITOR' "
+    "WHEN json_extract(d.payload, '$.action') = 'DATA_REVIEW' THEN 'DATA_REVIEW' "
+    "ELSE 'PENDING_HUMAN_APPROVAL' END"
+)
 
 
 def list_decisions(
@@ -31,10 +48,9 @@ def list_decisions(
         conditions.append("json_extract(d.payload, '$.vehicle_id') = ?")
         parameters.append(vehicle_id)
 
-    if status == "APPROVED":
-        conditions.append("o.id IS NOT NULL")
-    elif status == "PENDING_HUMAN_APPROVAL":
-        conditions.append("o.id IS NULL")
+    if status:
+        conditions.append(f"({STATUS_SQL}) = ?")
+        parameters.append(status)
 
     source = " FROM drafts AS d LEFT JOIN orders AS o ON o.draft_id = d.id"
     where = " WHERE " + " AND ".join(conditions) if conditions else ""
@@ -75,7 +91,15 @@ def list_decisions(
                 "score_type": "RISK_SCORE_NOT_PROBABILITY",
                 "model_name": draft.get("model_name"),
                 "model_version": draft.get("model_version"),
-                "status": ("APPROVED" if order else "PENDING_HUMAN_APPROVAL"),
+                "status": (
+                    "APPROVED"
+                    if order
+                    else draft.get("status")
+                    if draft.get("status") in {"REJECTED", "CANCELLED", "EXPIRED"}
+                    else draft.get("action")
+                    if draft.get("action") in {"MONITOR", "DATA_REVIEW"}
+                    else "PENDING_HUMAN_APPROVAL"
+                ),
                 "work_order_id": order.get("id") if order else None,
                 "approver": order.get("approver") if order else None,
             }

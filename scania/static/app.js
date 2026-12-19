@@ -181,9 +181,11 @@ async function loadHealth() {
 async function loadVehicles() {
   const select = $("vehicle");
   try {
-    const data = await api("/demo/vehicles");
+    let data;
+    try { data = await api("/fleet/vehicles"); }
+    catch { data = await api("/demo/vehicles"); }
     select.textContent = "";
-    select.add(new Option(data.vehicles.length ? "Choisir un véhicule…" : "Aucun véhicule de démonstration", ""));
+    select.add(new Option(data.vehicles.length ? "Choisir un véhicule…" : "Aucun véhicule disponible", ""));
     select.disabled = !data.vehicles.length;
     for (const v of data.vehicles) {
       const opt = new Option(`Véhicule ${v.vehicle_id} · ${v.readouts} relevés`, String(v.vehicle_id));
@@ -252,17 +254,23 @@ async function chooseVehicle() {
   state.vehicle = v;
   $("v-num").textContent = `n° ${v.vehicle_id}`;
   $("f-readouts").textContent = v.readouts;
-  $("f-sensors").textContent = v.sensors;
-  $("f-first").textContent = step(v.first_time_step);
-  $("f-last").textContent = step(v.last_time_step);
-  $("f-missing").textContent = `${v.missing_in_last_readout} / ${v.sensors} · ${v.missing_in_last_readout ? "Relevé partiel" : "Relevé complet"}`;
+  $("f-sensors").textContent = v.sensors ?? "—";
+  $("f-first").textContent = v.first_time_step == null ? "—" : step(v.first_time_step);
+  $("f-last").textContent = v.last_time_step == null ? "—" : step(v.last_time_step);
+  $("f-missing").textContent = v.missing_in_last_readout == null ? "Voir le relevé" : `${v.missing_in_last_readout} / ${v.sensors} · ${v.missing_in_last_readout ? "Relevé partiel" : "Relevé complet"}`;
   $("vehicle-id").hidden = false;
   $("history").hidden = false;
   try {
-    const payload = await api(`/demo/vehicles/${encodeURIComponent(v.vehicle_id)}`);
+    const source = v.source === "operational" ? "fleet" : "demo";
+    const payload = await api(`/${source}/vehicles/${encodeURIComponent(v.vehicle_id)}`);
     if (stale(gen)) return;
     state.payload = payload;
-    $("btn-score").disabled = false;
+    if (source === "fleet") {
+      const latest = payload.observations.at(-1);
+      $("f-sensors").textContent = Object.keys(latest.values).length;
+      $("f-missing").textContent = `${Object.values(latest.values).filter(value => value == null).length} / ${Object.keys(latest.values).length}`;
+    }
+    $("btn-score").disabled = source === "fleet" && !payload.latest_score;
     setStep(1, "done", `n° ${v.vehicle_id}`);
     setStep(2, "active", "À lancer");
   } catch (e) {
@@ -282,7 +290,11 @@ async function score() {
   setStep(2, "active", "Calcul en cours…");
   renderWhy(null, "Calcul des contributions SHAP…");
   try {
-    const p = await api("/predict", {
+    const p = state.vehicle.source === "operational" ? {
+      ...state.payload.latest_score,
+      explanation: { factors: state.payload.latest_score.factors },
+      status: "RESEARCH_ONLY",
+    } : await api("/predict", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(state.payload),
@@ -392,7 +404,11 @@ async function propose() {
   $("btn-propose").disabled = true;
   setStep(3, "active", "Enregistrement…");
   try {
-    const body = { ...state.payload, constraints: constraints() };
+    const body = {
+      vehicle_id: state.payload.vehicle_id,
+      observations: state.payload.observations,
+      constraints: constraints(),
+    };
     const r = await api("/agent/proposals", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...tokenHeader("agent-token") },
@@ -526,7 +542,10 @@ async function status() {
   const gen = state.gen;
   const draftId = state.draftId;
   try {
-    const s = await api(`/gmao-mock/drafts/${draftId}`);
+    const token = $("approver-token").value.trim() || $("agent-token").value.trim();
+    const s = await api(`/gmao-mock/drafts/${draftId}`, {
+      headers: { "x-write-token": token },
+    });
     if (stale(gen) || draftId !== state.draftId) return;
     showOrder(s);
   } catch (e) {
