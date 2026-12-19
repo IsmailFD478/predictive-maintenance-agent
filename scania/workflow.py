@@ -12,7 +12,7 @@ import json
 import os
 import sqlite3
 from contextlib import closing
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TypedDict
 
@@ -136,7 +136,10 @@ def plan(state):
                 and s.end <= c.deadline
                 and (s.end - s.start).total_seconds() >= 60 * c.inspection_minutes
             ):
-                slot = {"start": s.start.isoformat(), "end": s.end.isoformat()}
+                slot = {
+                    "start": s.start.isoformat(),
+                    "end": (s.start + timedelta(minutes=c.inspection_minutes)).isoformat(),
+                }
                 break
     status = "PROPOSED_MANUAL_CONSTRAINTS" if slot else "HUMAN_SCHEDULING_REQUIRED"
     return {
@@ -202,6 +205,21 @@ def run(prediction, constraints, now):
     )
 
 
+def inspection_identity(payload):
+    """Business identity independent of calendar constraints."""
+    if (
+        payload.get("action") != "INSPECTION_REVIEW"
+        or payload.get("vehicle_id") is None
+        or payload.get("observation_step") is None
+    ):
+        return None
+    return (
+        payload["vehicle_id"],
+        payload["observation_step"],
+        payload["action"],
+    )
+
+
 class Store:
     """SQLite mock GMAO, persistent, approval audit and idempotent request keys."""
 
@@ -225,6 +243,28 @@ class Store:
         body = json.dumps(payload, sort_keys=True)
         key = hashlib.sha256(body.encode()).hexdigest()
         with closing(self.connect()) as c, c:
+            c.execute("BEGIN IMMEDIATE")
+            identity = inspection_identity(payload)
+            if identity is not None:
+                candidates = []
+                for old_key, old_body in c.execute(
+                    "SELECT id, payload FROM drafts ORDER BY rowid"
+                ).fetchall():
+                    old = json.loads(old_body)
+                    if inspection_identity(old) != identity:
+                        continue
+                    if old.get("status") == "APPROVED":
+                        return {"draft_id": old_key, **old}
+                    slot = old.get("plan", {}).get("slot")
+                    if (
+                        old.get("status") == "PENDING_HUMAN_APPROVAL"
+                        and slot
+                        and datetime.fromisoformat(slot["start"]) > datetime.now(UTC)
+                    ):
+                        candidates.append((old_key, old))
+                if candidates:
+                    old_key, old = candidates[0]
+                    return {"draft_id": old_key, **old}
             c.execute("INSERT OR IGNORE INTO drafts VALUES (?,?)", (key, body))
             stored = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()[0]
         # Replaying an approved proposal returns its current (approved) state.
@@ -305,6 +345,11 @@ class Store:
             end = datetime.fromisoformat(slot["end"])
             if end <= start or end <= now:
                 raise ValueError("Inspection slot is expired or invalid")
+            identity = inspection_identity(p)
+            if identity is not None:
+                for (other_body,) in c.execute("SELECT payload FROM orders").fetchall():
+                    if inspection_identity(json.loads(other_body)) == identity:
+                        raise ValueError("Inspection already approved for this observation")
             capacity = int(os.environ.get("SCANIA_WORKSHOP_BAYS", "1"))
             if capacity < 1:
                 raise ValueError("Workshop capacity must be positive")

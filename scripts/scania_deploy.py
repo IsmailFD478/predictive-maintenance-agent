@@ -146,34 +146,7 @@ def prepare():
             check=True,
         )
 
-        services = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf8"))["services"]
-
-        lines = ["services:"]
-
-        for name, service in services.items():
-            changes = []
-
-            if "build" in service:
-                changes.append(f"image: {IMAGE}")
-
-            if "env_file" in service:
-                changes.append("env_file: !override [./artifacts/deployment/.env]")
-
-            if name in PORTS:
-                host, internal = PORTS[name]
-                changes.append(f'ports: !override ["127.0.0.1:{host}:{internal}"]')
-
-            if name == "mlflow":
-                changes.append('environment: {MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"}')
-                changes.append("command: " + json.dumps(service["command"] + ["--workers=1"]))
-
-            if changes:
-                lines.append(f"  {name}:")
-                lines.extend("    " + change for change in changes)
-
-        (STATE / "override.yaml").write_text("\n".join(lines) + "\n", encoding="utf8")
-
-    for filename in [".env", "override.yaml", ".scania-approver-token"]:
+    for filename in [".env", ".scania-approver-token"]:
         require((STATE / filename).is_file(), f"Missing {filename}")
 
     for container in existing.splitlines():
@@ -189,6 +162,33 @@ def prepare():
             Path(working_dir).resolve() == ROOT,
             "Another workspace owns this Docker project",
         )
+
+    services = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf8"))["services"]
+
+    lines = ["services:"]
+
+    for name, service in services.items():
+        changes = []
+
+        if "build" in service:
+            changes.append(f"image: {IMAGE}")
+
+        if "env_file" in service:
+            changes.append("env_file: !override [./artifacts/deployment/.env]")
+
+        if name in PORTS:
+            host, internal = PORTS[name]
+            changes.append(f'ports: !override ["127.0.0.1:{host}:{internal}"]')
+
+        if name == "mlflow":
+            changes.append('environment: {MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"}')
+            changes.append("command: " + json.dumps(service["command"] + ["--workers=1"]))
+
+        if changes:
+            lines.append(f"  {name}:")
+            lines.extend("    " + change for change in changes)
+
+    (STATE / "override.yaml").write_text("\n".join(lines) + "\n", encoding="utf8")
 
 
 def main():

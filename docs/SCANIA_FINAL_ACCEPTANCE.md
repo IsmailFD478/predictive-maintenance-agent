@@ -1,4 +1,4 @@
-# SCANIA — validation finale non acquise
+# SCANIA - Journal de validation finale
 
 Référence de base : `a95af61` (main, PR #10). Cette branche reste en cours de validation.
 
@@ -41,3 +41,85 @@ Le même lancement republie seulement les relevés absents. Les scores manquants
 ## Travaux restants
 
 Valider la stack stabilisée avec plus de 1 536 Mo libres pendant toutes les barrières du lanceur, puis exécuter la suite globale dans des conditions mémoire suffisantes. Les volumes des deux projets doivent être conservés.
+
+
+## Actualisation du 19 décembre 2026
+
+Cette section actualise les constats historiques précédents.
+
+### Déploiement Docker
+
+- Projet : scania-deployment-stabilized.
+- Huit services opérationnels et sains.
+- Profil de six véhicules : 46 relevés et 46 scores présents.
+- Marqueur SCANIA_DEPLOYMENT_READY obtenu.
+- API, frontend, Grafana et MLflow accessibles.
+- Persistance des données vérifiée après redéploiement.
+- Correction du renouvellement de l'image dans override.yaml.
+- Concordance des images des cinq services applicatifs vérifiée.
+- Conservation des fichiers de configuration et des jetons.
+
+### Modèle
+
+- Modèle : scania-risk48-c1-final, version 1.
+- Empreinte SHA-256 vérifiée.
+- Seuil : 0.657407128264385.
+- Contrat de 422 variables.
+- Scores de risque, non probabilités calibrées.
+- Statut scientifique : RESEARCH_ONLY.
+
+### Tests logiciels
+
+- Première suite ciblée : 38 tests réussis.
+- Deuxième suite ciblée : 40 réussis, 1 ignoré, 1 désélectionné.
+- Quatre tests desktop E2E confirmés lors d'une nouvelle exécution.
+- Six contrôles RBAC réussis sur le déploiement Docker.
+- Ruff check, Ruff format et git diff --check conformes.
+
+### Acceptation métier GMAO
+
+Dix contrôles réussis dans un conteneur Docker isolé,
+avec une base SQLite indépendante et des jetons temporaires.
+
+- Véhicule 10 : score 0.8031619186809531, inspection.
+- Véhicule 16 : score 0.555585077928526, surveillance.
+- Prédiction sans écriture.
+- Séparation des droits agent et approbateur.
+- Création et rejeu idempotent des propositions.
+- Refus des approbations invalides.
+- Approbation humaine et création d'un ordre simulé.
+- Huit approbations concurrentes : un seul ordre créé.
+- Bilan : quatre brouillons et deux ordres.
+- Rapport : all_passed=true, code de sortie 0.
+
+### Périmètre de validation
+
+Le profil six véhicules est opérationnel.
+Les tests métier utilisent une GMAO simulée.
+La réconciliation avec TimescaleDB doit encore être vérifiée
+sur le déploiement réel.
+La validation scientifique, les profils 26 et 100 véhicules,
+la suite globale et la couverture ne sont pas attestés
+par cette campagne.
+
+## Validation complementaire du 19 decembre 2026
+
+- Reconciliation frontend, GMAO simulee et TimescaleDB verifiee sur le vehicule 29151.
+- Ordre MOCK-c7e42922452dd1f3 et approbation humaine persistants.
+- Correction de la duree des inspections selon inspection_minutes.
+- Deduplication transactionnelle des propositions pour une meme observation.
+- Protection contre les doubles ordres et les creneaux expires.
+- Campagnes ciblees : 47 tests reussis, 1 ignore ; 43 tests reussis ; 10 tests reussis.
+- Ces campagnes comportent des tests communs.
+- Redploiement : 8 services healthy, 6 vehicules, 46 releves, 46 scores.
+- Identite des images verifiee pour les 5 services applicatifs.
+- Integrite SHA-256 du modele C1 confirmee.
+- INSPECTION_DURATION: PASS
+- PROPOSAL_DEDUPLICATION: PASS
+- APPROVAL_IDEMPOTENCE: PASS
+- SCANIA_DOCKER_WORKFLOW_ACCEPTANCE_PASSED
+
+Les decisions historiques sont conservees sans modification retroactive.
+Le modele reste RESEARCH_ONLY et la GMAO LOCAL_TEST_MOCK.
+La suite globale, la validation scientifique et les profils 26 et 100
+vehicules ne sont pas attestes par cette campagne.
