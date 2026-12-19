@@ -122,6 +122,28 @@ def reset(conn: psycopg.Connection) -> None:
         conn.execute("TRUNCATE scania_readouts, scania_risk, scania_proposals, scania_vehicles")
 
 
+def missing_readouts(conn: psycopg.Connection, readouts: pd.DataFrame) -> pd.DataFrame:
+    """Select only readouts absent from the database, while rejecting unexpected history."""
+    expected = readouts[["vehicle_id", "time_step"]]
+    if expected.duplicated().any():
+        raise ValueError("Duplicate readouts in the replay source")
+    existing = pd.DataFrame(
+        conn.execute("SELECT vehicle_id, time_step FROM scania_readouts").fetchall(),
+        columns=["vehicle_id", "time_step"],
+    )
+    if existing.empty:
+        return readouts
+    if existing.duplicated().any():
+        raise RuntimeError("Database contains duplicate readouts")
+    comparison = existing.merge(
+        expected, on=["vehicle_id", "time_step"], how="left", indicator=True
+    )
+    if (comparison["_merge"] == "left_only").any():
+        raise RuntimeError("Database contains readouts outside the selected replay fleet")
+    remaining = readouts.merge(existing, on=["vehicle_id", "time_step"], how="left", indicator=True)
+    return remaining.loc[remaining["_merge"] == "left_only", readouts.columns]
+
+
 def publish(readouts: pd.DataFrame, speed: float, host: str, port: int) -> int:
     """Publie les relevés par pas de temps croissant ; ``speed`` = pas de temps par seconde."""
     import paho.mqtt.client as mqtt
@@ -208,6 +230,7 @@ def main(argv: list[str] | None = None) -> None:
     with psycopg.connect(settings.postgres_dsn, autocommit=True) as conn:
         if args.reset:
             reset(conn)
+        pending = missing_readouts(conn, readouts)
         register(conn, vehicles)
     log.info(
         "Parc : %d véhicules, %d relevés ; diffusion à %s pas/s",
@@ -215,7 +238,7 @@ def main(argv: list[str] | None = None) -> None:
         len(readouts),
         args.speed,
     )
-    sent = publish(readouts, args.speed, settings.mqtt_host, settings.mqtt_port)
+    sent = publish(pending, args.speed, settings.mqtt_host, settings.mqtt_port)
     log.info("%d relevés publiés", sent)
 
 

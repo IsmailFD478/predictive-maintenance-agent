@@ -8,8 +8,8 @@ description = "Censor-aware SCANIA repair risk, audited maintenance workflow and
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 [tool.setuptools]
-packages = ["scania"]
-package-dir = {scania = "."}
+packages = ["scania", "common"]
+package-dir = {scania = ".", common = "../common"}
 [tool.setuptools.dynamic]
 dependencies = {file = ["requirements.txt"]}
 [tool.setuptools.package-data]

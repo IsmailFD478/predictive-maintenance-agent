@@ -25,7 +25,9 @@
   }
 
   function statusLabel(value) {
-    return value === "APPROVED" ? "Approuvée" : "En attente";
+    return ({ MONITOR: "Surveillance", DATA_REVIEW: "Revue des données",
+      PENDING_HUMAN_APPROVAL: "En attente", APPROVED: "Approuvée",
+      REJECTED: "Rejetée", CANCELLED: "Annulée", EXPIRED: "Expirée" })[value] || value;
   }
 
   function enableControls(enabled) {
@@ -182,7 +184,7 @@
       addDetail("Seuil du modèle", score(draft.threshold));
       addDetail("Modèle", draft.model_name);
       addDetail("Version", draft.model_version);
-      addDetail("Validation", order ? "APPROVED" : "PENDING_HUMAN_APPROVAL");
+      addDetail("Validation", statusLabel(order ? "APPROVED" : draft.status));
       addDetail("Ordre de travail simulé", order && order.id);
       addDetail("Approbateur", order && order.approver);
       addDetail("Date de validation", order && order.approved_at);

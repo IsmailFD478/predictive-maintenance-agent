@@ -9,9 +9,10 @@ the technician; the diagnosis lists the signals behind the score, never an inven
 
 import hashlib
 import json
+import os
 import sqlite3
 from contextlib import closing
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TypedDict
 
@@ -135,7 +136,10 @@ def plan(state):
                 and s.end <= c.deadline
                 and (s.end - s.start).total_seconds() >= 60 * c.inspection_minutes
             ):
-                slot = {"start": s.start.isoformat(), "end": s.end.isoformat()}
+                slot = {
+                    "start": s.start.isoformat(),
+                    "end": (s.start + timedelta(minutes=c.inspection_minutes)).isoformat(),
+                }
                 break
     status = "PROPOSED_MANUAL_CONSTRAINTS" if slot else "HUMAN_SCHEDULING_REQUIRED"
     return {
@@ -201,6 +205,21 @@ def run(prediction, constraints, now):
     )
 
 
+def inspection_identity(payload):
+    """Business identity independent of calendar constraints."""
+    if (
+        payload.get("action") != "INSPECTION_REVIEW"
+        or payload.get("vehicle_id") is None
+        or payload.get("observation_step") is None
+    ):
+        return None
+    return (
+        payload["vehicle_id"],
+        payload["observation_step"],
+        payload["action"],
+    )
+
+
 class Store:
     """SQLite mock GMAO, persistent, approval audit and idempotent request keys."""
 
@@ -224,6 +243,28 @@ class Store:
         body = json.dumps(payload, sort_keys=True)
         key = hashlib.sha256(body.encode()).hexdigest()
         with closing(self.connect()) as c, c:
+            c.execute("BEGIN IMMEDIATE")
+            identity = inspection_identity(payload)
+            if identity is not None:
+                candidates = []
+                for old_key, old_body in c.execute(
+                    "SELECT id, payload FROM drafts ORDER BY rowid"
+                ).fetchall():
+                    old = json.loads(old_body)
+                    if inspection_identity(old) != identity:
+                        continue
+                    if old.get("status") == "APPROVED":
+                        return {"draft_id": old_key, **old}
+                    slot = old.get("plan", {}).get("slot")
+                    if (
+                        old.get("status") == "PENDING_HUMAN_APPROVAL"
+                        and slot
+                        and datetime.fromisoformat(slot["start"]) > datetime.now(UTC)
+                    ):
+                        candidates.append((old_key, old))
+                if candidates:
+                    old_key, old = candidates[0]
+                    return {"draft_id": old_key, **old}
             c.execute("INSERT OR IGNORE INTO drafts VALUES (?,?)", (key, body))
             stored = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()[0]
         # Replaying an approved proposal returns its current (approved) state.
@@ -242,6 +283,25 @@ class Store:
             "work_order": json.loads(order[0]) if order else None,
         }
 
+    def all(self, now=None):
+        """Current drafts and work orders for registry reconciliation."""
+        with closing(self.connect()) as c, c:
+            c.execute("BEGIN IMMEDIATE")
+            for key, body in c.execute("SELECT id, payload FROM drafts").fetchall():
+                draft = json.loads(body)
+                slot = draft.get("plan", {}).get("slot")
+                if (
+                    now
+                    and draft.get("status") == "PENDING_HUMAN_APPROVAL"
+                    and draft.get("action") == "INSPECTION_REVIEW"
+                    and slot
+                    and datetime.fromisoformat(slot["start"]) <= now
+                ):
+                    draft["status"] = "EXPIRED"
+                    c.execute("UPDATE drafts SET payload=? WHERE id=?", (json.dumps(draft), key))
+            keys = [row[0] for row in c.execute("SELECT id FROM drafts ORDER BY rowid")]
+        return [self.get(key) for key in keys]
+
     def _mark_approved(self, c, key, order):
         p = json.loads(c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()[0])
         if p.get("status") != "APPROVED":
@@ -251,7 +311,7 @@ class Store:
                 "UPDATE drafts SET payload=? WHERE id=?", (json.dumps(p, sort_keys=True), key)
             )
 
-    def approve(self, key, approver, now):
+    def approve(self, key, approver, now, latest_step=None):
         if not approver.strip():
             raise ValueError("Named approver required")
         with closing(self.connect()) as c, c:
@@ -266,12 +326,44 @@ class Store:
                 order = json.loads(existing[0])
                 self._mark_approved(c, key, order)
                 return order
+            if p.get("status") in {"REJECTED", "CANCELLED", "EXPIRED"}:
+                raise ValueError("Proposal is no longer approvable")
+            if latest_step is not None and latest_step > p.get("observation_step", latest_step):
+                raise ValueError("Newer vehicle readouts make this proposal obsolete")
+            if slot and datetime.fromisoformat(slot["start"]) <= now:
+                p["status"] = "EXPIRED"
+                c.execute("UPDATE drafts SET payload=? WHERE id=?", (json.dumps(p), key))
+                c.commit()
+                raise ValueError("Inspection slot has expired")
             if (
                 p["action"] != "INSPECTION_REVIEW"
                 or not slot
                 or datetime.fromisoformat(slot["start"]) <= now
             ):
                 raise ValueError("Only inspection proposals with future slot can be approved")
+            start = datetime.fromisoformat(slot["start"])
+            end = datetime.fromisoformat(slot["end"])
+            if end <= start or end <= now:
+                raise ValueError("Inspection slot is expired or invalid")
+            identity = inspection_identity(p)
+            if identity is not None:
+                for (other_body,) in c.execute("SELECT payload FROM orders").fetchall():
+                    if inspection_identity(json.loads(other_body)) == identity:
+                        raise ValueError("Inspection already approved for this observation")
+            capacity = int(os.environ.get("SCANIA_WORKSHOP_BAYS", "1"))
+            if capacity < 1:
+                raise ValueError("Workshop capacity must be positive")
+            occupied = 0
+            for (payload,) in c.execute("SELECT payload FROM orders").fetchall():
+                booked = json.loads(payload).get("plan", {}).get("slot")
+                if (
+                    booked
+                    and start < datetime.fromisoformat(booked["end"])
+                    and end > datetime.fromisoformat(booked["start"])
+                ):
+                    occupied += 1
+            if occupied >= capacity:
+                raise ValueError("Inspection slot capacity reached")
             order = {
                 "id": "MOCK-" + key[:16],
                 "draft_id": key,
@@ -288,3 +380,22 @@ class Store:
             )
             self._mark_approved(c, key, order)
             return order
+
+    def close(self, key, status):
+        if status not in {"REJECTED", "CANCELLED"}:
+            raise ValueError("Unsupported closing status")
+        with closing(self.connect()) as c, c:
+            c.execute("BEGIN IMMEDIATE")
+            row = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()
+            if not row:
+                raise KeyError(key)
+            if c.execute("SELECT 1 FROM orders WHERE draft_id=?", (key,)).fetchone():
+                raise ValueError("Approved order cannot be closed")
+            draft = json.loads(row[0])
+            if draft.get("status") in {"REJECTED", "CANCELLED", "EXPIRED"}:
+                if draft["status"] != status:
+                    raise ValueError("Proposal already closed")
+                return {"draft_id": key, **draft}
+            draft["status"] = status
+            c.execute("UPDATE drafts SET payload=? WHERE id=?", (json.dumps(draft), key))
+            return {"draft_id": key, **draft}

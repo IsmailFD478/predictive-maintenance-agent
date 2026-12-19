@@ -58,16 +58,27 @@ def test_demo_endpoints_check_manifest_hash(tmp_path):
 def test_status_endpoint_is_read_only(tmp_path, monkeypatch):
     monkeypatch.setenv("SCANIA_WRITE_TOKEN", "agent-test-token")
     with client(tmp_path) as c:
-        assert c.get("/gmao-mock/drafts/" + "0" * 64).status_code == 404
-        assert c.get("/gmao-mock/drafts/bad").status_code == 404
+        headers = {"x-write-token": "agent-test-token"}
+        assert c.get("/gmao-mock/drafts/" + "0" * 64, headers=headers).status_code == 404
+        assert c.get("/gmao-mock/drafts/bad", headers=headers).status_code == 404
         d = c.post(
             "/agent/proposals",
             json={**REQ, "constraints": {}},
             headers={"x-write-token": "agent-test-token"},
         ).json()["proposal"]
-        s = c.get(f"/gmao-mock/drafts/{d['draft_id']}").json()
+        assert c.get(f"/gmao-mock/drafts/{d['draft_id']}").status_code == 503
+        assert (
+            c.get(
+                f"/gmao-mock/drafts/{d['draft_id']}", headers={"x-write-token": "bad"}
+            ).status_code
+            == 503
+        )
+        s = c.get(f"/gmao-mock/drafts/{d['draft_id']}", headers=headers).json()
         assert s["work_order"] is None and s["draft"]["status"] == "PENDING_HUMAN_APPROVAL"
-        assert c.get(f"/gmao-mock/drafts/{d['draft_id']}").json()["work_order"] is None
+        assert (
+            c.get(f"/gmao-mock/drafts/{d['draft_id']}", headers=headers).json()["work_order"]
+            is None
+        )
 
 
 def test_choose_is_fixed_and_refuses_reserved():

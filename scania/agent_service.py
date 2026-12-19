@@ -173,6 +173,9 @@ class Gmao:
     def draft(self, key: str) -> dict:
         return self._call("GET", f"/gmao-mock/drafts/{key}")
 
+    def drafts(self) -> list[dict]:
+        return self._call("GET", "/gmao-mock/drafts")["items"]
+
 
 def notify(conn: psycopg.Connection, subject: str, message: str, ref: str | None) -> None:
     conn.execute(
@@ -245,30 +248,54 @@ def propose(conn: psycopg.Connection, gmao: Gmao, w: Workshop, now: datetime) ->
 
 
 def sync(conn: psycopg.Connection, gmao: Gmao) -> int:
-    """Reporte les validations humaines faites dans la GMAO simulée."""
+    """Reconcile manual and automatic GMAO decisions into TimescaleDB."""
     updated = 0
-    pending = conn.execute(
-        "SELECT draft_id, vehicle_id FROM scania_proposals WHERE status <> 'APPROVED'"
-    ).fetchall()
-    for key, vehicle_id in pending:
-        state = gmao.draft(key)
+    for state in gmao.drafts():
+        key = state["draft_id"]
+        draft = state["draft"]
         order = state.get("work_order")
-        if not order:
-            continue
+        status = "APPROVED" if order else draft.get("status", "PENDING_HUMAN_APPROVAL")
+        if status == "PENDING_HUMAN_APPROVAL" and draft["action"] in {"MONITOR", "DATA_REVIEW"}:
+            status = draft["action"]
+        slot = draft.get("plan", {}).get("slot") or {}
+        previous = conn.execute(
+            "SELECT status FROM scania_proposals WHERE draft_id = %s", (key,)
+        ).fetchone()
         with conn.transaction():
             conn.execute(
-                "UPDATE scania_proposals SET status = 'APPROVED', order_id = %s, approver = %s, "
-                "approved_at = %s WHERE draft_id = %s",
-                (order["id"], order["approver"], order["approved_at"], key),
+                "INSERT INTO scania_proposals (draft_id, vehicle_id, time_step, action, priority, "
+                "risk_score, slot_start, slot_end, plan_status, status, diagnosis, trace, "
+                "order_id, approver, approved_at) VALUES "
+                "(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                "ON CONFLICT (draft_id) DO UPDATE SET status=EXCLUDED.status, "
+                "order_id=EXCLUDED.order_id, approver=EXCLUDED.approver, "
+                "approved_at=EXCLUDED.approved_at",
+                (
+                    key,
+                    draft["vehicle_id"],
+                    draft["observation_step"],
+                    draft["action"],
+                    draft["priority"]["level"],
+                    draft["risk_score"],
+                    slot.get("start"),
+                    slot.get("end"),
+                    draft["plan"]["status"],
+                    status,
+                    Jsonb(draft.get("diagnosis", {})),
+                    Jsonb([]),
+                    order["id"] if order else None,
+                    order["approver"] if order else None,
+                    order["approved_at"] if order else None,
+                ),
             )
-            notify(
-                conn,
-                f"OT {order['id']} validé (véhicule {vehicle_id})",
-                f"Validé par {order['approver']} ; inspection prévue "
-                f"{order['plan']['slot']['start']}.",
-                key,
-            )
-        updated += 1
+            if previous is None or previous[0] != status:
+                notify(
+                    conn,
+                    f"Décision {status} (véhicule {draft['vehicle_id']})",
+                    f"Proposition {key} ; statut {status}.",
+                    key,
+                )
+                updated += 1
     return updated
 
 
