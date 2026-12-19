@@ -45,7 +45,7 @@
         <div class="section-head"><div><p class="eyebrow">REGISTRE DES DÉCISIONS</p><h2 id="history-title">Historique des interventions</h2><p>Tri par ordre d’enregistrement, du plus récent au plus ancien.</p></div><button id="csv" type="button" class="secondary" disabled>Exporter la page (CSV)</button></div>
         <form id="filter-form" class="filters">
           <div><label for="vehicle-filter">Véhicule</label><input type="number" id="vehicle-filter" min="0" step="1" placeholder="Identifiant"></div>
-          <div><label for="status-filter">Statut</label><select id="status-filter"><option value="">Tous les statuts</option><option value="PENDING_HUMAN_APPROVAL">En attente</option><option value="APPROVED">Approuvée</option></select></div>
+          <div><label for="status-filter">Statut</label><select id="status-filter"><option value="">Tous les statuts</option><option value="PENDING_HUMAN_APPROVAL">En attente</option><option value="APPROVED">Approuvée</option><option value="MONITOR">Surveillance</option><option value="DATA_REVIEW">Revue des données</option><option value="REJECTED">Rejetée</option><option value="CANCELLED">Annulée</option><option value="EXPIRED">Expirée</option></select></div>
           <button type="submit" class="primary" id="apply" disabled>Filtrer</button>
           <button type="button" class="secondary" id="clear" disabled>Réinitialiser</button>
         </form>

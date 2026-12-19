@@ -228,3 +228,35 @@ def test_reading_does_not_create_orders(case):
 
     assert before == after == 1
     assert drafts_before == drafts_after == 3
+
+
+def test_rejection_cancellation_and_registry_filters(case):
+    client, _, keys = case
+    assert client.post(f"/gmao-mock/drafts/{keys['first']}/reject").status_code == 403
+    assert (
+        client.post(f"/gmao-mock/drafts/{keys['first']}/reject", headers=HUMAN_HEADERS).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/gmao-mock/drafts/{keys['third']}/cancel",
+            headers={"x-write-token": AGENT_TOKEN},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/gmao-mock/drafts/{keys['second']}/cancel",
+            headers={"x-write-token": AGENT_TOKEN},
+        ).status_code
+        == 409
+    )
+    for status in ("REJECTED", "CANCELLED", "APPROVED"):
+        response = client.get(
+            "/decision-center/decisions", params={"status": status}, headers=HUMAN_HEADERS
+        )
+        assert response.status_code == 200
+        assert response.json()["total"] == 1
+    response = client.get("/gmao-mock/drafts", headers={"x-write-token": AGENT_TOKEN})
+    assert response.status_code == 200
+    assert len(response.json()["items"]) == 3

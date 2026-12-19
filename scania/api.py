@@ -25,10 +25,12 @@ from typing import Literal
 
 import numpy as np
 import pandas as pd
+import psycopg
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from common.settings import get_settings
 from scania import rul
 from scania.data import features
 from scania.decision_center import list_decisions
@@ -279,9 +281,17 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
             "agent_type": "DETERMINISTIC_LANGGRAPH_NO_LLM",
         }
 
+    @app.get("/gmao-mock/drafts", dependencies=[Depends(write_access)])
+    def all_drafts():
+        return {"items": app.state.store.all(datetime.now(UTC))}
+
     @app.get("/gmao-mock/drafts/{key}")
-    def draft_status(key: str):
+    def draft_status(key: str, x_write_token: str | None = Header(default=None)):
         """Read-only status of a draft and of its work order (None before approval)."""
+        token = x_write_token or ""
+        agent = os.environ.get("SCANIA_WRITE_TOKEN", "")
+        if not (agent and secrets.compare_digest(token, agent)):
+            approver_access(token)
         if not DRAFT_KEY.match(key):
             raise HTTPException(404, "Unknown draft")
         try:
@@ -316,6 +326,85 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
             raise HTTPException(500, "Demonstration payload differs from its manifest")
         return json.loads(path.read_text())
 
+    @app.get("/fleet/vehicles")
+    def fleet_vehicles(
+        search: str = Query(default="", max_length=30),
+        limit: int = Query(default=100, ge=1, le=100),
+        offset: int = Query(default=0, ge=0),
+    ):
+        """Operational fleet from TimescaleDB, including development vehicles outside the demo."""
+        try:
+            with psycopg.connect(get_settings().postgres_dsn) as conn:
+                rows = conn.execute(
+                    "SELECT v.vehicle_id, count(r.time_step), min(r.time_step), max(r.time_step) "
+                    "FROM scania_vehicles v LEFT JOIN scania_readouts r USING (vehicle_id) "
+                    "WHERE CAST(v.vehicle_id AS TEXT) LIKE %s "
+                    "GROUP BY v.vehicle_id ORDER BY v.vehicle_id LIMIT %s OFFSET %s",
+                    (f"%{search}%", limit, offset),
+                ).fetchall()
+        except (psycopg.Error, ValueError) as exc:
+            raise HTTPException(503, "Operational fleet unavailable") from exc
+        return {
+            "vehicles": [
+                {
+                    "vehicle_id": vid,
+                    "readouts": count,
+                    "first_time_step": first,
+                    "last_time_step": last,
+                    "source": "operational",
+                }
+                for vid, count, first, last in rows
+            ],
+            "limit": limit,
+            "offset": offset,
+        }
+
+    @app.get("/fleet/vehicles/{vehicle_id}")
+    def fleet_vehicle(vehicle_id: int):
+        try:
+            with psycopg.connect(get_settings().postgres_dsn) as conn:
+                rows = conn.execute(
+                    "SELECT time_step, sensor_values FROM scania_readouts "
+                    "WHERE vehicle_id = %s ORDER BY time_step DESC LIMIT 500",
+                    (vehicle_id,),
+                ).fetchall()
+                risk = conn.execute(
+                    "SELECT time_step, risk_score, threshold, alert, factors, model_name, "
+                    "model_version, scored_at, data_incomplete FROM scania_risk "
+                    "WHERE vehicle_id = %s "
+                    "ORDER BY time_step DESC, scored_at DESC LIMIT 1",
+                    (vehicle_id,),
+                ).fetchone()
+        except (psycopg.Error, ValueError) as exc:
+            raise HTTPException(503, "Operational fleet unavailable") from exc
+        if not rows:
+            raise HTTPException(404, "Vehicle has no ingested readouts")
+        return {
+            "vehicle_id": vehicle_id,
+            "observations": [
+                {"time_step": step, "values": values} for step, values in reversed(rows)
+            ],
+            "latest_score": dict(
+                zip(
+                    (
+                        "time_step",
+                        "risk_score",
+                        "threshold",
+                        "alert",
+                        "factors",
+                        "model_name",
+                        "model_version",
+                        "scored_at",
+                        "data_incomplete",
+                    ),
+                    risk,
+                    strict=True,
+                )
+            )
+            if risk
+            else None,
+        }
+
     @app.get(
         "/decision-center/decisions",
         dependencies=[Depends(approver_access)],
@@ -323,7 +412,16 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
     def decision_history(
         response: Response,
         vehicle_id: int | None = Query(default=None, ge=0),
-        status: Literal["PENDING_HUMAN_APPROVAL", "APPROVED"] | None = None,
+        status: Literal[
+            "MONITOR",
+            "DATA_REVIEW",
+            "PENDING_HUMAN_APPROVAL",
+            "APPROVED",
+            "REJECTED",
+            "CANCELLED",
+            "EXPIRED",
+        ]
+        | None = None,
         limit: int = Query(default=50, ge=1, le=100),
         offset: int = Query(default=0, ge=0),
     ):
@@ -402,11 +500,39 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
         if body.approver is not None and body.approver.strip() != approver:
             raise HTTPException(403, "Declared approver does not match the token")
         try:
-            return app.state.store.approve(key, approver, datetime.now(UTC))
+            latest_step = None
+            if os.environ.get("POSTGRES_PASSWORD"):
+                draft = app.state.store.get(key)["draft"]
+                with psycopg.connect(get_settings().postgres_dsn) as conn:
+                    latest_step = conn.execute(
+                        "SELECT max(time_step) FROM scania_readouts WHERE vehicle_id=%s",
+                        (draft["vehicle_id"],),
+                    ).fetchone()[0]
+            return app.state.store.approve(key, approver, datetime.now(UTC), latest_step)
         except KeyError as e:
             raise HTTPException(404, "Unknown draft") from e
+        except psycopg.Error as e:
+            raise HTTPException(503, "Vehicle state unavailable") from e
         except ValueError as e:
             raise HTTPException(409, str(e)) from e
+
+    @app.post("/gmao-mock/drafts/{key}/reject")
+    def reject(key: str, approver: str = Depends(approver_access)):
+        try:
+            return app.state.store.close(key, "REJECTED")
+        except KeyError as exc:
+            raise HTTPException(404, "Unknown draft") from exc
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/gmao-mock/drafts/{key}/cancel", dependencies=[Depends(write_access)])
+    def cancel(key: str):
+        try:
+            return app.state.store.close(key, "CANCELLED")
+        except KeyError as exc:
+            raise HTTPException(404, "Unknown draft") from exc
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
 
     return app
 
