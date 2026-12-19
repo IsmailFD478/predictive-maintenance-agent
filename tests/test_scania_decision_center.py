@@ -55,23 +55,23 @@ def case(tmp_path, monkeypatch):
 
         store.approve(second, "TEST_APPROVER", datetime.now(UTC))
 
-        yield client, db, {
-            "first": first,
-            "second": second,
-            "third": third,
-        }
+        yield (
+            client,
+            db,
+            {
+                "first": first,
+                "second": second,
+                "third": third,
+            },
+        )
 
 
 def test_history_requires_human_authorization(case):
     client, _, _ = case
 
     assert client.get(BASE).status_code == 403
-    assert client.get(
-        BASE, headers={"x-write-token": "invalid"}
-    ).status_code == 403
-    assert client.get(
-        BASE, headers={"x-write-token": AGENT_TOKEN}
-    ).status_code == 403
+    assert client.get(BASE, headers={"x-write-token": "invalid"}).status_code == 403
+    assert client.get(BASE, headers={"x-write-token": AGENT_TOKEN}).status_code == 403
 
     response = client.get(BASE, headers=HUMAN_HEADERS)
     assert response.status_code == 200
@@ -92,10 +92,7 @@ def test_history_lists_existing_decisions(case):
     statuses = {item["status"] for item in data["items"]}
     assert statuses == {"APPROVED", "PENDING_HUMAN_APPROVAL"}
 
-    assert all(
-        item["score_type"] == "RISK_SCORE_NOT_PROBABILITY"
-        for item in data["items"]
-    )
+    assert all(item["score_type"] == "RISK_SCORE_NOT_PROBABILITY" for item in data["items"])
 
 
 def test_filters_vehicle_and_status(case):
@@ -108,10 +105,7 @@ def test_filters_vehicle_and_status(case):
     )
     assert response.status_code == 200
     assert response.json()["total"] == 2
-    assert all(
-        item["vehicle_id"] == 10
-        for item in response.json()["items"]
-    )
+    assert all(item["vehicle_id"] == 10 for item in response.json()["items"])
 
     response = client.get(
         BASE,
@@ -163,9 +157,7 @@ def test_pagination(case):
 )
 def test_invalid_filters_are_rejected(case, params):
     client, _, _ = case
-    response = client.get(
-        BASE, params=params, headers=HUMAN_HEADERS
-    )
+    response = client.get(BASE, params=params, headers=HUMAN_HEADERS)
     assert response.status_code == 422
 
 
@@ -197,10 +189,13 @@ def test_details_refuse_unauthorized_requests(case):
     client, _, keys = case
 
     assert client.get(f"{BASE}/{keys['first']}").status_code == 403
-    assert client.get(
-        f"{BASE}/{keys['first']}",
-        headers={"x-write-token": AGENT_TOKEN},
-    ).status_code == 403
+    assert (
+        client.get(
+            f"{BASE}/{keys['first']}",
+            headers={"x-write-token": AGENT_TOKEN},
+        ).status_code
+        == 403
+    )
 
 
 def test_unknown_decisions_return_404(case):
@@ -219,9 +214,7 @@ def test_reading_does_not_create_orders(case):
 
     with sqlite3.connect(db) as conn:
         before = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
-        drafts_before = conn.execute(
-            "SELECT COUNT(*) FROM drafts"
-        ).fetchone()[0]
+        drafts_before = conn.execute("SELECT COUNT(*) FROM drafts").fetchone()[0]
 
     client.get(BASE, headers=HUMAN_HEADERS)
     client.get(
@@ -231,9 +224,7 @@ def test_reading_does_not_create_orders(case):
 
     with sqlite3.connect(db) as conn:
         after = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
-        drafts_after = conn.execute(
-            "SELECT COUNT(*) FROM drafts"
-        ).fetchone()[0]
+        drafts_after = conn.execute("SELECT COUNT(*) FROM drafts").fetchone()[0]
 
     assert before == after == 1
     assert drafts_before == drafts_after == 3

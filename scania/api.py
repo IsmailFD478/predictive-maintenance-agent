@@ -316,7 +316,6 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
             raise HTTPException(500, "Demonstration payload differs from its manifest")
         return json.loads(path.read_text())
 
-
     @app.get(
         "/decision-center/decisions",
         dependencies=[Depends(approver_access)],
