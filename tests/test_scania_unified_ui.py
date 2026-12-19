@@ -22,7 +22,7 @@ def test_single_page_contains_both_workflows(tmp_path):
         assert 'id="decision-rows"' in page.text
         assert 'id="btn-approve"' in page.text
         assert 'id="csv"' in page.text
-        assert '<iframe' not in page.text.lower()
+        assert "<iframe" not in page.text.lower()
         assert 'type="password"' in page.text
         assert 'src="/decision-center/app.js"' in page.text
         assert 'src="/decision-center/unified.js"' in page.text
@@ -48,8 +48,8 @@ def test_unified_navigation_preserves_roles_and_scopes_styles():
         assert forbidden not in js
     assert 'document.getElementById("disconnect")' in js
     assert '"agent-token", "approver-token"' in js
-    assert '#suite-decisions .metrics' in css
-    assert '#suite-decisions .card' in css
+    assert "#suite-decisions .metrics" in css
+    assert "#suite-decisions .card" in css
     assert "#suite-decisions table" in css
     assert "#suite-decisions" in css
     assert 'data-suite-target="analysis"' in html

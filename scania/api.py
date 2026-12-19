@@ -29,6 +29,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from scania import rul
 from scania.data import features
 from scania.decision_center import list_decisions
 from scania.explain import explain
@@ -212,6 +213,7 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
         app.state.demo = Path(
             demo_dir or os.environ.get("SCANIA_DEMO_DIR", "data/processed/scania-demo")
         )
+        app.state.rul = rul.load()
         yield
 
     app = FastAPI(title="SCANIA Component X — research prototype", lifespan=lifespan)
@@ -252,6 +254,13 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
             "model_status": "RESEARCH_ONLY",
             "gmao": "LOCAL_TEST_MOCK",
         }
+
+    @app.post("/rul")
+    def remaining(req: PredictRequest):
+        try:
+            return rul.estimate(req.observations, app.state.rul)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
 
     @app.post("/predict")
     def prediction(req: PredictRequest):
@@ -306,7 +315,6 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
         if file_sha256(path) != known[vehicle_id]["payload_sha256"]:
             raise HTTPException(500, "Demonstration payload differs from its manifest")
         return json.loads(path.read_text())
-
 
     @app.get(
         "/decision-center/decisions",
