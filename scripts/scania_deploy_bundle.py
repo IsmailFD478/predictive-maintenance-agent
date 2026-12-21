@@ -51,7 +51,7 @@ PINNED = {
 }
 
 
-def install_bundle(root: Path, bundle: Path) -> int:
+def install_bundle(root: Path, bundle: Path, *, verify_only: bool = False) -> int:
     root = root.resolve()
 
     with ZipFile(bundle) as archive:
@@ -71,6 +71,8 @@ def install_bundle(root: Path, bundle: Path) -> int:
             raise ValueError("Oversized deployment bundle")
 
         def verified(name, algorithm, expected):
+            if name not in entries:
+                raise ValueError(f"Missing deployment bundle entry: {name}")
             data = archive.read(entries[name])
             if hashlib.new(algorithm, data).hexdigest() != expected:
                 raise ValueError(f"Checksum mismatch: {name}")
@@ -110,6 +112,9 @@ def install_bundle(root: Path, bundle: Path) -> int:
                 raise FileExistsError(f"Refusing to overwrite: {path}")
         else:
             pending.append((path, data))
+
+    if verify_only:
+        return len(pending)
 
     for path, data in pending:
         path.parent.mkdir(parents=True, exist_ok=True)

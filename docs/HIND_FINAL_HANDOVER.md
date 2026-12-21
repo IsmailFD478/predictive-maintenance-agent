@@ -18,6 +18,13 @@ Le ZIP C1 existant est `C:\Users\hindh\Desktop\SCANIA_DEPLOYMENT_INPUTS.zip` (64
 
 ## Actions restantes attribuées
 
+Le nouvel installateur graphique Windows est décrit dans
+`SCANIA_INSTALLER_WINDOWS.md`. Sa recette C1 locale sur la branche
+d'intégration a vérifié les huit services, les 6/46/46 données et scores,
+le parcours de proposition et d'approbation, l'arrêt, le redémarrage et la
+réinstallation avec volumes conservés. Le ZIP RUL authentique reste absent
+de ce poste ; sa validation combinée revient à l'équipe qui possède ce ZIP.
+
 - **Asmaa** fournit les artefacts RUL authentiques et confirme leurs empreintes.
 - **Ismail et Asmaa** valident la version combinée en Docker sur la PR #13, notamment RUL, C1, agent, GMAO et persistance. Ils vérifient la CI sur le commit final et les revues requises.
 - **Ismail** coordonne l'adresse du professeur, les conditions de distribution, le partage privé, la fusion de la PR #12 et de la PR #13 selon les règles du dépôt, puis la CI de `main` et l'autorisation du tag `v1.0.0`.
