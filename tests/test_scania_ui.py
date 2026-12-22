@@ -115,7 +115,11 @@ def test_ui_hides_empty_panels_and_keeps_context_apart():
     html = (STATIC / "ui.html").read_text(encoding="utf-8")
     js = (STATIC / "app.js").read_text(encoding="utf-8")
     assert "[hidden] { display: none !important; }" in css
-    for panel in ('id="history" hidden', 'id="score-box" hidden', 'id="context-card" data-empty="true" hidden'):
+    for panel in (
+        'id="history" hidden',
+        'id="score-box" hidden',
+        'id="context-card" data-empty="true" hidden',
+    ):
         assert panel in html
     # The known outcome of a demo vehicle is shown only after the analysis.
     assert js.index('$("c-label").textContent') > js.index("async function score()")
