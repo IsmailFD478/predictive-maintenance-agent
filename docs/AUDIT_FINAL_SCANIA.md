@@ -28,6 +28,12 @@
 
 Aucun secret n'a été trouvé dans les fichiers livrés ni dans les captures.
 
+## Installateur
+
+La nouvelle interface (`7fab40f`) conserve les contrôles d'intégrité, le projet Compose, l'absence de suppression de volumes et les options de ligne de commande. Le lanceur annonce désormais ses neuf étapes ; aucune de ses vérifications n'a changé. Les étapes 3 à 9 n'ont pas pu être exécutées ici, faute de paquet.
+
+Les 4 commits de `asmaa/rul-scania` absents de l'intégration correspondent à une version antérieure du module RUL, reprise ensuite dans la PR 12. Ils n'ont pas été fusionnés.
+
 ## Ce que l'audit n'a pas pu vérifier
 
 Sans le paquet privé, l'API refuse de démarrer, ce qui est le comportement prévu. Les points suivants n'ont donc pas été rejoués : scores C1, SHAP, RUL, parcours de proposition et d'approbation dans l'interface, Decision Center rempli, Grafana après replay, installation complète et persistance. Leurs preuves restent celles des recettes des 17, 19 et 21 décembre.

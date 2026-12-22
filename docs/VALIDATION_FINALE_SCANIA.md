@@ -1,33 +1,52 @@
-# Validation de bout en bout
+# Validation finale SCANIA
+
+**État : incomplète.** La recette C1 + RUL + stabilisation et l'installation Windows avec la nouvelle interface n'ont pas été exécutées.
 
 Chaque campagne vaut pour son commit et son environnement. Les totaux ne s'additionnent pas.
 
-## Campagne du 22 décembre 2026, commit `1d271fd`, Linux, sans paquet privé
+## Campagne du 22 décembre 2026, Linux, sans paquet privé
+
+Tests unitaires et installateur : `7fab40f`. Autres lignes : `1d271fd`.
 
 | Contrôle | Commande | Résultat |
 |---|---|---|
-| Tests unitaires | `pytest -q -ra` | 295 réussis, 2 ignorés, 10 désélectionnés, **1 échec** : `test_detectors_rank_degraded_windows_higher[autoencoder]`, PyTorch absent |
+| Tests unitaires | `pytest -q -ra` | 312 réussis, 2 ignorés, 10 désélectionnés, **1 échec** : `test_detectors_rank_degraded_windows_higher[autoencoder]`, PyTorch absent |
 | Tests d'intégration | `pytest -m integration` | 8 réussis, 2 ignorés (aucun modèle, aucun jeu de démonstration) |
 | Tests métier ciblés | 9 fichiers `test_scania_*` | 33 réussis (inclus dans les tests unitaires) |
 | Style | `ruff check .`, `ruff format --check .` | Réussi |
 | Image Docker | Dockerfile, sans PyTorch, base prise sur Docker Hub | Construite |
 | Services | Compose | Mosquitto, TimescaleDB, Grafana, MLflow et ingestion sains ; `db-init` terminé avec le code 0 |
 | API sans modèle | Compose | Arrêt au démarrage, `selection.json` absent : comportement attendu |
-| Installateur | Interface tkinter réelle, sous Linux | Prérequis acceptés, archive invalide refusée |
+| Créneaux libérés | Même test d'intégration sur TimescaleDB, code `d0c5e3e` puis `1d271fd` | Échec avant, réussite après |
+| Installateur, tests | `pytest tests/test_scania_installer.py` avec écran | 21 réussis |
+| Installateur, exécution | Programme réel sous Linux | Prérequis acceptés, archive étrangère refusée, 3 services réels lus dans Docker, arrêt sans suppression, interruption expliquée à l'étape 2 faute de modèle |
+| Exécutable | PyInstaller 6.17.0, sous Linux | Construit et ouvert (code 0). Version Windows non construite |
 | Interface | Fichiers servis sans API | Deux écrans affichés sans erreur JavaScript, aucune donnée |
 
 ## Recette C1 + RUL + stabilisation
 
 **Non exécutée.** Cause : le paquet `SCANIA_DEPLOYMENT_INPUTS_RUL.zip` (SHA-256 attendu `ff01b4a1d675a4d122bf82cf5ca16f2f7b98ccfa69acb501fbce1bb8dd19ab3f`) n'a pas été fourni.
 
-Pour la réaliser sur un poste qui possède le paquet :
+Pour la réaliser sur le poste Windows, Docker Desktop démarré, depuis le dépôt :
 
 ```powershell
 uv sync --frozen
-uv run --frozen python -m scripts.scania_deploy --bundle C:\chemin\SCANIA_DEPLOYMENT_INPUTS_RUL.zip --vehicles 6 --project scania-deployment-final-integrated
+uv run --frozen python -m scripts.scania_installer_capture --bundle C:\chemin\SCANIA_DEPLOYMENT_INPUTS_RUL.zip
 ```
 
+Cette commande ouvre l'installateur, réalise l'installation réelle et enregistre une capture par étape dans `artifacts/captures-installateur`.
+
 Critères de réussite : huit services sains, `sha256_verified` vrai, 6 véhicules, 46 relevés, 46 scores, `/rul` disponible, refus 403 avec le jeton de l'agent, un seul ordre après deux approbations, comptages et ordre inchangés après arrêt et redémarrage.
+
+## Scénarios métier
+
+| Scénario | Preuve disponible | Rejoué avec C1 sur la version finale |
+|---|---|---|
+| Surveillance, données insuffisantes | Tests unitaires | Non |
+| Proposition refusée, annulée, expirée, obsolète | Tests unitaires | Non |
+| Approbation répétée et concurrente | Tests, recette isolée du 19/12 (8 approbations, 1 ordre) | Non |
+| Créneau libéré | Test sur TimescaleDB réel, 22/12 | Non |
+| Persistance après redémarrage | Recette Windows du 21/12, `f897417` | Non |
 
 ## Historique
 

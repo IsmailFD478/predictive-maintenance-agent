@@ -3,14 +3,15 @@
 Les vérifications logicielles répondent à deux questions. Le score enregistré est-il identique à celui du modèle chargé directement ? Le parcours métier résiste-t-il aux requêtes répétées, aux droits insuffisants et aux interruptions ? Les tests unitaires examinent les règles une par une ; les recettes Docker observent les services et les bases en fonctionnement. Aucune de ces vérifications ne mesure la qualité prédictive de C1, traitée à la section~\ref{sec:resultats}.
 
 \subsection{Campagne du 22 décembre sur la version auditée}
-L'audit final a été mené sur le commit \code{1d271fd}, dans un environnement Linux où le paquet privé (modèle C1 et relevés de démonstration) n'était pas disponible. Cette contrainte délimite ce qui a pu être vérifié (tableau~\ref{tab:audit} et figure~\ref{fig:integration}).
+L'audit final a porté sur le commit \code{1d271fd}, puis sur \code{7fab40f}, qui n'ajoute que le nouvel installateur. Il s'est déroulé dans un environnement Linux sans le paquet privé (modèle C1 et relevés de démonstration). Cette contrainte délimite ce qui a pu être vérifié (tableau~\ref{tab:audit} et figure~\ref{fig:integration}).
 
-\begin{tableau}{Vérifications exécutées le 22 décembre 2026 sur \code{1d271fd}}{Vérifications exécutées le 22 décembre 2026 sur \code{1d271fd}}{tab:audit}
+\begin{tableau}{Vérifications exécutées le 22 décembre 2026}{Vérifications exécutées le 22 décembre 2026. Tests unitaires et installateur : \code{7fab40f}. Autres lignes : \code{1d271fd}}{tab:audit}
 \begin{tabularx}{\textwidth}{P{4.4cm}P{3.5cm}Y}
 \tete\h{Vérification} & \h{Résultat} & \h{Précision}\\
-Tests unitaires & 295 réussis, 2 ignorés, 1 en échec & L'échec vient de la bibliothèque PyTorch, non installable dans cet environnement. Il concerne la chaîne synthétique historique\\
+Tests unitaires & 312 réussis, 2 ignorés, 1 en échec & L'échec vient de la bibliothèque PyTorch, non installable dans cet environnement. Il concerne la chaîne synthétique historique\\
 Tests d'intégration & 8 réussis, 2 ignorés & Mosquitto, TimescaleDB, MLflow et ingestion réels. Les 2 tests ignorés exigent un modèle ou le jeu de démonstration\\
 Tests ciblés & 33 réussis & Registre, transitions, reprise, créneaux, installateur (sous-ensemble des tests unitaires)\\
+Installateur & 21 tests réussis, quatre écrans exécutés & Prérequis, refus d'une archive étrangère, état de trois services réels, erreur expliquée. Exécutable construit et ouvert sous Linux\\
 Services Docker sans modèle & 5 services sains, initialisation terminée & Image construite sans PyTorch\\
 API sans modèle C1 & Démarrage refusé & Comportement attendu : aucun modèle de secours\\
 Style et format & Réussi & Ruff sur l'ensemble du dépôt\\
@@ -36,7 +37,7 @@ Installateur \code{f897417}, Windows~11, 21~déc. & 8 services, 46 relevés, 46 
 \end{tableau}
 
 \begin{retenir}[Ce qui n'est pas encore vérifié]
-La version qui réunit C1, la RUL et la stabilisation est couverte par les tests automatisés, mais son déploiement complet avec le paquet RUL authentique n'a pas été recetté. La correction du 22 décembre n'a pas non plus été rejouée avec le modèle C1.
+La version qui réunit C1, la RUL et la stabilisation est couverte par les tests automatisés, mais son déploiement complet avec le paquet RUL authentique n'a pas été recetté. La correction du 22 décembre n'a pas non plus été rejouée avec le modèle C1, et le nouvel installateur n'a pas encore réalisé d'installation complète sous Windows.
 \end{retenir}
 
 \subsection{Intégration continue}
@@ -66,7 +67,7 @@ C1 classe les véhicules nettement mieux que le hasard, et l'intervalle de confi
 \subsection{Quel volume d'alertes accepter ?}
 Le seuil n'est pas une propriété du modèle : il traduit la charge que l'atelier accepte. La figure~\ref{fig:operation} montre ce compromis sur les données de développement. Examiner 5~\% du parc permet de retrouver 33~\% des réparations avec une précision de 17~\% ; à 20~\%, on en retrouve 68~\%, avec une précision de 9~\%.
 
-\schema[0.80\textwidth]{fig_operation.pdf}{Précision et rappel pour plusieurs parts de véhicules signalés (étiquettes de C1), prédictions hors pli de développement}{Précision et rappel pour plusieurs parts de véhicules signalés (étiquettes de C1), prédictions hors pli de développement. Seuls les points marqués ont été calculés ; les pointillés les relient pour la lecture~\cite{protocole}.}{fig:operation}
+\schema[0.80\textwidth]{fig_operation.pdf}{Précision et rappel pour plusieurs parts de véhicules signalés}{Précision et rappel pour plusieurs parts de véhicules signalés (étiquettes de C1), prédictions hors pli de développement. Seuls les points marqués ont été calculés ; les pointillés les relient pour la lecture~\cite{protocole}.}{fig:operation}
 
 \subsection{Le score suit-il l'approche de la réparation ?}
 Sur le développement, le score médian augmente à mesure que la réparation approche (figure~\ref{fig:distance}). Il est déjà élevé entre 48 et 96 pas, alors que ces véhicules comptent comme négatifs. Une partie des fausses alertes est donc une alerte précoce au regard de la définition choisie.

@@ -1,6 +1,13 @@
 # Modifications apportées au rapport
 
-Rapport d'origine conservé : `docs/rapport_premium/original/Rapport_SCANIA_final.pdf` (19 pages). Nouvelle version : `docs/rapport_premium/Rapport_SCANIA_final_premium.pdf` (41 pages).
+Rapport d'origine conservé : `docs/rapport_premium/original/Rapport_SCANIA_final.pdf` (19 pages). Nouvelle version : `docs/rapport_premium/Rapport_SCANIA_FINAL_SOUTENANCE.pdf`.
+
+## Version de soutenance
+
+- Capture de l'ancienne interface (17 décembre) retirée du rapport.
+- Section installateur réécrite autour de la nouvelle interface. Le refus d'une archive étrangère passe dans la section sécurité.
+- Preuve avant et après de la correction des créneaux, tests actualisés, synthèse visuelle de la valeur.
+- Restent à remplacer, dès que le paquet sera disponible : figures 8 et 10 (interface et registre sans données), Grafana du 17 décembre et capture d'installation réussie sous Windows.
 
 ## Structure
 
@@ -11,7 +18,7 @@ Rapport d'origine conservé : `docs/rapport_premium/original/Rapport_SCANIA_fina
 ## Contenu
 
 - Huit schémas vectoriels redessinés à partir du code. Sept figures scientifiques générées depuis les JSON gelés par `figures/build_charts.py`.
-- Captures du 22 décembre. Les deux captures du 17 décembre restent, avec leur date : l'analyse en annexe, Grafana dans le corps car le tableau n'a pas changé.
+- Captures du 22 décembre. Seule celle de Grafana date du 17 décembre : le tableau n'a pas changé depuis.
 - Nouvelle campagne de tests, séparée des campagnes antérieures.
 - Défaut des créneaux, sa correction, et la règle d'une proposition par épisode.
 - Tableau qui distingue valeur démontrée et bénéfices potentiels, sans gain chiffré.

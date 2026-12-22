@@ -11,7 +11,7 @@ Le tableau~\ref{tab:jalons} reconstitue le déroulement à partir des dates du d
 18 & Parcours métier & Refonte de l'interface et \textit{Decision Center}\\
 19 & Fiabilisation & Lanceur, stabilisation, étude RUL et intégration des branches\\
 21 & Installation & Installateur graphique Windows et recette de persistance\\
-22 & Audit final & Vérifications sur la version auditée, correction des créneaux, présent rapport\\
+22 & Audit final & Vérifications sur la version auditée, correction des créneaux, refonte de l'installateur, présent rapport\\
 \end{tabularx}
 \end{tableau}
 
@@ -39,21 +39,21 @@ Le travail de Hind HILAL part d'une chaîne qui savait calculer un score et pré
 \etape{Problème initial}{L'analyse, la proposition et la validation se trouvaient dans une page technique, sans fil conducteur ni accès à l'historique.}
 \etape{Solution apportée}{Une page unique guide la personne en cinq étapes, avec une navigation vers les décisions enregistrées.}
 \etape{Implémentation}{Refonte de \code{ui.html}, styles et scripts séparés, sans ressource externe. Les routes et les droits existants sont réutilisés, sans modifier le modèle.}
-\etape{Validation}{Tests de l'interface unifiée et du parcours, contrôle des en-têtes de sécurité et de l'absence de stockage des jetons.}
+\etape{Validation}{Tests de l'interface unifiée et du parcours, contrôle des en-têtes de sécurité et de l'absence de stockage des jetons (figure~\ref{fig:ui}).}
 \etape{Valeur ajoutée}{Un responsable suit une décision de bout en bout sans changer d'outil.}
 \end{contrib}
 \begin{contrib}{Decision Center : registre et traçabilité}{013a423, 79c9cc9}
 \etape{Problème initial}{Dans l'interface, une décision enregistrée ne pouvait être relue qu'à partir de son identifiant.}
 \etape{Solution apportée}{Un registre filtrable et paginé, une fiche par dossier et un export CSV de la page affichée.}
 \etape{Implémentation}{Module \code{decision\_center.py} en lecture seule, statut calculé en SQL, deux routes protégées par le jeton d'approbateur, sept statuts métier.}
-\etape{Validation}{Quatorze tests : droits, filtres, pagination, paramètres invalides, fiche, absence d'écriture pendant la consultation.}
+\etape{Validation}{Quatorze tests : droits, filtres, pagination, paramètres invalides, fiche, absence d'écriture pendant la consultation (figures~\ref{fig:dc} et~\ref{fig:dcui}).}
 \etape{Valeur ajoutée}{Chaque ordre peut être relié à son score, à son motif, à la personne qui l'a approuvé et à la date.}
 \end{contrib}
 \begin{contrib}{Transitions métier fiables}{79c9cc9, 7bdab00}
 \etape{Problème initial}{Une proposition pouvait être approuvée après l'arrivée d'un nouveau relevé ou l'expiration de son créneau, et deux dossiers pouvaient viser la même inspection.}
 \etape{Solution apportée}{Refus des propositions obsolètes ou expirées, rejet et annulation, déduplication, contrôle de capacité.}
 \etape{Implémentation}{Contrôles et création de l'ordre dans une même transaction SQLite \code{BEGIN IMMEDIATE} ; répétition d'une approbation renvoyant l'ordre existant.}
-\etape{Validation}{Tests de concurrence, de capacité et de transitions ; recette isolée avec huit approbations simultanées et un seul ordre.}
+\etape{Validation}{Tests de concurrence, de capacité et de transitions ; recette isolée avec huit approbations simultanées et un seul ordre (figures~\ref{fig:securite} et~\ref{fig:metier}).}
 \etape{Valeur ajoutée}{Une erreur de manipulation ou un double clic ne produit pas d'intervention en double.}
 \end{contrib}
 \begin{contrib}{Réconciliation et parc réel}{79c9cc9}
@@ -67,21 +67,21 @@ Le travail de Hind HILAL part d'une chaîne qui savait calculer un score et pré
 \etape{Problème initial}{L'installation demandait de nombreuses commandes, et une reprise dupliquait des relevés ou utilisait une image périmée.}
 \etape{Solution apportée}{Un lanceur unique, qui peut être relancé sans effet indésirable.}
 \etape{Implémentation}{Vérification SHA-256 du paquet, secrets générés localement, garde mémoire, image étiquetée par la révision, replay des seuls relevés absents.}
-\etape{Validation}{Tests de reprise et de renouvellement d'image ; recette Docker avec huit services, 46 relevés et 46 scores.}
+\etape{Validation}{Tests de reprise et de renouvellement d'image ; recette Docker avec huit services, 46 relevés et 46 scores (figure~\ref{fig:deploiement}, tableau~\ref{tab:campagnes}).}
 \etape{Valeur ajoutée}{La même version peut être installée sur un autre poste et reprise après une coupure.}
 \end{contrib}
-\begin{contrib}{Installateur Windows}{f897417}
+\begin{contrib}{Installateur Windows}{f897417, 7fab40f}
 \etape{Problème initial}{Le lanceur restait réservé à une personne à l'aise avec la ligne de commande.}
-\etape{Solution apportée}{Une application graphique qui vérifie, installe, arrête et redémarre.}
-\etape{Implémentation}{Interface tkinter, contrôle avant écriture, exécutable produit par la CI, aucune donnée privée embarquée.}
-\etape{Validation}{Tests de l'installateur ; recette du 21 décembre sous Windows~11 avec conservation des relevés, des scores et de l'ordre approuvé.}
+\etape{Solution apportée}{Une application graphique qui vérifie, installe, arrête et redémarre. Hind HILAL en a ensuite défini la refonte : parcours par étapes, progression réelle, messages en français et état des services.}
+\etape{Implémentation}{Interface tkinter séparée des contrôles, étapes annoncées par le lanceur, exécutable produit par la CI, aucune donnée privée embarquée. Le code de la refonte a été écrit avec l'assistance de Claude Code.}
+\etape{Validation}{Première version : recette du 21 décembre sous Windows~11, avec conservation des relevés, des scores et de l'ordre approuvé. Refonte : 21 tests et exécution sous Linux ; installation complète sous Windows à rejouer (figures~\ref{fig:refus}, \ref{fig:installateur}, \ref{fig:instservices} et~\ref{fig:insterreur}).}
 \etape{Valeur ajoutée}{Une démonstration peut être préparée sans connaître Docker en détail.}
 \end{contrib}
 \begin{contrib}{Consolidation et transfert}{7fa152e, b150bf2}
 \etape{Problème initial}{La stabilisation, la RUL et le déploiement évoluaient sur des branches séparées.}
 \etape{Solution apportée}{Une branche d'intégration et un document de transfert.}
 \etape{Implémentation}{Fusion des travaux, journal d'acceptation qui sépare les résultats historiques des résultats actuels.}
-\etape{Validation}{CI réussie sur l'intégration, 291 tests réussis localement le 19 décembre.}
+\etape{Validation}{CI réussie sur l'intégration, 291 tests réussis localement le 19 décembre (figure~\ref{fig:ci}).}
 \etape{Valeur ajoutée}{L'équipe sait ce qui est prouvé, ce qui manque et qui peut le fournir.}
 \end{contrib}
 
@@ -97,7 +97,7 @@ Ismail FAIDA a posé l'infrastructure (Mosquitto, TimescaleDB, Grafana, MLflow),
 \caption{Synthèse des contributions vérifiées}\label{tab:contrib}
 \begin{tabularx}{\textwidth}{P{1.65cm}P{2.35cm}YP{2.9cm}P{3.0cm}P{2.15cm}}
 \tete\h{Membre} & \h{Responsabilité} & \h{Contributions techniques} & \h{Livrables} & \h{Preuves} & \h{Impact}\\
-\textbf{Hind HILAL} & Industrialisation, expérience utilisateur, fiabilité opérationnelle & Refonte web, \textit{Decision Center}, transitions métier, déduplication, réconciliation, lanceur, installateur Windows, consolidation & Interface \code{/ui}, registre, \code{scania\_deploy.py}, \code{scania\_installer.py}, guides de déploiement et de transfert & PR 4, 7, 10, 11 et 13 ; commits \code{013a423}, \code{07d1297}, \code{317bedf}, \code{7bdab00}, \code{f897417} ; tests du registre, des transitions et de l'installateur & Décisions retrouvables, ordres uniques, installation reproductible\\
+\textbf{Hind HILAL} & Industrialisation, expérience utilisateur, fiabilité opérationnelle & Refonte web, \textit{Decision Center}, transitions métier, déduplication, réconciliation, lanceur, installateur Windows, consolidation & Interface \code{/ui}, registre, \code{scania\_deploy.py}, \code{scania\_installer.py}, guides de déploiement et de transfert & PR 4, 7, 10, 11 et 13 ; commits \code{013a423}, \code{07d1297}, \code{317bedf}, \code{7bdab00}, \code{f897417}, \code{7fab40f} ; tests du registre, des transitions et de l'installateur & Décisions retrouvables, ordres uniques, installation reproductible\\
 \textbf{Asmaa EL~RHERARI} & Données, modèles, validation scientifique & Audit des données, cible, protocoles, comparaison des modèles, C1, évaluation unique, première API avec agent et GMAO, étude RUL & Modèle C1 gelé, rapports de qualité et d'évaluation, protocoles, module RUL & PR 3, 8 et 12 ; gel \code{621ee14} ; rapport d'évaluation finale & Résultat scientifique traçable et limites connues\\
 \textbf{Ismail FAIDA} & Infrastructure, ingestion, chaîne commune & Compose, MQTT, schéma SQL, ingestion, chaîne synthétique, scoreur, SHAP, service agent, replay, Grafana, CI & Chaîne Docker complète, tableau Grafana, calendrier de l'atelier & Commits \code{da3b72b}, \code{6ddb98c}, \code{5a0084d} ; replay de 922 relevés & Une chaîne unique, du relevé à la proposition\\
 \end{tabularx}
@@ -106,6 +106,10 @@ Ismail FAIDA a posé l'infrastructure (Mosquitto, TimescaleDB, Grafana, MLflow),
 \section{Valeur ajoutée et potentiel industriel}
 \subsection{Une plateforme d'aide à la décision}
 L'intérêt du projet ne tient pas au seul modèle. Il réunit dans un même parcours la donnée, le score, son explication, une proposition réaliste, la décision d'une personne et sa trace. Il vise ainsi à aider l'atelier à ordonner ses inspections, à repérer plus tôt certains véhicules et à mieux préparer une intervention.
+
+La figure~\ref{fig:valeur} part des besoins du responsable de maintenance et indique, pour chacun, la réponse apportée, les domaines mobilisés et ce qui a été constaté.
+
+\schema{arch9_valeur.pdf}{Des besoins du responsable aux preuves du projet}{Des besoins du responsable aux preuves du projet. Résultats issus des recettes du 17 au 21 décembre et de l'évaluation unique~\cite{depot}.}{fig:valeur}
 
 \subsection{Ce qui est démontré, ce qui reste à mesurer}
 Le tableau~\ref{tab:valeur} sépare les résultats obtenus des bénéfices espérés.
@@ -133,7 +137,7 @@ L'application traduit cette limite dans son fonctionnement. Elle montre le score
 
 Quatre suites paraissent prioritaires :
 \begin{enumerate}
-\item \textbf{Recetter la version réunie}, avec C1, la RUL et la stabilisation, à partir des paquets authentiques et sur la révision remise.
+\item \textbf{Recetter la version réunie}, avec C1, la RUL et la stabilisation, à partir des paquets authentiques sur la révision remise et avec le nouvel installateur sous Windows.
 \item \textbf{Évaluer C1 en suivi continu} sur une population nouvelle, afin de mesurer les alertes répétées et le délai utile, puis choisir un seuil avec l'atelier.
 \item \textbf{Étudier le rôle de l'âge} et calibrer le score, pour distinguer l'usure générale d'un signal propre au composant.
 \item \textbf{Préparer le raccordement à une GMAO réelle}, en définissant les rôles, la révocation des accès et la conservation des décisions.

@@ -7,15 +7,16 @@
 
 \paragraph{Avec l'installateur graphique.}
 \begin{enumerate}
-\item Ouvrir \code{SCANIA-Installer.exe}, choisir le dossier du dépôt puis le paquet.
-\item Cliquer sur \enquote{Vérifier prérequis}, puis sur \enquote{Vérifier package}.
-\item Cliquer sur \enquote{Installer / réinstaller} et attendre la fin des contrôles.
-\item Ouvrir SCANIA, Grafana ou MLflow avec les boutons prévus.
+\item Ouvrir \code{SCANIA-Installer.exe} et choisir le dossier du dépôt.
+\item Attendre que les six contrôles des prérequis soient verts, puis continuer.
+\item Choisir le paquet, cliquer sur \enquote{Vérifier l'authenticité}, puis sur \enquote{Continuer}.
+\item Cliquer sur \enquote{Lancer l'installation} et suivre les neuf étapes.
+\item Contrôler les huit services, puis ouvrir SCANIA, Grafana ou MLflow depuis l'écran final.
 \end{enumerate}
 
 \paragraph{En ligne de commande (PowerShell).} Remplacer le chemin du paquet, puis comparer l'empreinte affichée à celle communiquée par l'équipe avant de poursuivre.
 \lstinputlisting{installation.ps1}
-Le message \code{SCANIA\_DEPLOYMENT\_READY} indique que les services répondent et que les comptages sont complets. La branche indiquée correspond à la révision \code{f897417} ; la correction des créneaux (\code{1d271fd}) s'y ajoutera après fusion.
+Le message \code{SCANIA\_DEPLOYMENT\_READY} indique que les services répondent et que les comptages sont complets. La branche indiquée correspond à la révision \code{f897417} ; la correction des créneaux (\code{1d271fd}) et le nouvel installateur (\code{7fab40f}) s'y ajouteront après fusion.
 
 \section{Services et ports}
 \begin{tableau}[H]{Services permanents et ports ouverts sur le poste (\code{127.0.0.1})}{Services permanents et ports ouverts sur le poste (\code{127.0.0.1})}{tab:ports}
@@ -114,11 +115,11 @@ Paquet vérifié avant écriture & Archive invalide refusée, fichiers conservé
 \end{tableau}
 
 \capture[0.95\textwidth]{07_validation/07_03_tests_stabilisation.png}{Tests métier exécutés sur le commit \code{1d271fd}}{Tests métier exécutés sur le commit \code{1d271fd}, capture du 22 décembre 2026.}{fig:metier}
-\capture[0.95\textwidth]{07_validation/07_01_tests_unitaires.png}{Suite complète des tests unitaires, même environnement}{Suite complète des tests unitaires, même environnement. L'unique échec vient de l'absence de PyTorch.}{fig:pytest}
+\capture[0.95\textwidth]{07_validation/07_01_tests_unitaires.png}{Suite complète des tests unitaires}{Suite complète des tests unitaires sur \code{7fab40f}. L'unique échec vient de l'absence de PyTorch.}{fig:pytest}
 
 \section{Captures complémentaires}
-\capture[0.70\textwidth]{02_prediction/02_01_analyse_29151_archive_17dec.png}{Archive du 17 décembre 2026 : analyse du véhicule 29151 avec le modèle C1, dans l'interface antérieure à la refonte}{Archive du 17 décembre 2026 : analyse du véhicule 29151 avec le modèle C1, dans l'interface antérieure à la refonte. Ce véhicule a servi à l'entraînement~\cite{recettewin}.}{fig:archive}
-\capture[0.72\textwidth]{06_deployment/06_02_installateur_prerequis.png}{Installateur : contrôle des prérequis réussi, 22 décembre 2026, exécution sous Linux}{Installateur : contrôle des prérequis réussi, 22 décembre 2026, exécution sous Linux.}{fig:prerequis}
+\capture[0.84\textwidth]{06_deployment/06_06_installateur_services_partiels.png}{Installateur : état des services lu dans Docker}{Installateur : état des services lu dans Docker. Trois services seulement avaient été démarrés pour cet essai, sans modèle C1, le 22 décembre 2026.}{fig:instservices}
+\capture[0.84\textwidth]{06_deployment/06_07_installateur_erreur_expliquee.png}{Installateur : interruption réelle et message d'erreur}{Installateur : interruption réelle à la deuxième étape, faute du modèle C1, le 22 décembre 2026.}{fig:insterreur}
 \capture[0.86\textwidth]{06_deployment/06_04_services_docker.png}{Services Docker démarrés sans le modèle C1, 22 décembre 2026}{Services Docker démarrés sans le modèle C1, 22 décembre 2026. L'API s'est arrêtée volontairement, faute de sélection de modèle.}{fig:docker}
 \capture[0.86\textwidth]{07_validation/07_04_github_actions.png}{Dernières exécutions de l'intégration continue, lues par l'API de GitHub le 22 décembre 2026}{Dernières exécutions de l'intégration continue, lues par l'API de GitHub le 22 décembre 2026.}{fig:ci}
 
@@ -137,6 +138,7 @@ Paquet vérifié avant écriture & Archive invalide refusée, fichiers conservé
 \code{f897417} & 21 & Installateur Windows\\
 \code{9a2b52b} & 19 & Branche principale\\
 \code{1d271fd} & 22 & Version auditée : intégration, branche principale et correction des créneaux\\
+\code{7fab40f} & 22 & Nouvel installateur : étapes, progression réelle, état des services\\
 \end{tabularx}
 \end{tableau}
 

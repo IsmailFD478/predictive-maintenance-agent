@@ -96,7 +96,14 @@ Dès la première version, un jeton permet à l'agent de proposer et un autre, p
 Un nouveau relevé peut arriver, le créneau peut expirer, ou la même demande être envoyée deux fois. Hind HILAL a renforcé ces transitions. L'approbation refuse les propositions dépassées ou expirées et vérifie la capacité de l'atelier dans la même transaction que la création de l'ordre. Les demandes répétées pour une observation sont rattachées au dossier existant, et les décisions prises dans l'interface sont reportées dans TimescaleDB~\cite{acceptation,prs}.
 
 \subsection{Un défaut corrigé pendant l'audit final}\label{sec:defaut}
-L'audit du 22 décembre a mis en évidence un oubli dans cette logique. Le créneau d'une proposition refusée, annulée ou expirée restait compté comme occupé, si bien que l'agent ne le proposait plus alors que la baie était libre. Le défaut a été reproduit sur une base TimescaleDB réelle : pour cinq propositions placées sur cinq créneaux, tous restaient bloqués. Après correction (\code{1d271fd}), seuls les créneaux du dossier en attente et du dossier approuvé le sont. Deux tests de non-régression ont été ajoutés.
+L'audit du 22 décembre a mis en évidence un oubli dans cette logique. Le créneau d'une proposition refusée, annulée ou expirée restait compté comme occupé, si bien que l'agent ne le proposait plus alors que la baie était libre. Le défaut a été reproduit sur une base TimescaleDB réelle : pour cinq propositions placées sur cinq créneaux, tous restaient bloqués. Après correction (\code{1d271fd}), seuls les créneaux du dossier en attente et du dossier approuvé le sont. Deux tests de non-régression ont été ajoutés. La figure~\ref{fig:creneaux} montre le même test exécuté sur la base réelle, avant puis après la correction.
+
+\capture[0.90\textwidth]{07_validation/07_05_creneaux_avant_apres.png}{Libération des créneaux : même test avant et après la correction}{Libération des créneaux : même test sur TimescaleDB, avant et après la correction. Capture du 22 décembre 2026.}{fig:creneaux}
+
+\subsection{Le refus d'un paquet étranger}
+Le paquet privé contient un modèle sérialisé, qu'il serait dangereux de charger sans l'identifier. L'installateur contrôle donc la liste exacte des fichiers, leur taille et leur empreinte avant toute écriture. Une archive différente est refusée (figure~\ref{fig:refus}), et un fichier déjà présent mais différent n'est jamais remplacé.
+
+\capture[0.84\textwidth]{06_deployment/06_03_installateur_paquet_refuse.png}{Refus d'une archive étrangère au projet}{Refus d'une archive étrangère au projet. Programme du commit \code{7fab40f}, exécuté sous Linux le 22 décembre 2026.}{fig:refus}
 
 \subsection{Secrets et données personnelles}
 Le lanceur génère les mots de passe et les jetons sur le poste d'installation, dans un dossier exclu de Git. Les services n'écoutent que sur l'adresse locale. Les véhicules sont identifiés par des numéros anonymisés. Le registre contient en revanche le nom de l'approbateur et la date de sa décision : une utilisation réelle demanderait une durée de conservation, une procédure de révocation des accès et un chiffrement des échanges, qui ne sont pas traités ici.
@@ -111,11 +118,13 @@ Hind HILAL a regroupé ces opérations dans un lanceur. Il vérifie les fichiers
 \schema{arch5_deploiement.pdf}{Déploiement, de l'installateur à l'application disponible}{Déploiement, de l'installateur à l'application disponible. D'après \code{scripts/scania\_installer.py}, \code{scania\_deploy.py} et \code{scania\_deploy\_bundle.py}~\cite{depot}.}{fig:deploiement}
 
 \subsection{Un installateur graphique}
-Pour une personne peu familière de la ligne de commande, Hind HILAL a ajouté un installateur Windows. Il vérifie les prérequis et le paquet avant toute écriture, puis appelle le même lanceur. Un paquet invalide est refusé (figure~\ref{fig:installeur}) et un fichier existant différent n'est pas écrasé.
+Pour une personne peu familière de la ligne de commande, Hind HILAL a ajouté un installateur Windows, puis en a défini la refonte. Six étapes se succèdent : accueil, prérequis, paquet, installation, services et fin (figure~\ref{fig:installateur}). Le passage à l'étape suivante reste bloqué tant que le contrôle en cours n'a pas réussi.
 
-\capture[0.74\textwidth]{06_deployment/06_03_installateur_refus_paquet_invalide.png}{Refus d'une archive qui n'est pas le paquet SCANIA}{Refus d'une archive qui n'est pas le paquet SCANIA. Programme réel exécuté le 22 décembre 2026 sous Linux, pour cette capture ; l'aspect des boutons diffère légèrement sous Windows.}{fig:installeur}
+La barre de progression ne repose sur aucune durée estimée. Le lanceur annonce ses neuf étapes, et l'installateur y ajoute les couches Docker construites, les services devenus sains et les scores présents en base. L'écran de réussite exige le message final du lanceur. Une erreur technique est traduite en une cause et une action à mener ; le texte d'origine reste dans le journal.
 
-Lors de la recette du 21 décembre sous Windows~11, l'installateur a démarré huit services sains. Les 46 relevés, les 46 scores et l'ordre approuvé ont été conservés après un arrêt, un redémarrage et une réinstallation~\cite{installateur}. L'annexe~\ref{an:install} donne la procédure.
+\capture[0.84\textwidth]{06_deployment/06_02_installateur_prerequis.png}{Installateur : contrôle réel des prérequis du poste}{Installateur : contrôle réel des prérequis du poste. Programme du commit \code{7fab40f}, exécuté sous Linux le 22 décembre 2026.}{fig:installateur}
+
+Lors de la recette du 21 décembre sous Windows~11, la première version de l'installateur (\code{f897417}) a démarré huit services sains. Les 46 relevés, les 46 scores et l'ordre approuvé ont été conservés après un arrêt, un redémarrage et une réinstallation~\cite{installateur}. L'annexe~\ref{an:install} donne la procédure. La nouvelle interface appelle le même lanceur, mais son installation complète sous Windows reste à rejouer.
 
 \section{Monitoring et MLOps}
 \subsection{Supervision du parc}
