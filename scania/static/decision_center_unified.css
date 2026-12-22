@@ -264,12 +264,13 @@ label { margin:7px 0 3px; color:var(--ink); font-size:12px; }
 .threshold-line { color:var(--muted); font-size:12px; margin:2px 0 0; }
 .threshold-line strong { font-weight:500; }
 .gauge { margin-top:5px; }
-.gauge-callouts { position:relative; height:26px; margin:0 8px; font-size:12px; font-weight:700; }
-.score-callout { position:absolute; transform:translateX(-50%); color:white; background:var(--teal); border-radius:5px; padding:0 6px; }
+/* Two rows, so that a score close to the threshold never covers its label. */
+.gauge-callouts { position:relative; height:46px; margin:0 8px; font-size:12px; font-weight:700; }
+.score-callout { position:absolute; top:20px; z-index:1; transform:translateX(-50%); color:white; background:var(--teal); border-radius:5px; padding:0 6px; }
 .threshold-callout { position:absolute; transform:translateX(-50%); top:0; white-space:nowrap; }
 .gauge-track { height:11px; position:relative; border-radius:9px; background:linear-gradient(90deg,#00958d,#18b6a0 20%,#f0cc42 50%,#ff8b30 70%,#f21b48); }
 .gauge-thumb { position:absolute; top:-4px; width:19px; height:19px; border:2px solid white; border-radius:50%; background:var(--teal); transform:translateX(-50%); box-shadow:0 1px 4px #14526a66; }
-.gauge-mark { position:absolute; height:28px; top:-9px; border-left:2px dashed var(--ink); }
+.gauge-mark { position:absolute; height:46px; top:-27px; border-left:2px dashed var(--ink); }
 .verdict { padding:6px 10px; margin-top:10px; border:1px solid var(--line); font-size:12px; }
 .verdict.is-below { background:#f4f8fc; }
 .score-meta { margin:6px 0 0; }
@@ -383,7 +384,7 @@ legend { font-size:12px; }
   .topbar .suite-tab { flex:1; justify-content:center; padding:10px 8px; font-size:12px; }
   .suite-workflow-inner { flex-wrap:wrap; }
   .suite-title-row h1 { font-size:20px; }
-  .stepper { gap:6px; }
+  .stepper { gap:6px; padding-left:8px; padding-right:8px; }
   .stepper .step { flex-direction:column; gap:4px; text-align:center; }
   .stepper .step:not(:last-child)::after { display:none; }
   .step-label { font-size:11px; }

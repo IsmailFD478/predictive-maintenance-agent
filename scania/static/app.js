@@ -91,7 +91,8 @@ function renderWizard(stepNumber) {
   const dash = document.querySelector(".dash");
   if (dash) dash.classList.add("wizard-single");
   document.querySelectorAll("[data-wizard-panel]").forEach((panel) => {
-    panel.hidden = Number(panel.dataset.wizardPanel) !== stepNumber;
+    // A panel without content stays hidden, even on its own step.
+    panel.hidden = Number(panel.dataset.wizardPanel) !== stepNumber || panel.dataset.empty === "true";
   });
   const analysis = $("suite-analysis");
   if (analysis) analysis.hidden = stepNumber === 5;
@@ -334,6 +335,7 @@ function resetFrom(n) {
     $("rul-panel").hidden = true;
     $("s-why").hidden = true;
     $("score-empty").hidden = false;
+    $("context-card").dataset.empty = "true";
     $("context-card").hidden = true;
     setStep(2, "todo", "En attente");
   }
@@ -497,6 +499,7 @@ async function score() {
     // Demonstration context, only after the analysis and apart from the prediction.
     // Known only for the frozen demonstration set: nothing is shown without a recorded outcome.
     $("c-label").textContent = state.vehicle?.category_label || "";
+    $("context-card").dataset.empty = String(!state.vehicle?.category_label);
     $("context-card").hidden = !state.vehicle?.category_label;
     setStep(2, "done", p.alert ? "Seuil dépassé" : "Sous le seuil");
     resetFrom(3);
