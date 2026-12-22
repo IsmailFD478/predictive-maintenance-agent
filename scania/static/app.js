@@ -74,7 +74,7 @@ function setStep(n, kind, text) {
   else li.removeAttribute("aria-current");
   $(`st-${n}`).textContent = text;
   if (["active", "error"].includes(kind)) $("suite-step-badge-text").textContent = text;
-  const titles = ["Choisir un véhicule de démonstration", "Analyser le risque du véhicule",
+  const titles = ["Choisir un véhicule", "Analyser le risque du véhicule",
     "Préparer la proposition d’intervention", "Soumettre à la validation humaine",
     "Consulter la décision enregistrée"];
   if (["active", "error"].includes(kind)) $("suite-workflow-title").textContent = titles[n - 1];
@@ -422,7 +422,8 @@ async function showRul(gen, payload) {
   try {
     const r = await api("/rul", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      // The route accepts the readouts only: fleet payloads also carry stored scores.
+      body: JSON.stringify({ vehicle_id: payload.vehicle_id, observations: payload.observations }),
     });
     if (stale(gen)) return;
     if (!r.available) {

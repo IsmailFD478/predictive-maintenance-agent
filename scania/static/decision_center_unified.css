@@ -368,7 +368,8 @@ legend { font-size:12px; }
 /* Workshop agenda */
 #suite-decisions .agenda { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
 #suite-decisions .agenda > .empty { grid-column:1/-1; }
-#suite-decisions .agenda-day h3 { margin:0 0 8px; font-size:13px; text-transform:capitalize; }
+#suite-decisions .agenda-day h3 { margin:0 0 8px; font-size:13px; }
+#suite-decisions .agenda-day h3::first-letter { text-transform:uppercase; }
 #suite-decisions .agenda-slot { width:100%; display:grid; gap:3px; justify-items:start; margin-bottom:8px; padding:10px 12px; text-align:left; color:var(--ink); background:#fff; border:1px solid var(--line); border-left:4px solid #b98338; border-radius:8px; }
 #suite-decisions .agenda-slot.approved { border-left-color:#157b60; }
 #suite-decisions .agenda-slot:hover { background:#f5f9fc; }

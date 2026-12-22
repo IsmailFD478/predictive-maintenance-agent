@@ -204,8 +204,17 @@ def prepare():
     (STATE / "override.yaml").write_text("\n".join(lines) + "\n", encoding="utf8")
 
 
+def tolerant_output():
+    """MLflow prints emojis that a redirected Windows output (cp1252) cannot encode."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+
+
 def main():
     global PROJECT, IMAGE
+
+    tolerant_output()
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path)

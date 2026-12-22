@@ -18,3 +18,16 @@ def test_optional_artifacts_verified_before_use(tmp_path, monkeypatch):
     assert delivery.verified_rul(tmp_path)
     model.write_bytes(b"corrupt")
     assert not delivery.verified_rul(tmp_path)
+
+
+def test_launcher_survives_mlflow_emojis_in_a_redirected_windows_output(monkeypatch):
+    import io
+    import sys
+
+    from scripts.scania_deploy import tolerant_output
+
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252"))
+    tolerant_output()
+    print("\U0001f3c3 View run", flush=True)
+    assert b"View run" in raw.getvalue()
