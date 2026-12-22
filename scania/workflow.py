@@ -18,6 +18,9 @@ from typing import TypedDict
 
 from pydantic import BaseModel, Field, model_validator
 
+# A closed proposal can no longer be approved and releases its workshop slot.
+CLOSED_STATUSES = frozenset({"REJECTED", "CANCELLED", "EXPIRED"})
+
 
 class Slot(BaseModel):
     start: datetime
@@ -326,7 +329,7 @@ class Store:
                 order = json.loads(existing[0])
                 self._mark_approved(c, key, order)
                 return order
-            if p.get("status") in {"REJECTED", "CANCELLED", "EXPIRED"}:
+            if p.get("status") in CLOSED_STATUSES:
                 raise ValueError("Proposal is no longer approvable")
             if latest_step is not None and latest_step > p.get("observation_step", latest_step):
                 raise ValueError("Newer vehicle readouts make this proposal obsolete")
@@ -392,7 +395,7 @@ class Store:
             if c.execute("SELECT 1 FROM orders WHERE draft_id=?", (key,)).fetchone():
                 raise ValueError("Approved order cannot be closed")
             draft = json.loads(row[0])
-            if draft.get("status") in {"REJECTED", "CANCELLED", "EXPIRED"}:
+            if draft.get("status") in CLOSED_STATUSES:
                 if draft["status"] != status:
                     raise ValueError("Proposal already closed")
                 return {"draft_id": key, **draft}
