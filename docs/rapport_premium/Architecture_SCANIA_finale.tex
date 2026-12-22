@@ -1,0 +1,27 @@
+% Dossier d'architecture : compilation par lualatex.
+\documentclass[11pt]{article}
+\usepackage[a4paper,landscape,margin=1.5cm,top=1.3cm,bottom=1.2cm]{geometry}
+\usepackage{fontspec,graphicx,xcolor,tikz}
+\setmainfont{Inter}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic]
+\setmonofont{JetBrainsMono}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,Scale=0.86]
+\usepackage[french]{babel}\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Architecture SCANIA Component X},pdfauthor={Hind HILAL, Asmaa EL RHERARI, Ismail FAIDA},pdflang={fr}}
+\definecolor{navy}{HTML}{0B2545}\definecolor{indus}{HTML}{1F5FA8}\definecolor{teal}{HTML}{0E8A8F}\definecolor{slate}{HTML}{4A5B6D}\definecolor{line}{HTML}{C9D5E1}
+\pagestyle{empty}\setlength{\parindent}{0pt}
+\newcommand{\planche}[4]{\clearpage\phantomsection\pdfbookmark[1]{#1. #2}{p#1}{\fontsize{17}{21}\selectfont\bfseries\color{navy}\textcolor{teal}{#1}\hspace{0.6em}#2\par}\vspace{3pt}{\fontsize{9}{12.5}\selectfont\color{slate}#4\par}\vspace{4pt}{\color{line}\hrule height 0.7pt}\vfill{\centering\includegraphics[width=\textwidth,height=14.6cm,keepaspectratio]{diagrams/#3.pdf}\par}\vfill{\fontsize{7.5}{9}\selectfont\color{slate}Agent de maintenance prédictive · SCANIA Component X · révision \texttt{1d271fd}\hfill EMSI · Équipe n\textsuperscript{o} 21 · planche #1 sur 8\par}}
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay]
+\fill[navy] (current page.north west) rectangle (current page.south east);
+\fill[indus!45!navy] ([xshift=17cm]current page.north west)--(current page.north east)--(current page.south east)--([xshift=9.4cm]current page.south west)--cycle;
+\fill[teal!55!navy] ([xshift=25cm]current page.north west)--(current page.north east)--([yshift=-10cm]current page.north east)--([xshift=21.4cm,yshift=-10cm]current page.north west)--cycle;
+\node[anchor=north west,text=white,align=left] at ([xshift=2.2cm,yshift=-4.6cm]current page.north west) {\fontsize{34}{42}\selectfont\bfseries Dossier d'architecture\\[4pt]\fontsize{17}{24}\selectfont Agent de maintenance prédictive · SCANIA Component X\\[22pt]\fontsize{12}{19}\selectfont Hind HILAL\\\fontsize{12}{19}\selectfont Asmaa EL RHERARI\\\fontsize{12}{19}\selectfont Ismail FAIDA\\[18pt]\fontsize{10.5}{16}\selectfont École Marocaine des Sciences de l'Ingénieur · Équipe n\textsuperscript{o} 21 · 26 décembre 2026};
+\end{tikzpicture}
+\planche{1}{Architecture globale}{arch1_globale}{Grafana lit directement TimescaleDB. MLflow n'intervient qu'au démarrage du scoreur et de l'API. SQLite n'est accessible que par l'API.}
+\planche{2}{Pipeline Data Science et modèle C1}{arch2_pipeline}{422 variables et un horizon de 48 pas anonymisés. Les véhicules réservés n'ont été lus qu'une fois, après le gel du modèle.}
+\planche{3}{Workflow de l'agent}{arch3_agent}{Trois actions possibles. Seule l'inspection réserve un créneau et peut conduire, après validation humaine, à un ordre simulé.}
+\planche{4}{Decision Center}{arch4_decision_center}{Module en lecture seule. Le repère HH signale les parties développées par Hind HILAL d'après l'historique Git.}
+\planche{5}{Industrialisation et déploiement}{arch5_deploiement}{Chaque contrôle précède l'écriture correspondante. Une relance ne republie que les relevés absents.}
+\planche{6}{Sécurité et validation humaine}{arch6_securite}{Les huit contrôles sont exécutés dans l'ordre du code. L'agent ne peut pas approuver.}
+\planche{7}{Séquence d'une décision}{arch7_sequence}{De la consultation d'un véhicule à la relecture du dossier. L'agent recopie dans TimescaleDB l'état décidé dans la GMAO simulée.}
+\planche{8}{Modèle de données}{arch8_donnees}{TimescaleDB porte les relevés, les scores et le suivi. SQLite fait foi pour les propositions et les ordres.}
+\end{document}

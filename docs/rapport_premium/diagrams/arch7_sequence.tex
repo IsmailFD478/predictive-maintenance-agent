@@ -1,0 +1,15 @@
+\documentclass[border=4pt]{standalone}\input{style.tex}
+\begin{document}\begin{tikzpicture}[p/.style={dark,minimum width=2.65cm,minimum height=0.85cm},m/.style={flow},r/.style={soft},l/.style={lab,above=0.6pt,fill=none}]
+\foreach \n/\x/\t/\s in {u/0/Responsable/utilisateur,w/3.3/Interface/navigateur,a/6.6/API/FastAPI,g/9.9/GMAO simulée/SQLite,t/13.2/TimescaleDB/PostgreSQL,s/16.2/Agent/service}{\node[p,minimum width=2.5cm] (\n) at (\x,0) {\textbf{\t}\\\subw{\s}};\draw[draw=line,line width=0.8pt] (\x,-0.45)--(\x,-15.2);}
+\newcommand{\msg}[5][m]{\draw[#1] (#2,#4)--node[l]{#5}(#3,#4);}
+\msg{0}{3.3}{-1.1}{choisit un véhicule}\msg{3.3}{6.6}{-1.6}{GET /fleet/vehicles/\{id\}}\msg{6.6}{13.2}{-2.1}{lit l'historique et le dernier score}\msg[r]{13.2}{6.6}{-2.6}{relevés, score, facteurs SHAP}\msg[r]{6.6}{3.3}{-3.1}{données du véhicule}\msg[r]{3.3}{0}{-3.6}{score, seuil, SHAP}
+\draw[zone,fill=none,draw=indus!60] (5.0,-4.05) rectangle (17.4,-8.0);\node[font=\fontsize{6.6}{8}\selectfont\bfseries,fill=bluebg,text=indus,anchor=north west,inner sep=2.5pt] at (5.0,-4.05) {si alerte sans proposition};
+\msg{16.2}{13.2}{-4.75}{cherche les alertes}\msg{16.2}{6.6}{-5.4}{POST /agent/proposals : historique et créneaux}
+\draw[m] (6.6,-5.9)-- ++(0.55,0)-- ++(0,-0.38)--(6.6,-6.28);\node[lab,anchor=west,fill=none] at (7.2,-6.09) {score C1, puis graphe LangGraph};
+\msg{6.6}{9.9}{-6.85}{enregistre le dossier}\msg{16.2}{13.2}{-7.5}{suivi, notification}
+\msg{0}{3.3}{-8.6}{saisit son jeton, approuve}\msg{3.3}{6.6}{-9.1}{POST …/approve}\msg{6.6}{13.2}{-9.6}{dernier relevé du véhicule ?}
+\draw[m] (6.6,-10.05)-- ++(0.55,0)-- ++(0,-0.38)--(6.6,-10.43);\node[lab,anchor=west,fill=none] at (7.2,-10.24) {contrôles de transition};
+\msg{6.6}{9.9}{-11.0}{crée l'ordre (transaction)}\msg[r]{6.6}{3.3}{-11.5}{ordre MOCK-…}\msg[r]{3.3}{0}{-12.0}{confirmation}
+\msg{16.2}{6.6}{-12.6}{relit les dossiers (GET)}\msg{16.2}{13.2}{-13.1}{statut APPROVED}
+\msg{0}{3.3}{-13.6}{ouvre l'historique}\msg{3.3}{6.6}{-14.1}{GET /decision-center/…}\msg{6.6}{9.9}{-14.55}{lecture seule}\msg[r]{3.3}{0}{-14.9}{dossier et ordre}
+\end{tikzpicture}\end{document}

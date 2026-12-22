@@ -1,0 +1,34 @@
+% Style commun des schémas. Compiler avec LuaLaTeX.
+\usepackage{fontspec}
+\hyphenpenalty=10000\exhyphenpenalty=10000
+\providecommand{\fontdir}{../fonts/}
+\setmainfont{Inter}[Path=\fontdir,Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic]
+\setmonofont{JetBrainsMono}[Path=\fontdir,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,Scale=0.86]
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,svg.path,backgrounds,fit,shapes.geometric}
+\definecolor{navy}{HTML}{0B2545}\definecolor{indus}{HTML}{1F5FA8}\definecolor{teal}{HTML}{0E8A8F}
+\definecolor{mist}{HTML}{F2F6FA}\definecolor{line}{HTML}{C9D5E1}\definecolor{slate}{HTML}{4A5B6D}
+\definecolor{tealbg}{HTML}{E8F6F6}\definecolor{bluebg}{HTML}{EAF1F9}\definecolor{stop}{HTML}{9A3B3B}\definecolor{stopbg}{HTML}{FAEFEF}
+\makeatletter\input{icons.tex}
+\newcommand{\icon}[2]{\node[inner sep=0pt,anchor=north west] at (#2) {\includegraphics[width=4mm]{icons/#1.pdf}};}
+\makeatother
+\tikzset{
+  every picture/.style={font=\fontsize{7.6}{9.4}\selectfont,>={Stealth[length=1.9mm,width=1.5mm]},line width=0.55pt},
+  card/.style={draw=line,fill=white,rounded corners=2.2pt,align=center,text=navy,inner sep=4pt,line width=0.6pt},
+  dark/.style={card,fill=navy,draw=navy,text=white},
+  tealc/.style={card,fill=tealbg,draw=teal!55},
+  bluec/.style={card,fill=bluebg,draw=indus!45},
+  stopc/.style={card,fill=stopbg,draw=stop!45},
+  flow/.style={->,draw=indus,line width=0.75pt},
+  soft/.style={->,draw=slate,dashed,line width=0.6pt},
+  human/.style={->,draw=teal,line width=0.9pt},
+  lab/.style={font=\fontsize{6.6}{7.8}\selectfont,text=slate,align=center,fill=white,inner sep=1.3pt},
+  zone/.style={draw=line,fill=mist,rounded corners=4pt},
+  ztitle/.style={font=\fontsize{7}{8}\selectfont\bfseries,text=slate,anchor=north west},
+}
+\newcommand{\sub}[1]{{\fontsize{6.7}{8}\selectfont\color{slate}#1}}
+\newcommand{\subw}[1]{{\fontsize{6.7}{8}\selectfont\color{white!82!navy}#1}}
+% carte avec pictogramme : \tcard{nom}{x,y}{largeur}{style}{icône}{titre}{sous-titre}
+\newcommand{\tcard}[7]{\node[#4,minimum width=#3,minimum height=1.12cm] (#1) at (#2) {\hspace*{5.2mm}\begin{tabular}{@{}l@{}}\textbf{#6}\\[-0.5pt]\sub{#7}\end{tabular}};
+  \icon{#5}{$(#1.west)+(1.6mm,2mm)$}}
+\newcommand{\hhtag}[1]{\node[fill=teal,text=white,font=\fontsize{5.8}{6}\selectfont\bfseries,rounded corners=1.2pt,inner sep=1.4pt] at (#1) {HH};}

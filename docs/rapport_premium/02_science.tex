@@ -1,0 +1,80 @@
+\section{Données SCANIA et méthodologie}
+\subsection{Jeu de données et découpage}
+La version~2 de SCANIA Component~X réunit des relevés opérationnels, des spécifications de véhicules et un suivi des réparations, publiés sous licence CC~BY~4.0~\cite{scaniadata}. Pour construire sa cible, l'équipe a travaillé dans la partition d'entraînement officielle, la seule qui donne la durée de suivi. Sur ses 23\,550 véhicules, 3\,710 ont été réservés à l'évaluation finale et 19\,840 ont servi au développement. Ce jeu réservé est interne au projet : il ne s'agit pas du test officiel publié par SCANIA.
+
+\subsection{Audit de qualité}
+L'audit porte sur les véhicules de développement uniquement (tableau~\ref{tab:qualite}).
+\begin{tableau}{Qualité des données sur les 19\,840 véhicules de développement}{Qualité des données sur les 19\,840 véhicules de développement~\cite{qualite}}{tab:qualite}
+\begin{tabularx}{\textwidth}{P{4.3cm}Y}
+\tete\h{Aspect} & \h{Mesure}\\
+Volume & 945\,957 relevés et 105 colonnes de mesure (8 compteurs, 97 classes d'histogrammes)\\
+Valeurs manquantes & 293\,746 cellules sur 99\,325\,485, soit 0,296~\% ; les familles 459 et 291 en regroupent 76,95~\%\\
+Rythme des relevés & Écart médian de 4,4 pas, maximum de 387,8 pas\\
+Suivi trop court à 48 pas & 170\,701 instants sans cible déterminable, soit 18,05~\%\\
+Cohérence & Aucun doublon ; 7 baisses de compteur sur 7\,387\,185 comparaisons, laissées telles quelles\\
+\end{tabularx}
+\end{tableau}
+
+Deux enseignements en découlent. Les valeurs manquantes sont rares en moyenne, mais concentrées dans quelques familles. Surtout, près d'un instant sur cinq ne permet pas de savoir si une réparation suit dans les 48 pas : ce cas doit être traité explicitement.
+
+\subsection{Construction de la cible}
+Un instant est \textbf{positif} si une réparation est observée dans les 48 pas suivants. Il est \textbf{négatif} si la réparation survient plus tard, ou si le véhicule est encore suivi sans réparation pendant au moins 48 pas. Dans les autres cas, la cible est \textbf{indéterminée} et l'instant est exclu. 
+
+\needspace{6\baselineskip}Le code de \code{scania/data.py} traduit cette règle en trois lignes :
+\begin{lstlisting}[language=Python]
+if event == 1:
+    return int(end - t <= HORIZON)
+return 0 if end - t >= HORIZON else None
+\end{lstlisting}
+Compter les suivis trop courts comme négatifs reviendrait à confondre une absence d'observation avec une absence de réparation.
+
+\subsection{Précautions contre les fuites d'information}
+\begin{itemize}
+\item \textbf{Causalité} : les variables d'un instant n'utilisent que les relevés déjà disponibles à cette date.
+\item \textbf{Découpage par véhicule} : aucun camion ne figure à la fois dans l'apprentissage et dans la validation.
+\item \textbf{Imputation apprise} : les moyennes de remplacement sont ajustées sur l'apprentissage seul.
+\item \textbf{Protocole écrit avant} : métriques, règle de choix et tirage des instants sont enregistrés dans Git avant les calculs~\cite{protocole}.
+\end{itemize}
+
+\schema{arch2_pipeline.pdf}{De la donnée brute au score en service}{De la donnée brute au score en service. Les véhicules réservés contournent toute la phase de développement~\cite{depot,protocole}.}{fig:pipeline}
+
+\section{Modèle C1 et explicabilité}
+\subsection{Variables}
+Chaque instant est décrit par 422 variables. Pour chacune des 105 mesures, on retient la dernière valeur, puis la moyenne, la pente et la part de valeurs manquantes sur les cinq derniers relevés, soit $105 \times 4 = 420$ variables. S'y ajoutent l'âge du véhicule, en pas anonymisés, et le nombre de relevés disponibles.
+
+\subsection{Algorithme et comparaison}
+C1 est un gradient boosting d'arbres~\cite{friedman} de scikit-learn~\cite{pedregosa}, limité à 100 itérations et 15 feuilles par arbre. Il a été comparé à une régression logistique et à une variante plus régularisée, sur 19\,839 véhicules de développement dont 531 positifs. Chaque véhicule est noté par un modèle qui ne l'a pas vu.
+
+\schema[0.86\textwidth]{fig_modeles.pdf}{Précision moyenne des trois modèles}{Précision moyenne des trois modèles. Points : cinq plis. Traits verticaux : ensemble des prédictions hors pli. Figure produite depuis \code{scania-consolidated-summary.json}~\cite{protocole}.}{fig:modeles}
+
+L'écart de 0,043 entre C1 et la régression logistique est établi, avec un intervalle à 97,5~\% de [0,022 ; 0,068]. La variante régularisée ne montre aucun gain : l'intervalle de la différence, [$-$0,020 ; 0,005], contient zéro. La règle écrite avant l'expérience conduisait dans ce cas à conserver C1.
+
+\subsection{Gel du modèle et du seuil}
+L'entraînement final a porté sur 122\,127 instants de 19\,839 véhicules, dont 4\,502 positifs. Le modèle et son seuil ont été figés au commit \code{621ee14}, avant toute lecture du jeu réservé. Le seuil, 0,657407128264385, est la médiane des seuils qui donnent 10~\% d'alertes dans chacun des cinq plis. Il s'agit d'une convention de démonstration et non d'une capacité d'atelier mesurée.
+
+\subsection{Explication par SHAP}
+Les contributions SHAP~\cite{treeshap} répartissent le score brut, en log-odds, entre les variables ; leur somme et la valeur de base redonnent exactement ce score, ce que le code contrôle à chaque appel. Elles indiquent ce qui a influencé le calcul. Les capteurs étant anonymisés, l'interface nomme la famille et le type de résumé sans inventer de grandeur physique : la cause mécanique reste à établir par un technicien.
+
+\begin{retenir}[Lecture correcte du score]
+Le score C1 sert à \textbf{classer} les véhicules. Ce n'est ni une probabilité de panne, ni une durée de vie restante. Les 48 pas de l'horizon sont anonymisés et ne peuvent pas être lus comme 48 heures.
+\end{retenir}
+
+\section{Étude expérimentale de la RUL}\label{sec:rul}
+\subsection{Question et protocole}
+C1 ne dit pas combien de temps il reste. Une étude séparée, menée par Asmaa EL RHERARI, estime le temps avant réparation à partir du deuxième relevé. Elle compare un modèle de Cox régularisé~\cite{cox} à la courbe de Kaplan--Meier~\cite{kaplan}, qui attribue la même estimation à tous les véhicules. L'apprentissage utilise 15\,872 véhicules de développement et la validation 3\,968 ; les véhicules réservés sont exclus~\cite{rul}.
+
+\subsection{Résultats}
+Le modèle de Cox ordonne mieux les véhicules : son indice C de Uno~\cite{uno} atteint 0,687 à 192 pas, contre 0,5 pour la référence. L'erreur de prédiction ne suit pas (tableau~\ref{tab:rul}) : le score de Brier moyen de Cox reste légèrement supérieur à celui de Kaplan--Meier.
+
+\begin{tableau}{Modèles de survie, validation de développement au deuxième relevé}{Modèles de survie, validation de développement au deuxième relevé~\cite{rul}}{tab:rul}
+\begin{tabular}{lccccc}
+\tete\h{Modèle} & \h{C de Uno, 192 pas} & \h{Brier 48} & \h{Brier 96} & \h{Brier 192} & \h{Brier moyen}\\
+Kaplan--Meier & 0,5000 & 0,00000014 & 0,005563 & 0,047984 & 0,017849\\
+Cox régularisé & 0,6869 & 0,00001063 & 0,006067 & 0,047903 & 0,017993\\
+\end{tabular}
+\end{tableau}
+
+\schema[0.74\textwidth]{fig_rul.pdf}{Score de Brier pondéré par horizon}{Score de Brier pondéré par horizon. Les deux modèles sont pratiquement à égalité~\cite{rul}.}{fig:rul}
+
+\subsection{Conséquence pour l'application}
+Ces résultats ne justifient pas d'annoncer une durée pour un véhicule donné. L'interface présente la RUL comme un résultat de recherche, sans effet sur C1 ni sur les ordres. Le module est facultatif : si son modèle est absent ou si son empreinte diffère, l'API répond \enquote{indisponible} et le reste du système continue de fonctionner.

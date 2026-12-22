@@ -1,0 +1,140 @@
+\section{Agent intelligent et workflow}
+\subsection{Cinq étapes fixes}
+L'agent relie le score à une action possible. Son graphe LangGraph enchaîne cinq étapes : évaluer le score, l'expliquer, fixer une priorité, chercher un créneau et préparer le brouillon. L'approbation ne fait pas partie du graphe, afin que l'agent ne puisse pas valider sa propre proposition.
+
+\schema[0.97\textwidth]{arch3_agent.pdf}{Workflow de l'agent et issues possibles}{Workflow de l'agent et issues possibles. D'après \code{scania/workflow.py} et \code{scania/decision\_center.py}~\cite{depot}.}{fig:agent}
+
+\subsection{Choix de l'action}
+\begin{lstlisting}[language=Python]
+action = (
+    "DATA_REVIEW"
+    if p["data_incomplete"]
+    else ("INSPECTION_REVIEW" if risk >= p["threshold"] else "MONITOR")
+)
+\end{lstlisting}
+La qualité des données est examinée avant le score : un score élevé calculé sur un relevé trop incomplet, ou sur un seul relevé, ne déclenche pas d'inspection.
+
+\begin{tableau}{Actions de l'agent et suites données}{Actions de l'agent et suites données}{tab:actions}
+\begin{tabularx}{\textwidth}{P{4.2cm}YY}
+\tete\h{Action} & \h{Condition} & \h{Suite}\\
+\code{DATA\_REVIEW} & Plus de 20~\% de valeurs manquantes, ou un seul relevé & Relevés à vérifier, ni créneau ni ordre\\
+\code{MONITOR} & Score inférieur au seuil & Surveillance, ni créneau ni ordre\\
+\code{INSPECTION\_REVIEW} & Score supérieur ou égal au seuil & Créneau proposé, décision humaine attendue\\
+\end{tabularx}
+\end{tableau}
+
+\subsection{Priorité et créneau}
+La priorité est haute lorsque le score parcourt au moins la moitié de l'intervalle entre le seuil et 1, normale sinon. C'est une règle d'affichage, pas une mesure de gravité. Le créneau est le premier libre dans le calendrier de l'atelier, un fichier rempli à la main qui fixe les horaires, la durée d'inspection (60 minutes), le nombre de baies et le délai maximal (sept jours). Rien n'y est déduit du modèle. Si aucun créneau ne convient, le dossier indique qu'une planification humaine est requise.
+
+\subsection{Une proposition par épisode d'alerte}
+Le service agent examine la base toutes les dix secondes. Tant qu'un véhicule reste au-dessus du seuil, il ne crée qu'une proposition pour cet épisode, afin de ne pas submerger l'atelier. Cette règle a une contrepartie : après un refus ou une expiration, aucune nouvelle proposition automatique n'apparaît pour le même épisode. Le véhicule reste visible en alerte, et une personne peut préparer une nouvelle proposition, sur un autre créneau, depuis l'interface.
+
+\section{Réalisation technique}
+\subsection{Organisation du dépôt}
+Le code est réuni dans un dépôt unique, découpé par responsabilité (tableau~\ref{tab:depot}).
+\begin{tableau}{Principales responsabilités dans le code}{Principales responsabilités dans le code}{tab:depot}
+\begin{tabularx}{\textwidth}{P{5.2cm}Y}
+\tete\h{Répertoire} & \h{Contenu}\\
+\code{scania/} & Préparation, modèles, replay, scoreur, agent, API et interface (\code{static/})\\
+\code{ingestion/}, \code{db/} & Contrôle des messages MQTT, schéma et migrations SQL\\
+\code{config/scania/}, \code{infra/} & Liste des capteurs, calendrier de l'atelier, Mosquitto et Grafana\\
+\code{scripts/} & Lanceur, vérification du paquet, installateur Windows, recettes\\
+\code{tests/}, \code{.github/} & Tests automatisés et intégration continue\\
+\code{docs/}, \code{reports/} & Protocoles, guides, captures et résultats enregistrés\\
+\end{tabularx}
+\end{tableau}
+
+\subsection{Un seul calcul du score}
+Le scoreur et l'API appellent la même fonction \code{scania.api.predict}. Un véhicule affiché dans Grafana et le même véhicule analysé dans l'interface ont donc le même score. Pour chaque relevé, l'historique est reconstitué jusqu'à cet instant, dans la limite des 500 derniers relevés, puis le résultat est écrit une seule fois : une reprise du service ne crée pas de doublon.
+
+\subsection{API}
+L'API FastAPI sert à la fois l'interface et les données. Elle refuse tout champ inconnu, toute valeur non finie et tout historique vide. Le modèle est chargé au démarrage à partir d'une sélection qui fixe son nom, sa version, son exécution d'origine, son empreinte, son seuil et ses colonnes. Si un seul de ces éléments ne correspond pas, le service s'arrête : il n'existe pas de modèle de secours. L'annexe~\ref{an:routes} liste les routes.
+
+\section{Interface utilisateur et Decision Center}
+\subsection{Un parcours continu}
+Une première page permettait d'analyser un véhicule et de préparer une proposition. En revanche, une décision n'était plus facile à retrouver une fois la session terminée. Hind HILAL a repris cette base pour en faire un parcours en cinq étapes : véhicule, analyse, proposition, approbation et historique (figure~\ref{fig:ui}). Les boutons s'activent au fil des étapes, et la réponse d'une analyse est ignorée si un autre véhicule a été choisi entre-temps.
+
+\capture[0.93\textwidth]{01_interface/01_01_interface_finale_sans_api.png}{Interface finale, première étape du parcours}{Interface finale, première étape du parcours. Capture du 22 décembre 2026, fichiers réels du commit \code{1d271fd} servis sans l'API ni le modèle : le parc est donc annoncé indisponible et l'analyse reste bloquée.}{fig:ui}
+
+\begin{tableau}{Ce que l'interface montre à chaque étape}{Ce que l'interface montre à chaque étape}{tab:etapes}
+\begin{tabularx}{\textwidth}{P{2.9cm}YY}
+\tete\h{Étape} & \h{Information affichée} & \h{Garde-fou}\\
+1. Véhicule & Parc enregistré ou jeu de démonstration, nombre de relevés & Source des données indiquée\\
+2. Analyse & Score, seuil, qualité des données, facteurs SHAP, RUL si disponible & Score présenté comme non calibré\\
+3. Proposition & Action, priorité, créneau & Jeton de l'agent requis\\
+4. Approbation & Motif, créneau, ordre simulé & Jeton personnel de l'approbateur\\
+5. Historique & Dossiers du véhicule et ordres associés & Lecture seule\\
+\end{tabularx}
+\end{tableau}
+
+\subsection{Decision Center}
+Le \textit{Decision Center}, également développé par Hind HILAL, répond au besoin de suivi. Il lit les dossiers de la GMAO simulée sans les modifier. La figure~\ref{fig:dc} en montre la structure et la figure~\ref{fig:dcui} l'écran.
+
+\schema{arch4_decision_center.pdf}{Architecture du \textit{Decision Center} et de ses sources}{Architecture du \textit{Decision Center} et de ses sources~\cite{depot,registre}.}{fig:dc}
+
+\begin{itemize}
+\item \textbf{Registre} : les dossiers sont triés du plus récent au plus ancien et parcourus page par page. Les filtres portent sur le véhicule et sur sept statuts : en attente, approuvée, surveillance, revue des données, rejetée, annulée, expirée.
+\item \textbf{Fiche} : elle réunit le score enregistré, le seuil, les facteurs explicatifs, la proposition, l'ordre éventuel, l'approbateur et la date.
+\item \textbf{Export} : la page affichée est convertie en CSV dans le navigateur. L'export ne couvre donc pas l'ensemble du registre.
+\item \textbf{Statut} : il est calculé en SQL. Si un ordre existe, le dossier est approuvé, même si l'état du brouillon n'a pas encore été mis à jour.
+\end{itemize}
+
+\capture[0.86\textwidth]{04_decision_center/04_01_registre_acces_requis.png}{Registre des décisions avant authentification}{Registre des décisions avant authentification. Capture du 22 décembre 2026, mêmes conditions que la figure~\ref{fig:ui} : aucun dossier n'est chargé tant que le jeton d'un approbateur n'est pas fourni.}{fig:dcui}
+
+La consultation est réservée aux approbateurs, car le registre contient des noms et des décisions. Quatorze tests automatisés vérifient les droits, les filtres, la pagination et l'absence de création d'ordre pendant une lecture~\cite{registre}.
+
+\section{Sécurité et fiabilité}
+\subsection{Validation des entrées}
+À l'ingestion, chaque message doit respecter la liste exacte des 105 mesures, contenir des valeurs finies et positives ou nulles, et ne pas revenir en arrière dans le temps. Un relevé refusé est journalisé avec son motif, jamais corrigé. Du côté de l'API, une requête mal formée reçoit une réponse HTTP~422.
+
+\subsection{Séparation des rôles}
+Dès la première version, un jeton permet à l'agent de proposer et un autre, personnel, permet à une personne d'approuver. Le nom inscrit sur l'ordre est celui que le serveur associe au jeton, et non un nom déclaré. Le serveur ne connaît que l'empreinte des jetons d'approbateur ; l'interface les garde en mémoire vive sans les enregistrer.
+
+\schema[0.97\textwidth]{arch6_securite.pdf}{Contrôles exécutés avant la création d'un ordre}{Contrôles exécutés avant la création d'un ordre. D'après \code{scania/api.py} et \code{scania/workflow.py}~\cite{depot}.}{fig:securite}
+
+\subsection{Le temps entre la proposition et la décision}
+Un nouveau relevé peut arriver, le créneau peut expirer, ou la même demande être envoyée deux fois. Hind HILAL a renforcé ces transitions. L'approbation refuse les propositions dépassées ou expirées et vérifie la capacité de l'atelier dans la même transaction que la création de l'ordre. Les demandes répétées pour une observation sont rattachées au dossier existant, et les décisions prises dans l'interface sont reportées dans TimescaleDB~\cite{acceptation,prs}.
+
+\subsection{Un défaut corrigé pendant l'audit final}\label{sec:defaut}
+L'audit du 22 décembre a mis en évidence un oubli dans cette logique. Le créneau d'une proposition refusée, annulée ou expirée restait compté comme occupé, si bien que l'agent ne le proposait plus alors que la baie était libre. Le défaut a été reproduit sur une base TimescaleDB réelle : pour cinq propositions placées sur cinq créneaux, tous restaient bloqués. Après correction (\code{1d271fd}), seuls les créneaux du dossier en attente et du dossier approuvé le sont. Deux tests de non-régression ont été ajoutés.
+
+\subsection{Secrets et données personnelles}
+Le lanceur génère les mots de passe et les jetons sur le poste d'installation, dans un dossier exclu de Git. Les services n'écoutent que sur l'adresse locale. Les véhicules sont identifiés par des numéros anonymisés. Le registre contient en revanche le nom de l'approbateur et la date de sa décision : une utilisation réelle demanderait une durée de conservation, une procédure de révocation des accès et un chiffrement des échanges, qui ne sont pas traités ici.
+
+\section{Industrialisation et déploiement}
+\subsection{Le problème de départ}
+La chaîne Compose repose sur l'infrastructure intégrée par Ismail FAIDA et sur le modèle livré par Asmaa EL RHERARI. Son installation manuelle comportait de nombreuses étapes, et une reprise pouvait publier deux fois les mêmes relevés ou conserver une ancienne image Docker.
+
+\subsection{Un lanceur unique}
+Hind HILAL a regroupé ces opérations dans un lanceur. Il vérifie les fichiers fournis, crée les secrets, importe C1, démarre les services, publie seulement les relevés absents et contrôle les comptages. Il s'arrête si la mémoire disponible est insuffisante ou si l'empreinte du modèle diffère. La même commande sert à installer, à reprendre et à redémarrer~\cite{deploiement,acceptation}.
+
+\schema{arch5_deploiement.pdf}{Déploiement, de l'installateur à l'application disponible}{Déploiement, de l'installateur à l'application disponible. D'après \code{scripts/scania\_installer.py}, \code{scania\_deploy.py} et \code{scania\_deploy\_bundle.py}~\cite{depot}.}{fig:deploiement}
+
+\subsection{Un installateur graphique}
+Pour une personne peu familière de la ligne de commande, Hind HILAL a ajouté un installateur Windows. Il vérifie les prérequis et le paquet avant toute écriture, puis appelle le même lanceur. Un paquet invalide est refusé (figure~\ref{fig:installeur}) et un fichier existant différent n'est pas écrasé.
+
+\capture[0.74\textwidth]{06_deployment/06_03_installateur_refus_paquet_invalide.png}{Refus d'une archive qui n'est pas le paquet SCANIA}{Refus d'une archive qui n'est pas le paquet SCANIA. Programme réel exécuté le 22 décembre 2026 sous Linux, pour cette capture ; l'aspect des boutons diffère légèrement sous Windows.}{fig:installeur}
+
+Lors de la recette du 21 décembre sous Windows~11, l'installateur a démarré huit services sains. Les 46 relevés, les 46 scores et l'ordre approuvé ont été conservés après un arrêt, un redémarrage et une réinstallation~\cite{installateur}. L'annexe~\ref{an:install} donne la procédure.
+
+\section{Monitoring et MLOps}
+\subsection{Supervision du parc}
+Le tableau Grafana (figure~\ref{fig:grafana}) répond à trois questions : quels véhicules dépassent le seuil, comment leur score a évolué, et quelles familles de capteurs expliquent le dernier score. Il affiche aussi les propositions, les notifications et les relevés rejetés. Il est généré par un script versionné, ce qui évite les modifications manuelles non tracées.
+
+\capture[0.88\textwidth]{05_monitoring/05_02_grafana_parc_17dec.png}{Tableau Grafana après le replay des six véhicules de démonstration}{Tableau Grafana après le replay des six véhicules de démonstration, capture réelle du 17 décembre 2026. Le tableau n'a pas été modifié depuis. Le score du véhicule 29151 franchit le seuil lors de ses deux derniers relevés~\cite{recettewin}.}{fig:grafana}
+
+\subsection{Cycle de vie du modèle}
+Chaque élément qui influence un score est identifié et vérifiable (tableau~\ref{tab:mlops}).
+\begin{tableau}{Éléments suivis et outils}{Éléments suivis et outils}{tab:mlops}
+\begin{tabularx}{\textwidth}{P{3.4cm}P{3.6cm}Y}
+\tete\h{Élément} & \h{Outil} & \h{Garantie apportée}\\
+Code et protocoles & Git & Règles d'expérience datées avant les calculs\\
+Données SCANIA & DVC, manifeste & Fichiers sources identifiés par leur empreinte, jamais modifiés\\
+Environnement & \code{uv.lock}, image Docker & Versions identiques à celles de l'entraînement\\
+Modèle C1 & MLflow, SHA-256 & Version et contenu vérifiés avant tout chargement\\
+Seuil & Métadonnées du modèle & Lu avec le modèle, jamais saisi dans l'interface\\
+Contrôles & GitHub Actions & Style, tests, paquet Python et image à chaque envoi\\
+\end{tabularx}
+\end{tableau}
+
+La surveillance de la dérive des données et le réentraînement ne sont pas automatisés. Ils demanderaient de nouvelles données étiquetées, que le projet ne possède pas.

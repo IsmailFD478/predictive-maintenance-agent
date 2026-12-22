@@ -1,0 +1,13 @@
+\documentclass[border=4pt]{standalone}\input{style.tex}
+\begin{document}\begin{tikzpicture}[c/.style={card,minimum width=8.2cm,minimum height=0.72cm,text width=7.8cm,align=left},no/.style={stopc,minimum width=3.6cm,minimum height=0.72cm,font=\fontsize{6.8}{8}\selectfont}]
+\begin{scope}[on background layer]\draw[zone,fill=bluebg!70] (4.15,0.75) rectangle (12.95,-8.75);\end{scope}
+\node[ztitle] at (4.25,0.68) {Contrôles du serveur, dans l'ordre du code};
+\node[card,minimum width=4.3cm,minimum height=1.75cm] (ag) at (1.0,-1.1) {\textbf{Agent}\\\sub{jeton de proposition}\\\sub{propose, annule, relit}\\\sub{ne peut pas approuver}};
+\node[dark,minimum width=4.3cm,minimum height=1.75cm] (ap) at (1.0,-3.7) {\textbf{Approbateur}\\\subw{jeton personnel, empreinte}\\\subw{connue du serveur}\\\subw{approuve, refuse, consulte}};
+\node[card,minimum width=4.3cm,minimum height=1.2cm] (pu) at (1.0,-6.1) {\textbf{Sans jeton}\\\sub{consultation du parc et score}};
+\foreach \i/\t/\r in {1/Jeton d'approbateur reconnu/HTTP 403,2/Dossier existant/HTTP 404,3/Ordre déjà créé pour ce dossier/même ordre renvoyé,4/Dossier encore ouvert/{HTTP 409 : dossier clos},5/Aucun relevé plus récent que la proposition/{HTTP 409 : obsolète},6/Créneau encore à venir/{HTTP 409 : expirée},7/Observation sans autre inspection approuvée/{HTTP 409 : doublon},8/Capacité de l'atelier disponible/{HTTP 409 : complet}}{
+ \node[c] (c\i) at (8.55,-0.95*\i+0.75) {\textcolor{indus}{\textbf{\i}}\ \ \t};\node[no] (x\i) at (15.1,-0.95*\i+0.75) {\r};\draw[->,draw=stop] (c\i)--(x\i);}
+\foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7,7/8}\draw[flow] (c\a)--(c\b);
+\node[tealc,minimum width=8.2cm,minimum height=0.95cm] (ok) at (8.55,-8.0) {\textbf{Création de l'ordre et mise à jour du dossier}\\\sub{même transaction (BEGIN IMMEDIATE), un ordre au plus par dossier}};
+\draw[human] (c8)--(ok);\draw[human] (ap.east)-- ++(0.45,0) |- (c1.west);\draw[->,draw=stop,dashed] (ag.north)-- ++(0,0.35) -| node[lab,pos=0.25]{approbation : 403}(c1.north west);
+\end{tikzpicture}\end{document}

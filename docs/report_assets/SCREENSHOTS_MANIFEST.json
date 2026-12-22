@@ -1,0 +1,690 @@
+{
+  "projet": "SCANIA Component X",
+  "genere_le": "2026-12-22",
+  "commit_audite": "1d271fd",
+  "legende": {
+    "OK": "état final observé",
+    "PARTIEL": "réel mais incomplet, sans modèle C1 ou avec un échec expliqué",
+    "ARCHIVE": "capture réelle du 17 décembre 2026",
+    "FIGURE": "graphique produit depuis les résultats gelés",
+    "SUBSTITUT": "figure voisine, la donnée exacte manque",
+    "NON_PRODUITE": "absente"
+  },
+  "synthese": {
+    "PARTIEL": 5,
+    "NON_PRODUITE": 36,
+    "ARCHIVE": 9,
+    "OK": 6,
+    "SUBSTITUT": 2,
+    "FIGURE": 4
+  },
+  "fichiers": [
+    {
+      "fichier": "screenshots/01_interface/01_01_interface_finale_sans_api.png",
+      "scenario": "Interface finale, étape 1",
+      "source": "Fichiers statiques réels servis sans API ni modèle",
+      "resultat": "Parc annoncé indisponible, analyse bloquée",
+      "statut": "PARTIEL",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "a70ea4c5095a60816a08b8e92c3fdb9206bbe83aa5276014e03a5d8a209e5c24"
+    },
+    {
+      "fichier": "screenshots/02_prediction/02_01_analyse_29151_archive_17dec.png",
+      "scenario": "Analyse du véhicule 29151",
+      "source": "Recette Windows du 17/12, C1 réel, interface antérieure à la refonte",
+      "resultat": "Score 0,791, seuil 0,657, facteurs SHAP",
+      "statut": "ARCHIVE",
+      "date": "2026-12-17",
+      "commit": "5a0084d (base)",
+      "dans_le_rapport": true,
+      "sha256": "57372318c80f3d6dc401f5128b96229338da22952c5ae0ebaf057f90ff65f283"
+    },
+    {
+      "fichier": "screenshots/04_decision_center/04_01_registre_acces_requis.png",
+      "scenario": "Registre avant authentification",
+      "source": "Fichiers statiques réels servis sans API ni modèle",
+      "resultat": "Aucun dossier chargé, jeton requis",
+      "statut": "PARTIEL",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "b4c39716c05eb12743b665feea7a083d3e44d6e8160d1cea9122b74dde7cff0c"
+    },
+    {
+      "fichier": "screenshots/05_monitoring/05_01_timescaledb_tables.png",
+      "scenario": "Tables TimescaleDB",
+      "source": "psql sur la base Compose initialisée",
+      "resultat": "7 objets SCANIA, sans relevé",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": false,
+      "sha256": "55c4bd6f66a1d978939da763c75c93419314f4341a08b301b6c26bb842b8bb6d"
+    },
+    {
+      "fichier": "screenshots/05_monitoring/05_02_grafana_parc_17dec.png",
+      "scenario": "Grafana, parc de six véhicules",
+      "source": "Recette Windows du 17/12, C1 réel, tableau inchangé depuis",
+      "resultat": "6 véhicules, 46 relevés, 1 au-dessus du seuil",
+      "statut": "ARCHIVE",
+      "date": "2026-12-17",
+      "commit": "5a0084d (base)",
+      "dans_le_rapport": true,
+      "sha256": "dc57befedf10c9f99057b56bcc36bedc243627e1e176711d8ee45b65bbb21a4f"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_01_installateur_ecran_initial.png",
+      "scenario": "Installateur, écran initial",
+      "source": "Programme tkinter réel sous Linux (Xvfb)",
+      "resultat": "Prêt",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": false,
+      "sha256": "97f19912d1d74938847636f3cb0a09b8e8c1d7bdb38eedc63d54af84f6578121"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_02_installateur_prerequis.png",
+      "scenario": "Installateur, prérequis",
+      "source": "Programme tkinter réel sous Linux (Xvfb)",
+      "resultat": "Prérequis acceptés",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "072495dfe896b4af812204c7729ad606ff56da9489abceb407e9d1e105aba99c"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_03_installateur_refus_paquet_invalide.png",
+      "scenario": "Installateur, paquet invalide",
+      "source": "Archive volontairement étrangère au projet",
+      "resultat": "Refus avant écriture",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "c226b762a6d571b4fbb93a8b24b8c497b21352eb7670ba805031d50b02d48aa7"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_04_services_docker.png",
+      "scenario": "Services Docker",
+      "source": "docker compose ps, image sans PyTorch",
+      "resultat": "5 services sains, db-init terminé, API arrêtée faute de modèle",
+      "statut": "PARTIEL",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "40c6b4271dca549bd530957fefa1b7b20c59890d8b6d2c6d250a8ab16f48f2fb"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_05_api_refus_sans_modele.png",
+      "scenario": "API sans modèle",
+      "source": "docker compose logs scania-api",
+      "resultat": "Démarrage refusé",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": false,
+      "sha256": "2b894fe3f98e153166b4dd94786a5f44b8116fcf48a9eb2ce9a27d4e8ee3ef4e"
+    },
+    {
+      "fichier": "screenshots/07_validation/07_01_tests_unitaires.png",
+      "scenario": "Tests unitaires",
+      "source": "pytest -q -ra",
+      "resultat": "295 réussis, 2 ignorés, 1 échec (PyTorch absent)",
+      "statut": "PARTIEL",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "be8de4a76815384724e433fe5d90126a8c90246c459a1b284a498abb4c4ec16c"
+    },
+    {
+      "fichier": "screenshots/07_validation/07_02_tests_integration.png",
+      "scenario": "Tests d'intégration",
+      "source": "pytest -m integration, services démarrés",
+      "resultat": "8 réussis, 2 ignorés",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "d72f194bd5c2d7f0424028f1873aa999cf96504a6956b84787dbd646bc3bd585"
+    },
+    {
+      "fichier": "screenshots/07_validation/07_03_tests_stabilisation.png",
+      "scenario": "Tests métier",
+      "source": "pytest -v sur 9 fichiers",
+      "resultat": "33 réussis",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "ac9f8844d0ffa482432d0904164bf32331634697dc50ee2bf626ebd5a857c480"
+    },
+    {
+      "fichier": "screenshots/07_validation/07_04_github_actions.png",
+      "scenario": "GitHub Actions",
+      "source": "API GitHub, commande gh api",
+      "resultat": "12 dernières exécutions réussies",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f897417 et antérieurs",
+      "dans_le_rapport": true,
+      "sha256": "cf42c60b5e14d87bc549e3e82269b1f4fb5dd3e42b77669ab34f69ba97dea12f"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_confusion.png",
+      "scenario": "confusion",
+      "source": "Figure générée depuis les JSON gelés (docs/SCANIA_RUL_RESULTATS.md pour rul)",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "0ddd81a0ab9e04124895fa3ec7ed2acdcd0d328825d2ebd09756c08b0f65a953"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_distance.png",
+      "scenario": "distance",
+      "source": "Figure générée depuis les JSON gelés (docs/SCANIA_RUL_RESULTATS.md pour rul)",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "592df6db1a98383918dd05459206d99b29be4adc0c5957ab3baa9027b7a8ef4c"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_fenetres.png",
+      "scenario": "fenetres",
+      "source": "Figure générée depuis les JSON gelés (docs/SCANIA_RUL_RESULTATS.md pour rul)",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "e478e8ce1ee65d36437e4cfff9b91d0d59865322d2a13912e4700ac629a4ef48"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_fiabilite.png",
+      "scenario": "fiabilite",
+      "source": "Figure générée depuis les JSON gelés (docs/SCANIA_RUL_RESULTATS.md pour rul)",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "1ad6adbbfeb0ca231598a216e43db60e12fddee1d165e977da6855e9c8d18041"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_modeles.png",
+      "scenario": "modeles",
+      "source": "Figure générée depuis les JSON gelés (docs/SCANIA_RUL_RESULTATS.md pour rul)",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "649864dab74b97d9fa19b72c474236e300bc9a677dd3190e975aa97b847a4b17"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_operation.png",
+      "scenario": "operation",
+      "source": "Figure générée depuis les JSON gelés (docs/SCANIA_RUL_RESULTATS.md pour rul)",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "6eb6a5b19dc07fbfc77537724c5fc18e3f7be43d4a3ebcb47487a57a324085d7"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_rul.png",
+      "scenario": "rul",
+      "source": "Figure générée depuis les JSON gelés (docs/SCANIA_RUL_RESULTATS.md pour rul)",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "7964c4e464def4fd57d2f3f4bc2ad98f5746687dc7ca56e3d724d8f02e3b5d45"
+    }
+  ],
+  "captures_demandees": [
+    {
+      "numero": 1,
+      "capture": "Accueil",
+      "statut": "PARTIEL",
+      "fichier": "screenshots/01_interface/01_01_interface_finale_sans_api.png",
+      "remarque": null
+    },
+    {
+      "numero": 2,
+      "capture": "Parc de véhicules",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 3,
+      "capture": "Véhicule sélectionné",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 4,
+      "capture": "Historique des relevés",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 5,
+      "capture": "Analyse d'un véhicule",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/02_prediction/02_01_analyse_29151_archive_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 6,
+      "capture": "Score et seuil",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/02_prediction/02_01_analyse_29151_archive_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 7,
+      "capture": "Explications SHAP",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/02_prediction/02_01_analyse_29151_archive_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 8,
+      "capture": "Véhicule à inspecter",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/02_prediction/02_01_analyse_29151_archive_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 9,
+      "capture": "Véhicule sous le seuil",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 10,
+      "capture": "Données insuffisantes",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 11,
+      "capture": "Proposition générée",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 12,
+      "capture": "Priorité",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 13,
+      "capture": "Créneau",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 14,
+      "capture": "En attente de validation",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 15,
+      "capture": "Approbation",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 16,
+      "capture": "Approbation réussie",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 17,
+      "capture": "Ordre créé",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 18,
+      "capture": "Refus ou annulation",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 19,
+      "capture": "Proposition obsolète ou expirée",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 20,
+      "capture": "Pas de second ordre",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 21,
+      "capture": "Decision Center, vue générale",
+      "statut": "PARTIEL",
+      "fichier": "screenshots/04_decision_center/04_01_registre_acces_requis.png",
+      "remarque": null
+    },
+    {
+      "numero": 22,
+      "capture": "Liste des décisions",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 23,
+      "capture": "Filtre véhicule",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 24,
+      "capture": "Filtre statut",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 25,
+      "capture": "Décision en attente",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 26,
+      "capture": "Décision approuvée",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 27,
+      "capture": "Détail d'une décision",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 28,
+      "capture": "Score, seuil et priorité",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 29,
+      "capture": "Ordre et approbateur",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 30,
+      "capture": "Pagination",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 31,
+      "capture": "Export CSV",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 32,
+      "capture": "Historique après redémarrage",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 33,
+      "capture": "Grafana, vue générale",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/05_monitoring/05_02_grafana_parc_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 34,
+      "capture": "Grafana, état du parc",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/05_monitoring/05_02_grafana_parc_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 35,
+      "capture": "Évolution des scores",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/05_monitoring/05_02_grafana_parc_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 36,
+      "capture": "Alertes",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/05_monitoring/05_02_grafana_parc_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 37,
+      "capture": "SHAP dans Grafana",
+      "statut": "ARCHIVE",
+      "fichier": "screenshots/05_monitoring/05_02_grafana_parc_17dec.png",
+      "remarque": null
+    },
+    {
+      "numero": 38,
+      "capture": "MLflow, C1",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 39,
+      "capture": "Version et métadonnées",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 40,
+      "capture": "Services Docker",
+      "statut": "PARTIEL",
+      "fichier": "screenshots/06_deployment/06_04_services_docker.png",
+      "remarque": null
+    },
+    {
+      "numero": 41,
+      "capture": "Santé des services",
+      "statut": "PARTIEL",
+      "fichier": "screenshots/06_deployment/06_04_services_docker.png",
+      "remarque": null
+    },
+    {
+      "numero": 42,
+      "capture": "Vérification TimescaleDB",
+      "statut": "OK",
+      "fichier": "screenshots/05_monitoring/05_01_timescaledb_tables.png",
+      "remarque": null
+    },
+    {
+      "numero": 43,
+      "capture": "Swagger",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 44,
+      "capture": "Installateur, écran initial",
+      "statut": "OK",
+      "fichier": "screenshots/06_deployment/06_01_installateur_ecran_initial.png",
+      "remarque": null
+    },
+    {
+      "numero": 45,
+      "capture": "Prérequis",
+      "statut": "OK",
+      "fichier": "screenshots/06_deployment/06_02_installateur_prerequis.png",
+      "remarque": null
+    },
+    {
+      "numero": 46,
+      "capture": "Choix du paquet",
+      "statut": "OK",
+      "fichier": "screenshots/06_deployment/06_03_installateur_refus_paquet_invalide.png",
+      "remarque": null
+    },
+    {
+      "numero": 47,
+      "capture": "Progression",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 48,
+      "capture": "Démarrage",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 49,
+      "capture": "Installation réussie",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 50,
+      "capture": "Application accessible",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 51,
+      "capture": "Persistance",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 52,
+      "capture": "Réinstallation",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : exige le paquet privé (modèle C1 et relevés de démonstration)"
+    },
+    {
+      "numero": 53,
+      "capture": "Courbe précision-rappel",
+      "statut": "SUBSTITUT",
+      "fichier": "screenshots/08_scientific_results/08_operation.png",
+      "remarque": "Points d'opération publiés, pas une courbe complète"
+    },
+    {
+      "numero": 54,
+      "capture": "Courbe ROC",
+      "statut": "NON_PRODUITE",
+      "fichier": null,
+      "remarque": "Non produite : prédictions par véhicule absentes du dépôt, seule la valeur ROC AUC est publiée"
+    },
+    {
+      "numero": 55,
+      "capture": "Matrice de confusion",
+      "statut": "FIGURE",
+      "fichier": "screenshots/08_scientific_results/08_confusion.png",
+      "remarque": null
+    },
+    {
+      "numero": 56,
+      "capture": "Comparaison des modèles",
+      "statut": "FIGURE",
+      "fichier": "screenshots/08_scientific_results/08_modeles.png",
+      "remarque": null
+    },
+    {
+      "numero": 57,
+      "capture": "Distribution des scores",
+      "statut": "SUBSTITUT",
+      "fichier": "screenshots/08_scientific_results/08_distance.png",
+      "remarque": "Médianes par distance, la distribution par véhicule est absente du dépôt"
+    },
+    {
+      "numero": 58,
+      "capture": "Score et fréquence observée",
+      "statut": "FIGURE",
+      "fichier": "screenshots/08_scientific_results/08_fiabilite.png",
+      "remarque": null
+    },
+    {
+      "numero": 59,
+      "capture": "RUL",
+      "statut": "FIGURE",
+      "fichier": "screenshots/08_scientific_results/08_rul.png",
+      "remarque": null
+    },
+    {
+      "numero": 60,
+      "capture": "pytest",
+      "statut": "PARTIEL",
+      "fichier": "screenshots/07_validation/07_01_tests_unitaires.png",
+      "remarque": null
+    },
+    {
+      "numero": 61,
+      "capture": "GitHub Actions",
+      "statut": "OK",
+      "fichier": "screenshots/07_validation/07_04_github_actions.png",
+      "remarque": null
+    },
+    {
+      "numero": 62,
+      "capture": "Tests métier et Docker",
+      "statut": "OK",
+      "fichier": "screenshots/07_validation/07_03_tests_stabilisation.png",
+      "remarque": null
+    }
+  ]
+}

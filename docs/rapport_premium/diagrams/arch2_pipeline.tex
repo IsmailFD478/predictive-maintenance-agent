@@ -1,0 +1,23 @@
+\documentclass[border=4pt]{standalone}\input{style.tex}
+\begin{document}\begin{tikzpicture}[b/.style={card,minimum width=3.75cm,minimum height=1.5cm,text width=3.5cm}]
+\begin{scope}[on background layer]
+\draw[zone] (-2.15,1.25) rectangle (15.35,-1.1);\draw[zone,fill=bluebg!70] (-2.15,-1.75) rectangle (15.35,-4.1);\draw[zone,fill=tealbg!70] (-2.15,-4.75) rectangle (15.35,-7.1);
+\end{scope}
+\node[ztitle] at (-2.05,1.2) {1. Préparer};\node[ztitle] at (-2.05,-1.8) {2. Comparer, puis figer};\node[ztitle] at (-2.05,-4.8) {3. Évaluer, utiliser};
+\node[b] (a) at (0,-0.1) {\textbf{Données SCANIA V2}\\\sub{23 550 véhicules de la partition d'entraînement}};
+\node[b] (c) at (4.4,-0.1) {\textbf{Audit}\\\sub{945 957 relevés, 105 mesures, 0,296 \% de manques}};
+\node[b] (d) at (8.8,-0.1) {\textbf{Cible à 48 pas}\\\sub{positif, négatif ou indéterminé si suivi trop court}};
+\node[b] (e) at (13.2,-0.1) {\textbf{422 variables}\\\sub{105 × 4 résumés causaux, âge, nombre de relevés}};
+\node[b] (f) at (13.2,-3.1) {\textbf{Validation par véhicule}\\\sub{5 plis, aucun véhicule partagé entre plis}};
+\node[b] (g) at (8.8,-3.1) {\textbf{Comparaison}\\\sub{régression logistique, C1, variante régularisée}};
+\node[b] (h) at (4.4,-3.1) {\textbf{Entraînement final}\\\sub{122 127 instants de 19 839 véhicules}};
+\node[b,fill=navy,draw=navy,text=white] (i) at (0,-3.1) {\textbf{Gel de C1}\\\subw{seuil, empreinte SHA\mbox{-}256, commit 621ee14}};
+\node[b] (j) at (0,-6.1) {\textbf{Évaluation unique}\\\sub{3 710 véhicules réservés, 13 décembre 2026}};
+\node[b] (k) at (4.4,-6.1) {\textbf{Registre MLflow}\\\sub{version sélectionnée et vérifiée au chargement}};
+\node[b] (l) at (8.8,-6.1) {\textbf{Inférence}\\\sub{score de risque non calibré à chaque relevé}};
+\node[b] (m) at (13.2,-6.1) {\textbf{Explication SHAP}\\\sub{contribution de chaque variable, en log-odds}};
+\draw[flow] (a)--(c);\draw[flow] (c)--(d);\draw[flow] (d)--(e);\draw[flow] (e)--(f);\draw[flow] (f)--(g);\draw[flow] (g)--(h);\draw[flow] (h)--(i);\draw[flow] ([xshift=13mm]i.south)--([xshift=13mm]j.north);
+\draw[flow] ([yshift=-4mm]i.east)-- ++(0.32,0) |- (k.west);\draw[flow] (k)--(l);\draw[flow] (l)--(m);
+\draw[soft] (a.west)-- ++(-0.62,0) |- (j.west);
+\node[lab,rotate=90,fill=white] at (-2.5,-3.1) {3 710 véhicules mis de côté};
+\end{tikzpicture}\end{document}

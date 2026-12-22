@@ -1,0 +1,38 @@
+\documentclass[border=4pt]{standalone}\input{style.tex}
+\begin{document}\begin{tikzpicture}
+\begin{scope}[on background layer]
+\draw[draw=icdocker!60,fill=mist,rounded corners=5pt,dashed] (-2.05,-0.95) rectangle (15.6,-11.35);
+\end{scope}
+\icon{docker}{0.35,-1.12}\node[ztitle,anchor=west] at (0.85,-1.3) {Périmètre Docker Compose : 8 services permanents, 2 tâches ponctuelles};
+\node[card,minimum width=3.7cm,minimum height=1cm] (src) at (0,0) {\textbf{SCANIA Component X}\\\sub{fichiers en lecture seule}};
+\tcard{rep}{0,-2.6}{3.5cm}{card}{python}{Replay}{tâche ponctuelle}
+\tcard{mos}{4.6,-2.6}{3.5cm}{card}{eclipsemosquitto}{Mosquitto}{courtier MQTT}
+\tcard{ing}{9.2,-2.6}{3.5cm}{card}{python}{Ingestion}{contrôle, rejets}
+\node[bluec,minimum width=17cm,minimum height=1.15cm] (tsd) at (6.78,-5.0) {\hspace*{6mm}\textbf{TimescaleDB} (PostgreSQL 17)\\\hspace*{6mm}\sub{véhicules, relevés, scores et facteurs SHAP, suivi des propositions, notifications}};
+\icon{timescale}{-1.45,-4.8}
+\tcard{sco}{0,-7.4}{3.5cm}{card}{scikitlearn}{Scoreur}{C1 et SHAP}
+\tcard{age}{4.6,-7.4}{3.5cm}{card}{python}{Service agent}{alertes, suivi}
+\tcard{api}{9.2,-7.4}{3.9cm}{dark}{fastapi}{\color{white}API FastAPI}{\color{white!80!navy}LangGraph, C1, /ui}
+\tcard{gra}{13.65,-7.4}{3.2cm}{card}{grafana}{Grafana}{supervision}
+\tcard{mlf}{0,-10.2}{3.5cm}{card}{mlflow}{MLflow}{registre, C1 vérifié}
+\tcard{sql}{10.9,-10.2}{3.5cm}{tealc}{sqlite}{GMAO simulée}{propositions, ordres}
+\node[tealc,minimum width=8.6cm,minimum height=1.15cm] (ui) at (6.9,-12.75) {\textbf{Navigateur du responsable de maintenance}\\\sub{analyse, proposition, validation humaine, Decision Center}};
+\node[card,minimum width=3.2cm,minimum height=1.15cm] (nav) at (13.65,-12.75) {\textbf{Navigateur}\\\sub{tableaux Grafana}};
+\draw[flow] (src)--(rep);
+\draw[flow] (rep)--node[lab,above=1pt,fill=none]{MQTT}(mos);
+\draw[flow] (mos)--node[lab,above=1pt,fill=none]{MQTT}(ing);
+\draw[soft] (rep.south)--node[lab]{inscription\\du parc}(rep.south|-tsd.north);
+\draw[flow] (ing.south)--node[lab]{relevés acceptés\\et rejets}(ing.south|-tsd.north);
+\draw[flow] ([xshift=-9mm]tsd.south-|sco)--node[lab]{relevés}([xshift=-9mm]sco.north);
+\draw[flow] ([xshift=9mm]sco.north)--node[lab]{scores,\\SHAP}([xshift=9mm]tsd.south-|sco);
+\draw[flow] ([xshift=-9mm]tsd.south-|age)--node[lab]{alertes,\\historique}([xshift=-9mm]age.north);
+\draw[flow] ([xshift=9mm]age.north)--node[lab]{suivi,\\notifications}([xshift=9mm]tsd.south-|age);
+\draw[flow] (tsd.south-|api)--node[lab]{parc, dernier score}(api.north);
+\draw[flow] (tsd.south-|gra)--node[lab]{requêtes SQL}(gra.north);
+\draw[flow,<->] (age)--node[lab,above=1pt,fill=none]{HTTP}(api);
+\draw[soft] (mlf.north)--node[lab,fill=mist]{chargement\\au démarrage}(sco.south);
+\draw[soft] (mlf.east)-|node[lab,fill=mist,pos=0.25]{chargement au démarrage}([xshift=-13mm]api.south);
+\draw[flow,<->] (sql.north)--node[lab,fill=mist]{lecture,\\écriture}(sql.north|-api.south);
+\draw[human,<->] ([xshift=-7mm]api.south)--node[lab,fill=mist,pos=0.8]{HTTP}([xshift=-7mm]api.south|-ui.north);
+\draw[flow] (gra)--(nav);
+\end{tikzpicture}\end{document}

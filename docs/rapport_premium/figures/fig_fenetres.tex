@@ -1,0 +1,9 @@
+\documentclass[border=3pt]{standalone}
+\input{style_charts.tex}
+\begin{document}
+\begin{tikzpicture}\begin{axis}[width=11.5cm,height=5.6cm,ybar,bar width=1.1cm,ymin=0,ymax=0.7,xmin=0.4,xmax=4.6,
+xtick={1,2,3,4},xticklabels={48 à 24 pas,24 à 12 pas,12 à 6 pas,6 à 0 pas},ylabel={part signalée},xlabel={distance entre le relevé noté et la réparation}]
+\addplot[fill=serA,draw=none] coordinates {(1,0.40425531914893614) (2,0.2962962962962963) (3,0.5) (4,0.5)};
+\node[val,anchor=south] at (axis cs:1,0.40425531914893614) {19 sur 47};\node[val,anchor=south] at (axis cs:2,0.2962962962962963) {8 sur 27};\node[val,anchor=south] at (axis cs:3,0.5) {8 sur 16};\node[val,anchor=south] at (axis cs:4,0.5) {9 sur 18};
+\end{axis}\end{tikzpicture}
+\end{document}

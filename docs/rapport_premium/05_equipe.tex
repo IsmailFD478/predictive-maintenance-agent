@@ -1,0 +1,142 @@
+\section{Gestion du projet}
+\subsection{Déroulement}
+Le tableau~\ref{tab:jalons} reconstitue le déroulement à partir des dates du dépôt. La première trace conservée est du 8~décembre.
+
+\begin{tableau}{Principales étapes d'après l'historique du dépôt}{Principales étapes d'après l'historique du dépôt}{tab:jalons}
+\begin{tabularx}{\textwidth}{P{2.4cm}P{4.0cm}Y}
+\tete\h{Date (déc.)} & \h{Étape} & \h{Travaux}\\
+8 & Cadrage et squelette & Brief, infrastructure, données synthétiques, ingestion et prétraitement\\
+9 au 16 & Modèles & Anomalies synthétiques, puis expériences SCANIA. Gel et évaluation unique de C1 le 13, première API et première interface le 14\\
+17 & Chaîne commune & Replay, scoreur, SHAP, agent, Grafana et première recette Windows\\
+18 & Parcours métier & Refonte de l'interface et \textit{Decision Center}\\
+19 & Fiabilisation & Lanceur, stabilisation, étude RUL et intégration des branches\\
+21 & Installation & Installateur graphique Windows et recette de persistance\\
+22 & Audit final & Vérifications sur la version auditée, correction des créneaux, présent rapport\\
+\end{tabularx}
+\end{tableau}
+
+\subsection{Méthode de travail}
+Le travail a été partagé par domaine, puis réuni par demandes de fusion et contrôles automatiques. Les protocoles d'expérience ont été écrits avant les calculs, et les guides de reprise décrivent ce qui a été vérifié sur chaque poste. La stabilisation est intégrée à la branche principale. La version qui la réunit avec la RUL et l'installateur se trouve encore sur une branche d'intégration~\cite{prs}.
+
+\subsection{Difficultés rencontrées et solutions}
+\begin{tableau}{Difficultés et réponses apportées}{Difficultés et réponses apportées}{tab:difficultes}
+\begin{tabularx}{\textwidth}{P{3.5cm}YY}
+\tete\h{Difficulté} & \h{Constat} & \h{Réponse}\\
+Suivi incomplet & Une partie des historiques s'arrête trop tôt pour connaître l'issue & Cible à trois valeurs et découpage par véhicule\\
+Versions incompatibles & Avec une version plus récente de pandas, 34 tests échouaient lors de la fusion & Environnement unique, aligné sur l'entraînement de C1\\
+Reprise après interruption & Un second lancement répétait des relevés ou gardait une ancienne image & Comparaison avec le jeu attendu, image renouvelée à chaque révision\\
+Mémoire limitée & Une première recette s'est arrêtée au contrôle de mémoire & Seuil conservé, recette reprise avec une mémoire suffisante\\
+\end{tabularx}
+\end{tableau}
+
+\section{Contributions individuelles}\label{sec:contrib}
+Les contributions ci-dessous ont été vérifiées dans l'historique Git, les demandes de fusion et les tests. Elles décrivent des responsabilités et non des réalisations isolées : l'interface s'appuie sur l'API et le modèle, le scoreur sur la préparation des données, et le déploiement sur l'ensemble des services. Le nombre de commits n'est pas utilisé, car il ne mesure pas le travail fourni. Le tableau~\ref{tab:contrib} en donne la synthèse.
+
+\subsection{Contributions de Hind HILAL : industrialisation, expérience utilisateur et fiabilité opérationnelle}
+Le travail de Hind HILAL part d'une chaîne qui savait calculer un score et préparer une proposition. Il a porté sur ce qui manquait pour s'en servir : un parcours lisible, des décisions retrouvables, des transitions sûres et une installation qui aboutit.
+
+\begin{contrib}{Parcours web unifié}{013a423, 07d1297}
+\etape{Problème initial}{L'analyse, la proposition et la validation se trouvaient dans une page technique, sans fil conducteur ni accès à l'historique.}
+\etape{Solution apportée}{Une page unique guide la personne en cinq étapes, avec une navigation vers les décisions enregistrées.}
+\etape{Implémentation}{Refonte de \code{ui.html}, styles et scripts séparés, sans ressource externe. Les routes et les droits existants sont réutilisés, sans modifier le modèle.}
+\etape{Validation}{Tests de l'interface unifiée et du parcours, contrôle des en-têtes de sécurité et de l'absence de stockage des jetons.}
+\etape{Valeur ajoutée}{Un responsable suit une décision de bout en bout sans changer d'outil.}
+\end{contrib}
+\begin{contrib}{Decision Center : registre et traçabilité}{013a423, 79c9cc9}
+\etape{Problème initial}{Dans l'interface, une décision enregistrée ne pouvait être relue qu'à partir de son identifiant.}
+\etape{Solution apportée}{Un registre filtrable et paginé, une fiche par dossier et un export CSV de la page affichée.}
+\etape{Implémentation}{Module \code{decision\_center.py} en lecture seule, statut calculé en SQL, deux routes protégées par le jeton d'approbateur, sept statuts métier.}
+\etape{Validation}{Quatorze tests : droits, filtres, pagination, paramètres invalides, fiche, absence d'écriture pendant la consultation.}
+\etape{Valeur ajoutée}{Chaque ordre peut être relié à son score, à son motif, à la personne qui l'a approuvé et à la date.}
+\end{contrib}
+\begin{contrib}{Transitions métier fiables}{79c9cc9, 7bdab00}
+\etape{Problème initial}{Une proposition pouvait être approuvée après l'arrivée d'un nouveau relevé ou l'expiration de son créneau, et deux dossiers pouvaient viser la même inspection.}
+\etape{Solution apportée}{Refus des propositions obsolètes ou expirées, rejet et annulation, déduplication, contrôle de capacité.}
+\etape{Implémentation}{Contrôles et création de l'ordre dans une même transaction SQLite \code{BEGIN IMMEDIATE} ; répétition d'une approbation renvoyant l'ordre existant.}
+\etape{Validation}{Tests de concurrence, de capacité et de transitions ; recette isolée avec huit approbations simultanées et un seul ordre.}
+\etape{Valeur ajoutée}{Une erreur de manipulation ou un double clic ne produit pas d'intervention en double.}
+\end{contrib}
+\begin{contrib}{Réconciliation et parc réel}{79c9cc9}
+\etape{Problème initial}{La base de suivi et la GMAO pouvaient diverger, et l'interface ne lisait que les fichiers de démonstration.}
+\etape{Solution apportée}{Report des décisions dans TimescaleDB et lecture du parc enregistré.}
+\etape{Implémentation}{Réconciliation des statuts par le service agent, routes \code{/fleet/vehicles}.}
+\etape{Validation}{Tests de l'API du parc et de la réconciliation ; accord constaté entre interface, GMAO et TimescaleDB pour le véhicule 29151.}
+\etape{Valeur ajoutée}{Grafana et l'interface affichent le même état.}
+\end{contrib}
+\begin{contrib}{Déploiement reproductible}{317bedf, 79c9cc9, 7bdab00}
+\etape{Problème initial}{L'installation demandait de nombreuses commandes, et une reprise dupliquait des relevés ou utilisait une image périmée.}
+\etape{Solution apportée}{Un lanceur unique, qui peut être relancé sans effet indésirable.}
+\etape{Implémentation}{Vérification SHA-256 du paquet, secrets générés localement, garde mémoire, image étiquetée par la révision, replay des seuls relevés absents.}
+\etape{Validation}{Tests de reprise et de renouvellement d'image ; recette Docker avec huit services, 46 relevés et 46 scores.}
+\etape{Valeur ajoutée}{La même version peut être installée sur un autre poste et reprise après une coupure.}
+\end{contrib}
+\begin{contrib}{Installateur Windows}{f897417}
+\etape{Problème initial}{Le lanceur restait réservé à une personne à l'aise avec la ligne de commande.}
+\etape{Solution apportée}{Une application graphique qui vérifie, installe, arrête et redémarre.}
+\etape{Implémentation}{Interface tkinter, contrôle avant écriture, exécutable produit par la CI, aucune donnée privée embarquée.}
+\etape{Validation}{Tests de l'installateur ; recette du 21 décembre sous Windows~11 avec conservation des relevés, des scores et de l'ordre approuvé.}
+\etape{Valeur ajoutée}{Une démonstration peut être préparée sans connaître Docker en détail.}
+\end{contrib}
+\begin{contrib}{Consolidation et transfert}{7fa152e, b150bf2}
+\etape{Problème initial}{La stabilisation, la RUL et le déploiement évoluaient sur des branches séparées.}
+\etape{Solution apportée}{Une branche d'intégration et un document de transfert.}
+\etape{Implémentation}{Fusion des travaux, journal d'acceptation qui sépare les résultats historiques des résultats actuels.}
+\etape{Validation}{CI réussie sur l'intégration, 291 tests réussis localement le 19 décembre.}
+\etape{Valeur ajoutée}{L'équipe sait ce qui est prouvé, ce qui manque et qui peut le fournir.}
+\end{contrib}
+
+\subsection{Contributions d'Asmaa EL RHERARI : données, modèles et validation scientifique}
+Asmaa EL RHERARI a conduit le travail scientifique sur les données réelles : audit de qualité, définition de la cible, protocoles écrits avant les calculs, comparaison des modèles, puis gel et évaluation unique de C1. La discipline appliquée au jeu réservé donne sa valeur au résultat principal du rapport.
+
+Asmaa a aussi écrit la première API SCANIA, avec l'agent, la GMAO simulée, la première page web et la séparation des droits entre l'agent et l'approbateur, base sur laquelle les évolutions suivantes ont été construites. S'y ajoutent la recette Windows mesurée du 17 décembre et l'étude de survie, avec son intégration facultative dans l'API.
+
+\subsection{Contributions d'Ismail FAIDA : infrastructure, ingestion et chaîne commune}
+Ismail FAIDA a posé l'infrastructure (Mosquitto, TimescaleDB, Grafana, MLflow), l'ingestion contrôlée avec journal des rejets et la première chaîne synthétique, qui a servi de banc d'essai. L'intégration de SCANIA dans cette chaîne, le 17 décembre, a relié tous les travaux : replay, scoreur continu, explications SHAP, service agent, calendrier de l'atelier, tableau Grafana et intégration continue. Sans cette étape, le modèle et l'interface seraient restés deux éléments séparés.
+
+\begin{table}[htbp]\centering\fontsize{7.6}{9.6}\selectfont\sffamily\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}\rowcolors{2}{white}{mist}
+\caption{Synthèse des contributions vérifiées}\label{tab:contrib}
+\begin{tabularx}{\textwidth}{P{1.65cm}P{2.35cm}YP{2.9cm}P{3.0cm}P{2.15cm}}
+\tete\h{Membre} & \h{Responsabilité} & \h{Contributions techniques} & \h{Livrables} & \h{Preuves} & \h{Impact}\\
+\textbf{Hind HILAL} & Industrialisation, expérience utilisateur, fiabilité opérationnelle & Refonte web, \textit{Decision Center}, transitions métier, déduplication, réconciliation, lanceur, installateur Windows, consolidation & Interface \code{/ui}, registre, \code{scania\_deploy.py}, \code{scania\_installer.py}, guides de déploiement et de transfert & PR 4, 7, 10, 11 et 13 ; commits \code{013a423}, \code{07d1297}, \code{317bedf}, \code{7bdab00}, \code{f897417} ; tests du registre, des transitions et de l'installateur & Décisions retrouvables, ordres uniques, installation reproductible\\
+\textbf{Asmaa EL~RHERARI} & Données, modèles, validation scientifique & Audit des données, cible, protocoles, comparaison des modèles, C1, évaluation unique, première API avec agent et GMAO, étude RUL & Modèle C1 gelé, rapports de qualité et d'évaluation, protocoles, module RUL & PR 3, 8 et 12 ; gel \code{621ee14} ; rapport d'évaluation finale & Résultat scientifique traçable et limites connues\\
+\textbf{Ismail FAIDA} & Infrastructure, ingestion, chaîne commune & Compose, MQTT, schéma SQL, ingestion, chaîne synthétique, scoreur, SHAP, service agent, replay, Grafana, CI & Chaîne Docker complète, tableau Grafana, calendrier de l'atelier & Commits \code{da3b72b}, \code{6ddb98c}, \code{5a0084d} ; replay de 922 relevés & Une chaîne unique, du relevé à la proposition\\
+\end{tabularx}
+\end{table}
+
+\section{Valeur ajoutée et potentiel industriel}
+\subsection{Une plateforme d'aide à la décision}
+L'intérêt du projet ne tient pas au seul modèle. Il réunit dans un même parcours la donnée, le score, son explication, une proposition réaliste, la décision d'une personne et sa trace. Il vise ainsi à aider l'atelier à ordonner ses inspections, à repérer plus tôt certains véhicules et à mieux préparer une intervention.
+
+\subsection{Ce qui est démontré, ce qui reste à mesurer}
+Le tableau~\ref{tab:valeur} sépare les résultats obtenus des bénéfices espérés.
+\begin{tableau}{Valeur démontrée et bénéfices potentiels}{Valeur démontrée et bénéfices potentiels}{tab:valeur}
+\begin{tabularx}{\textwidth}{P{3.4cm}YY}
+\tete\h{Domaine} & \h{Démontré dans le projet} & \h{Bénéfice potentiel, non mesuré}\\
+Priorisation & AP égale à 4,4 fois celle d'un classement aléatoire & Moins d'inspections inutiles, à condition de choisir le seuil avec l'atelier\\
+Anticipation & 44 réparations sur 108 signalées dans les 48 pas qui les précèdent & Moins d'immobilisations imprévues\\
+Préparation & Créneau proposé selon le calendrier de l'atelier & Meilleure occupation des baies et des équipes\\
+Décision & Aucun ordre sans approbation, un seul ordre par dossier & Responsabilité claire, audits facilités\\
+Transparence & Facteurs de chaque score affichés et conservés & Confiance des techniciens, à évaluer avec eux\\
+Déploiement & Installation et reprise vérifiées sur un poste Windows & Mise en service plus simple sur d'autres sites\\
+\end{tabularx}
+\end{tableau}
+
+Aucun gain économique n'est annoncé : il faudrait connaître le coût d'une inspection, celui d'une immobilisation et suivre des décisions réelles.
+
+\subsection{Vers un usage réel}
+Le passage à un atelier demanderait quatre conditions : une source de relevés en direct, une GMAO réelle, une authentification d'entreprise et un essai en parallèle des pratiques existantes, sans agir sur les véhicules, afin de mesurer les alertes utiles. L'architecture s'y prête, car l'API isole la GMAO et la messagerie isole la source des relevés. Le système actuel reste un prototype de recherche, sans certification.
+
+\section{Conclusion et perspectives}
+Le projet cherchait à savoir si les relevés d'un véhicule peuvent aider à choisir ceux à examiner d'abord. La réponse est positive, avec une portée limitée. Sur 3\,710 véhicules réservés, C1 obtient une AP de 0,129, contre 0,029 au hasard, et signale 44 réparations sur 108 au prix de 403 alertes. Ce résultat justifie une aide à la priorisation, mais pas une décision automatique.
+
+L'application traduit cette limite dans son fonctionnement. Elle montre le score et ses facteurs, distingue la surveillance de l'inspection et réserve la création d'un ordre à une personne habilitée. Le registre conserve ensuite ce qui a été décidé, par qui et pourquoi. Sur le profil de six véhicules, les 46 relevés ont produit 46 scores, et l'ordre approuvé a été retrouvé après redémarrage.
+
+Quatre suites paraissent prioritaires :
+\begin{enumerate}
+\item \textbf{Recetter la version réunie}, avec C1, la RUL et la stabilisation, à partir des paquets authentiques et sur la révision remise.
+\item \textbf{Évaluer C1 en suivi continu} sur une population nouvelle, afin de mesurer les alertes répétées et le délai utile, puis choisir un seuil avec l'atelier.
+\item \textbf{Étudier le rôle de l'âge} et calibrer le score, pour distinguer l'usure générale d'un signal propre au composant.
+\item \textbf{Préparer le raccordement à une GMAO réelle}, en définissant les rôles, la révocation des accès et la conservation des décisions.
+\end{enumerate}
+
+Au-delà du modèle, ce projet nous a appris à séparer ce qui est mesuré, ce qui est seulement illustré et ce qui reste à prouver. Cette séparation a guidé le protocole d'évaluation, les règles de l'agent et la rédaction de ce rapport.

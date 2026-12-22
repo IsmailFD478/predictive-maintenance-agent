@@ -1,0 +1,152 @@
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\titleformat{\section}{\sffamily\fontsize{15}{18}\selectfont\bfseries\color{navy}}{\textcolor{teal}{Annexe \thesection}}{0.7em}{}[{\vspace{3pt}\color{line}\titlerule[0.8pt]}]
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\section{Installation et démarrage}\label{an:install}
+\paragraph{Prérequis.} Git, Python 3.12 ou plus récent, uv, Docker Desktop démarré avec Compose~v2, et plus de 1\,536~Mio de mémoire disponible pendant le lancement. Le paquet privé contenant C1 et les relevés de démonstration est transmis par l'équipe, séparément de son empreinte. Il ne figure pas dans le dépôt.
+
+\paragraph{Avec l'installateur graphique.}
+\begin{enumerate}
+\item Ouvrir \code{SCANIA-Installer.exe}, choisir le dossier du dépôt puis le paquet.
+\item Cliquer sur \enquote{Vérifier prérequis}, puis sur \enquote{Vérifier package}.
+\item Cliquer sur \enquote{Installer / réinstaller} et attendre la fin des contrôles.
+\item Ouvrir SCANIA, Grafana ou MLflow avec les boutons prévus.
+\end{enumerate}
+
+\paragraph{En ligne de commande (PowerShell).} Remplacer le chemin du paquet, puis comparer l'empreinte affichée à celle communiquée par l'équipe avant de poursuivre.
+\lstinputlisting{installation.ps1}
+Le message \code{SCANIA\_DEPLOYMENT\_READY} indique que les services répondent et que les comptages sont complets. La branche indiquée correspond à la révision \code{f897417} ; la correction des créneaux (\code{1d271fd}) s'y ajoutera après fusion.
+
+\section{Services et ports}
+\begin{tableau}[H]{Services permanents et ports ouverts sur le poste (\code{127.0.0.1})}{Services permanents et ports ouverts sur le poste (\code{127.0.0.1})}{tab:ports}
+\begin{tabularx}{\textwidth}{P{3.4cm}P{2.0cm}YP{4.6cm}}
+\tete\h{Service} & \h{Port} & \h{Rôle} & \h{Volume conservé}\\
+API et \code{/ui} & 18002 & Interface, prédiction, agent, GMAO simulée & Brouillons et ordres (SQLite)\\
+Grafana & 13000 & Supervision du parc & Configuration de Grafana\\
+MLflow & 15001 & Registre des modèles & Registre et artefacts\\
+TimescaleDB & 15433 & Données et suivi & Relevés, scores, propositions\\
+Mosquitto & 11883 & Messagerie MQTT & État du courtier\\
+Ingestion & Aucun & Contrôle et enregistrement des relevés & Aucun\\
+Scoreur & Aucun & Score C1 et SHAP de chaque relevé & Aucun\\
+Agent & Aucun & Propositions et suivi des décisions & Aucun\\
+\end{tabularx}
+\end{tableau}
+L'initialisation de la base et le replay sont des tâches ponctuelles. Un lancement direct de \code{docker-compose.yml} utilise d'autres ports par défaut~\cite{depot,installateur}.
+
+\section{Guide d'utilisation}
+\begin{enumerate}
+\item \textbf{Choisir un véhicule.} La liste provient du parc enregistré dans TimescaleDB ou, à défaut, du jeu de démonstration. La source est indiquée.
+\item \textbf{Lire l'analyse.} Comparer le score au seuil, vérifier la qualité des données, puis consulter les facteurs SHAP. Une valeur élevée ne désigne pas une panne.
+\item \textbf{Préparer une proposition.} Choisir un créneau et saisir le jeton de l'agent. Le dossier passe en attente ; aucun ordre n'existe encore.
+\item \textbf{Décider.} L'approbateur saisit son jeton personnel et approuve. L'ordre simulé porte un identifiant commençant par \code{MOCK-}.
+\item \textbf{Retrouver une décision.} Ouvrir \enquote{Décisions \& historique}, saisir le jeton d'approbateur, filtrer par véhicule ou par statut, ouvrir la fiche ou exporter la page.
+\end{enumerate}
+Un message d'erreur 409 signifie que l'état du dossier a changé : relevé plus récent, créneau expiré, dossier déjà clos ou atelier complet. Il faut alors préparer une nouvelle proposition.
+
+\section{Routes de l'API}\label{an:routes}
+\begin{tableau}[H]{Routes utilisées par l'interface et par l'agent}{Routes utilisées par l'interface et par l'agent}{tab:routes}
+\begin{tabularx}{\textwidth}{P{7.6cm}P{2.3cm}Y}
+\tete\h{Route} & \h{Droit} & \h{Usage}\\
+\code{GET /health}, \code{GET /ui} & Aucun & État du modèle chargé, interface\\
+\code{GET /demo/vehicles[/\{id\}]} & Aucun & Jeu de démonstration vérifié\\
+\code{GET /fleet/vehicles[/\{id\}]} & Aucun & Parc et dernier score\\
+\code{POST /predict} & Aucun & Score C1 et SHAP, sans écriture\\
+\code{POST /rul} & Aucun & Estimation expérimentale\\
+\code{POST /agent/proposals} & Agent & Enregistrer une proposition\\
+\code{GET /gmao-mock/drafts} & Agent & Relire tous les dossiers\\
+\code{GET /gmao-mock/drafts/\{key\}} & Agent ou approbateur & Relire un dossier\\
+\code{POST /gmao-mock/drafts/\{key\}/approve} & Approbateur & Créer l'ordre simulé\\
+\code{POST /gmao-mock/drafts/\{key\}/reject} & Approbateur & Refuser la proposition\\
+\code{POST /gmao-mock/drafts/\{key\}/cancel} & Agent & Annuler la proposition\\
+\code{GET /decision-center/decisions[/\{key\}]} & Approbateur & Registre et fiche d'un dossier\\
+\end{tabularx}
+\end{tableau}
+L'accolade désigne un paramètre et les crochets une partie facultative. Codes d'erreur : 403 droit insuffisant, 404 dossier inconnu, 409 état incompatible, 422 requête mal formée, 503 service indisponible.
+
+\section{Scénario de démonstration}
+\begin{tableau}[H]{Démonstration de huit minutes}{Démonstration de huit minutes}{tab:demo}
+\begin{tabularx}{\textwidth}{P{1.5cm}P{4.6cm}Y}
+\tete\h{Temps} & \h{À montrer} & \h{Message}\\
+0:00 & Services sains, \code{/health}, MLflow & Le modèle a été entraîné par l'équipe ; version et empreinte sont vérifiées\\
+1:00 & Grafana, vue du parc & Les relevés sont rejoués, pas collectés en direct\\
+2:00 & Véhicule 2745 & Score de 0,619 sous le seuil : surveillance. Cette réparation est manquée, et nous le disons\\
+3:00 & Véhicule 29151, facteurs SHAP & Score de 0,791 au-dessus du seuil. Les facteurs expliquent le calcul, pas la mécanique\\
+4:00 & Proposition et créneau & Le dossier est en attente, aucun ordre n'existe\\
+5:00 & Approbation avec le jeton de l'agent, puis de l'approbateur & Refus 403, puis création de l'ordre simulé\\
+6:00 & \textit{Decision Center} & Filtre, fiche, export de la page affichée\\
+7:00 & Redémarrage, déjà préparé & Les décisions sont conservées\\
+7:30 & Limites & Score non calibré, GMAO simulée, RUL expérimentale\\
+\end{tabularx}
+\end{tableau}
+Les jetons sont saisis hors de l'écran partagé. Un guide plus détaillé accompagne ce rapport, avec la préparation du poste et les réponses aux questions probables.
+
+\section{Traçabilité des exigences}\label{an:trace}
+\begin{tableau}[H]{Des exigences aux preuves}{Des exigences aux preuves}{tab:trace}
+\begin{tabularx}{\textwidth}{P{2.9cm}P{4.5cm}YP{2.7cm}}
+\tete\h{Exigence} & \h{Code} & \h{Preuve} & \h{État}\\
+F1 Collecte & \code{ingestion/}, \code{replay.py} & Test d'intégration de l'ingestion, replay de 922 relevés & Réalisé\\
+F2 Profil sain & Sans objet & Aucune période saine dans les données & Non réalisé\\
+F3 Dérives & \code{scorer.py} & 46 scores pour 46 relevés & Partiel\\
+F4 RUL & \code{rul.py} & Tests du module, validation de développement & Expérimental\\
+F5 Explication & \code{explain.py} & Contrôle d'additivité à chaque appel & Réalisé\\
+F6 Planification & \code{workflow.py}, \code{workshop.yaml} & Tests des créneaux et de la capacité & Prototype\\
+F7 Ordre & \code{workflow.py} & Recette isolée, huit approbations simultanées & Prototype\\
+F8 Interface & \code{static/}, Grafana & Tests d'interface, captures & Réalisé\\
+Droits distincts & \code{api.py} & Refus 403 testé et recetté & Vérifié\\
+Reprise & \code{scania\_deploy.py} & Tests de reprise, recette du 21 décembre & Vérifié (C1)\\
+Intégrité & \code{scania\_deploy\_bundle.py} & Paquet invalide refusé & Vérifié\\
+\end{tabularx}
+\end{tableau}
+
+\section{Tests métier}
+\begin{tableau}[H]{Règles métier et tests associés}{Règles métier et tests associés}{tab:tests}
+\begin{tabularx}{\textwidth}{P{4.5cm}YP{5.9cm}}
+\tete\h{Règle} & \h{Vérification} & \h{Fichier dans \code{tests/}}\\
+Registre réservé aux approbateurs & Requête sans jeton refusée & \code{test\_scania\_decision\_center.py}\\
+Consultation sans effet & Aucun ordre créé par une lecture & \code{test\_scania\_decision\_center.py}\\
+Proposition obsolète ou expirée & Approbation refusée & \code{test\_scania\_decision\_transitions.py}\\
+Inspection unique & Propositions simultanées regroupées & \code{test\_scania\_inspection\_identity.py}\\
+Capacité de l'atelier & Approbations qui se chevauchent limitées & \code{test\_scania\_slot\_capacity.py}\\
+Créneau libéré & Dossiers clos exclus des créneaux occupés & \code{test\_scania\_slot\_release.py}\\
+Reprise du replay & Seuls les relevés absents sont publiés & \code{test\_scania\_replay\_resume.py}\\
+Paquet vérifié avant écriture & Archive invalide refusée, fichiers conservés & \code{test\_scania\_installer.py}\\
+\end{tabularx}
+\end{tableau}
+
+\capture[0.95\textwidth]{07_validation/07_03_tests_stabilisation.png}{Tests métier exécutés sur le commit \code{1d271fd}}{Tests métier exécutés sur le commit \code{1d271fd}, capture du 22 décembre 2026.}{fig:metier}
+\capture[0.95\textwidth]{07_validation/07_01_tests_unitaires.png}{Suite complète des tests unitaires, même environnement}{Suite complète des tests unitaires, même environnement. L'unique échec vient de l'absence de PyTorch.}{fig:pytest}
+
+\section{Captures complémentaires}
+\capture[0.70\textwidth]{02_prediction/02_01_analyse_29151_archive_17dec.png}{Archive du 17 décembre 2026 : analyse du véhicule 29151 avec le modèle C1, dans l'interface antérieure à la refonte}{Archive du 17 décembre 2026 : analyse du véhicule 29151 avec le modèle C1, dans l'interface antérieure à la refonte. Ce véhicule a servi à l'entraînement~\cite{recettewin}.}{fig:archive}
+\capture[0.72\textwidth]{06_deployment/06_02_installateur_prerequis.png}{Installateur : contrôle des prérequis réussi, 22 décembre 2026, exécution sous Linux}{Installateur : contrôle des prérequis réussi, 22 décembre 2026, exécution sous Linux.}{fig:prerequis}
+\capture[0.86\textwidth]{06_deployment/06_04_services_docker.png}{Services Docker démarrés sans le modèle C1, 22 décembre 2026}{Services Docker démarrés sans le modèle C1, 22 décembre 2026. L'API s'est arrêtée volontairement, faute de sélection de modèle.}{fig:docker}
+\capture[0.86\textwidth]{07_validation/07_04_github_actions.png}{Dernières exécutions de l'intégration continue, lues par l'API de GitHub le 22 décembre 2026}{Dernières exécutions de l'intégration continue, lues par l'API de GitHub le 22 décembre 2026.}{fig:ci}
+
+\clearpage\section{Versions et commits de référence}
+\begin{tableau}[H]{Révisions citées dans le rapport}{Révisions citées dans le rapport}{tab:commits}
+\begin{tabularx}{\textwidth}{P{2.2cm}P{2.4cm}Y}
+\tete\h{Commit} & \h{Date (déc.)} & \h{Contenu}\\
+\code{da3b72b} & 8 & Infrastructure, données synthétiques, ingestion et prétraitement\\
+\code{621ee14} & 13 & Gel du modèle C1, du seuil et du protocole\\
+\code{5a0084d} & 17 & Intégration de SCANIA dans la chaîne commune\\
+\code{013a423}, \code{07d1297} & 18 & Parcours unifié, \textit{Decision Center}, refonte de l'interface\\
+\code{317bedf} & 19 & Lanceur de déploiement\\
+\code{7bdab00} & 19 & Stabilisation des transitions et du déploiement\\
+\code{dad70a0} & 19 & Finalisation du module RUL\\
+\code{7fa152e} & 19 & Réunion de la stabilisation et de la RUL\\
+\code{f897417} & 21 & Installateur Windows\\
+\code{9a2b52b} & 19 & Branche principale\\
+\code{1d271fd} & 22 & Version auditée : intégration, branche principale et correction des créneaux\\
+\end{tabularx}
+\end{tableau}
+
+\section{Reprise après interruption}
+\begin{itemize}
+\item \textbf{Arrêter sans perdre de données} : bouton \enquote{Arrêter} de l'installateur, ou commande ci-dessous. Les volumes sont conservés.
+\lstinputlisting{arret.ps1}
+\item \textbf{Redémarrer} : bouton \enquote{Redémarrer}, ou relancer la commande d'installation. Le lanceur ne publie que les relevés absents.
+\item \textbf{Mémoire insuffisante} : fermer des applications puis relancer. Le seuil ne doit pas être abaissé.
+\item \textbf{Port occupé} : libérer le port signalé. Aucune donnée n'est supprimée.
+\item \textbf{Empreinte différente} : ne pas poursuivre et demander à l'équipe le paquet authentique.
+\item \textbf{À ne pas faire} : supprimer les volumes Docker, qui contiennent les décisions enregistrées.
+\end{itemize}

@@ -1,0 +1,15 @@
+% Rapport premium SCANIA. Compilation : latexmk -lualatex Rapport_SCANIA_final_premium.tex
+\input{preamble.tex}
+\begin{document}
+\input{00_garde.tex}
+\input{01_cadre.tex}
+\input{02_science.tex}
+\input{03_application.tex}
+\input{04_resultats.tex}
+\input{05_equipe.tex}
+\bigskip\phantomsection\addcontentsline{toc}{section}{Bibliographie}
+\renewcommand*{\bibfont}{\small}\setlength{\bibitemsep}{4pt plus 1pt}
+\printbibliography[title={Bibliographie}]
+\clearpage
+\input{06_annexes.tex}
+\end{document}
