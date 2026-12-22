@@ -206,6 +206,7 @@ function resetFrom(n) {
   if (n <= 2) {
     state.prediction = null;
     $("score-box").hidden = true;
+    $("rul-panel").hidden = true;
     $("s-why").hidden = true;
     $("score-empty").hidden = false;
     $("context-card").hidden = true;
@@ -282,6 +283,42 @@ async function chooseVehicle() {
 
 // ---- Step 2: analysis -----------------------------------------------------------------------
 
+async function showRul(gen, payload) {
+  $("rul-panel").hidden = false;
+  const status = $("rul-status");
+  const grid = $("rul-grid");
+  const summary = $("rul-quantiles");
+  grid.replaceChildren();
+  summary.textContent = "";
+  status.textContent = "Estimation en cours…";
+  try {
+    const r = await api("/rul", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (stale(gen)) return;
+    if (!r.available) {
+      status.textContent = r.reason;
+      return;
+    }
+    status.textContent = `Probabilité de rester sans réparation depuis le 2ᵉ relevé fourni (pas ${fmt(r.origin, 1)}).`;
+    for (const point of r.survival) {
+      const cell = document.createElement("div");
+      const value = document.createElement("strong");
+      value.textContent = `${fmt(100 * point.probability, 2)} %`;
+      cell.append(`+${point.steps} pas`, value);
+      grid.append(cell);
+    }
+    const labels = { q25: "Q25", q50: "Médiane", q75: "Q75" };
+    summary.textContent = Object.entries(labels).map(([key, label]) =>
+      label + " : " + (r.quantiles[key] == null ? "non estimable" : step(r.quantiles[key]))
+    ).join(" · ");
+    if (Object.values(r.quantiles).includes(null)) summary.textContent += ". " + r.null_reason;
+  } catch {
+    if (!stale(gen)) status.textContent = "Estimation indisponible. Le score C1 reste accessible.";
+  }
+}
+
 async function score() {
   if (!state.payload || $("btn-score").disabled) return;
   const gen = state.gen;
@@ -326,6 +363,7 @@ async function score() {
       `Instant évalué : ${step(p.time_step)} (anonymisé) · statut ${p.status}`;
     $("score-empty").hidden = true;
     $("score-box").hidden = false;
+    void showRul(gen, state.payload);
     // Demonstration context, only after the analysis and apart from the prediction.
     $("c-label").textContent = state.vehicle ? state.vehicle.category_label : "";
     $("context-card").hidden = !state.vehicle;
