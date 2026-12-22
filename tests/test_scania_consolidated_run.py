@@ -82,6 +82,7 @@ def test_load_rows_returns_requested_rows_in_order(tmp_path):
 
 
 def test_supervisor_measures_and_kills_on_breach(monkeypatch):
+    monkeypatch.setattr(ce, "MIN_AVAILABLE_MB", 0)  # independent of the free memory of the host
     ok = cr.supervise(
         [sys.executable, "-c", "x = bytearray(50 * 2**20); import time; time.sleep(0.5)"],
         period=0.05,

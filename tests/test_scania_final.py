@@ -52,7 +52,8 @@ def test_eval_row_excludes_vehicle_without_evaluable_instant():
     assert hv.eval_row(3, h, end, 0) == (None, None)
 
 
-def test_build_counts_exclusions_and_checks_causality():
+def test_build_counts_exclusions_and_checks_causality(monkeypatch):
+    monkeypatch.setattr(hv, "MIN_AVAILABLE_MB", 0)  # independent of the free memory of the host
     a, b = history(1, 20), history(2, 4)
     labels = pd.DataFrame(
         {
