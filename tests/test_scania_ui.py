@@ -137,6 +137,7 @@ def test_ui_ignores_responses_for_a_previous_vehicle():
         "async function score()",
         "async function propose()",
         "async function approve()",
+        "async function reject()",
         "async function status()",
     ):
         body = js.split(handler)[1].split("\nasync function")[0].split("\nfunction")[0]

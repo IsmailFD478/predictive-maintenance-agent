@@ -17,7 +17,9 @@ class Database:
 
     def execute(self, query, params):
         if "GROUP BY" in query:
-            self.rows = [(7, 2, 1.0, 2.0)]
+            self.rows = [(7, 2, 1.0, 2.0, 0.7, 0.5, True, False)]
+        elif "DISTINCT ON" in query:
+            self.rows = [(1.0, 0.2, 0.5, False), (2.0, 0.7, 0.5, True)]
         elif "FROM scania_readouts" in query:
             self.rows = [(2.0, {"anon": 2.0}), (1.0, {"anon": 1.0})]
         else:
@@ -38,7 +40,10 @@ def test_operational_vehicle_is_available_without_demo_json(tmp_path, monkeypatc
         listing = client.get("/fleet/vehicles", params={"search": "7", "limit": 5})
         assert listing.status_code == 200
         assert listing.json()["vehicles"][0]["vehicle_id"] == 7
+        assert listing.json()["vehicles"][0]["risk_score"] == 0.7
+        assert listing.json()["vehicles"][0]["alert"] is True
         vehicle = client.get("/fleet/vehicles/7")
         assert vehicle.status_code == 200
         assert [r["time_step"] for r in vehicle.json()["observations"]] == [1.0, 2.0]
         assert vehicle.json()["latest_score"]["model_name"] == "C1"
+        assert [p["risk_score"] for p in vehicle.json()["score_history"]] == [0.2, 0.7]

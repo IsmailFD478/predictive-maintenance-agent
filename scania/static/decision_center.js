@@ -30,6 +30,63 @@
       REJECTED: "Rejetée", CANCELLED: "Annulée", EXPIRED: "Expirée" })[value] || value;
   }
 
+  const ACTIONS = { INSPECTION_REVIEW: "Inspection à examiner", MONITOR: "Surveillance",
+    DATA_REVIEW: "Revue des données" };
+  const PRIORITIES = { HIGH: "Haute", NORMAL: "Normale", LOW: "Basse" };
+  const chipClass = (value) => value === "APPROVED" ? "approved"
+    : value === "PENDING_HUMAN_APPROVAL" ? "pending" : "neutral";
+  const when = (iso, options) => iso ? new Date(iso).toLocaleString("fr-FR",
+    options || { dateStyle: "medium", timeStyle: "short" }) : null;
+
+  function chip(status) {
+    const node = document.createElement("span");
+    node.className = `chip ${chipClass(status)}`;
+    node.textContent = statusLabel(status);
+    return node;
+  }
+
+  function renderAgenda(items) {
+    const target = byId("agenda");
+    if (!target) return;
+    target.replaceChildren();
+    const booked = items.filter((item) => item.slot && item.slot.start)
+      .sort((a, b) => new Date(a.slot.start) - new Date(b.slot.start));
+    if (!booked.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = "Aucun créneau réservé.";
+      target.append(empty);
+      return;
+    }
+    const days = new Map();
+    for (const item of booked) {
+      const day = when(item.slot.start, { weekday: "long", day: "numeric", month: "long" });
+      if (!days.has(day)) days.set(day, []);
+      days.get(day).push(item);
+    }
+    const hour = { hour: "2-digit", minute: "2-digit" };
+    for (const [day, entries] of days) {
+      const column = document.createElement("section");
+      column.className = "agenda-day";
+      const title = document.createElement("h3");
+      title.textContent = day;
+      column.append(title);
+      for (const item of entries) {
+        const entry = document.createElement("button");
+        entry.type = "button";
+        entry.className = `agenda-slot ${chipClass(item.status)}`;
+        const time = document.createElement("strong");
+        time.textContent = `${when(item.slot.start, hour)} – ${when(item.slot.end, hour)}`;
+        const vehicle = document.createElement("span");
+        vehicle.textContent = `Véhicule ${item.vehicle_id}`;
+        entry.append(time, vehicle, chip(item.status));
+        entry.addEventListener("click", () => openDetail(item.draft_id));
+        column.append(entry);
+      }
+      target.append(column);
+    }
+  }
+
   function enableControls(enabled) {
     for (const name of ["apply", "clear"]) byId(name).disabled = !enabled;
     byId("disconnect").disabled = !enabled;
@@ -86,14 +143,11 @@
     for (const item of items) {
       const tr = document.createElement("tr");
       cell(tr, item.vehicle_id);
-      cell(tr, item.action);
-      cell(tr, item.priority);
+      cell(tr, ACTIONS[item.action] || item.action);
+      cell(tr, PRIORITIES[item.priority] || item.priority);
       cell(tr, `${score(item.risk_score)} / ${score(item.threshold)}`);
       const statusCell = document.createElement("td");
-      const chip = document.createElement("span");
-      chip.className = `chip ${item.status === "APPROVED" ? "approved" : "pending"}`;
-      chip.textContent = statusLabel(item.status);
-      statusCell.append(chip);
+      statusCell.append(chip(item.status));
       tr.append(statusCell);
       const actionCell = document.createElement("td");
       const button = document.createElement("button");
@@ -118,8 +172,8 @@
       const [current, all, pending, approved] = await Promise.all([
         request(query()),
         request(query({ limit: 1, offset: 0, vehicle: "", status: "" })),
-        request(query({ limit: 1, offset: 0, vehicle: "", status: "PENDING_HUMAN_APPROVAL" })),
-        request(query({ limit: 1, offset: 0, vehicle: "", status: "APPROVED" }))
+        request(query({ limit: 100, offset: 0, vehicle: "", status: "PENDING_HUMAN_APPROVAL" })),
+        request(query({ limit: 100, offset: 0, vehicle: "", status: "APPROVED" }))
       ]);
       if (revision !== state.revision) return;
       state.rows = current.items;
@@ -129,6 +183,7 @@
       setText("stat-approved", approved.total);
       if (byId("stat-orders")) setText("stat-orders", approved.total);
       renderRows(current.items);
+      renderAgenda([...pending.items, ...approved.items]);
       const start = current.total ? current.offset + 1 : 0;
       const end = Math.min(current.offset + current.items.length, current.total);
       setText("page-info", `${start}–${end} sur ${current.total} résultat(s)`);
@@ -178,18 +233,18 @@
       addDetail("Identifiant du brouillon", data.draft_id);
       addDetail("Véhicule", draft.vehicle_id);
       addDetail("Pas de temps anonymisé", draft.observation_step);
-      addDetail("Action proposée", draft.action);
-      addDetail("Priorité", draft.priority && draft.priority.level);
+      addDetail("Action proposée", ACTIONS[draft.action] || draft.action);
+      addDetail("Priorité", draft.priority && (PRIORITIES[draft.priority.level] || draft.priority.level));
       addDetail("Score C1 (non calibré)", score(draft.risk_score ?? draft.risk_within_48_steps));
       addDetail("Seuil du modèle", score(draft.threshold));
       addDetail("Modèle", draft.model_name);
       addDetail("Version", draft.model_version);
       addDetail("Validation", statusLabel(order ? "APPROVED" : draft.status));
       addDetail("Ordre de travail simulé", order && order.id);
-      addDetail("Approbateur", order && order.approver);
-      addDetail("Date de validation", order && order.approved_at);
+      addDetail("Décision prise par", order ? order.approver : draft.closed_by);
+      addDetail("Date de la décision", when(order ? order.approved_at : draft.closed_at));
       addDetail("Créneau proposé", draft.plan && draft.plan.slot
-        ? `${draft.plan.slot.start} → ${draft.plan.slot.end}` : "Non défini");
+        ? `${when(draft.plan.slot.start)} → ${when(draft.plan.slot.end)}` : "Non défini");
       if (byId("suite-from-history")) {
         byId("suite-from-history").dataset.vehicle = String(draft.vehicle_id ?? "");
       }
@@ -249,6 +304,12 @@
     byId("details").hidden = true;
     byId("detail-fields").replaceChildren();
     renderEmpty("Authentification requise.");
+    if (byId("agenda")) {
+      const locked = document.createElement("p");
+      locked.className = "empty";
+      locked.textContent = "Authentification requise.";
+      byId("agenda").replaceChildren(locked);
+    }
     setText("stat-total", "—"); setText("stat-pending", "—"); setText("stat-approved", "—");
     if (byId("stat-orders")) setText("stat-orders", "—");
     setText("page-info", "Aucune donnée chargée");

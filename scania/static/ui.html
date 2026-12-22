@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>SCANIA Maintenance Intelligence</title>
+  <link rel="icon" type="image/png" href="/ui/brand-shield.png">
   <link rel="stylesheet" href="/ui/style.css">
   <link rel="stylesheet" href="/decision-center/unified.css">
 </head>
@@ -178,6 +179,17 @@
                 <span>Valeurs manquantes : <strong id="f-missing"></strong></span>
               </div>
             </div>
+            <figure class="risk-history" id="risk-history" hidden>
+              <figcaption>Évolution du score C1 par relevé <span class="muted">(score non calibré)</span></figcaption>
+              <div class="risk-plot" id="risk-plot"></div>
+              <details class="risk-data">
+                <summary>Voir les valeurs</summary>
+                <div class="table-wrap"><table>
+                  <thead><tr><th scope="col">Pas de temps</th><th scope="col">Score C1</th><th scope="col">Situation</th></tr></thead>
+                  <tbody id="risk-rows"></tbody>
+                </table></div>
+              </details>
+            </figure>
             <p class="hint">Instants exprimés en pas de temps anonymisés, pas en heures.</p>
             <div class="analysis-actions wizard-actions">
               <button type="button" id="btn-score" class="btn btn-primary" disabled>
@@ -185,6 +197,22 @@
                 <span>Analyser et continuer</span>
               </button>
             </div>
+          </section>
+
+          <!-- Fleet overview: latest stored score of each vehicle -->
+          <section class="card card-fleet wizard-panel" data-wizard-panel="1" aria-labelledby="h-fleet">
+            <header class="card-head">
+              <span class="card-icon card-icon-blue"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span>
+              <h2 id="h-fleet">Vue de la flotte</h2>
+              <span class="small muted fleet-note">Dernier score C1 enregistré, non calibré</span>
+            </header>
+            <dl class="fleet-totals" id="fleet-totals" hidden>
+              <div><dt>Véhicules suivis</dt><dd id="fleet-count"></dd></div>
+              <div><dt>Au-dessus du seuil</dt><dd id="fleet-alerts"></dd></div>
+              <div><dt>Relevés enregistrés</dt><dd id="fleet-readouts"></dd></div>
+            </dl>
+            <p class="muted small" id="fleet-state" role="status">Chargement de la flotte…</p>
+            <ul class="fleet-list" id="fleet-list"></ul>
           </section>
 
           <!-- 2. Predictive C1 Analysis & SHAP -->
@@ -353,6 +381,17 @@
               </button>
             </div>
 
+            <button type="button" id="btn-reject" class="btn btn-danger btn-block" disabled>
+              <span>Refuser la proposition</span>
+            </button>
+            <div class="reject-confirm" id="reject-confirm" role="group" aria-labelledby="reject-question" hidden>
+              <p id="reject-question">Refuser définitivement cette proposition ? Aucun ordre ne sera créé et le créneau sera libéré.</p>
+              <div class="actions">
+                <button type="button" id="btn-reject-back" class="btn btn-ghost">Revenir</button>
+                <button type="button" id="btn-reject-confirm" class="btn btn-danger">Confirmer le refus</button>
+              </div>
+            </div>
+
             <p class="inline-error" id="o-error" role="alert" hidden></p>
 
             <dl class="kv" id="order" hidden>
@@ -449,6 +488,16 @@
           <article class="metric card metric-amber"><span class="metric-label">En attente</span><strong id="stat-pending">—</strong><span class="metric-foot">Validation humaine requise</span></article>
           <article class="metric card metric-teal"><span class="metric-label">Approuvées</span><strong id="stat-approved">—</strong><span class="metric-foot">Ordre de travail associé</span></article>
           <article class="metric card metric-blue"><span class="metric-label">Ordres GMAO</span><strong id="stat-orders">—</strong><span class="metric-foot">Enregistrés dans le mock</span></article>
+        </section>
+
+        <section class="card workspace" aria-labelledby="agenda-title">
+          <div class="section-head">
+            <div>
+              <h2 id="agenda-title">Agenda de l’atelier</h2>
+              <p>Créneaux des propositions en attente et des ordres approuvés.</p>
+            </div>
+          </div>
+          <div id="agenda" class="agenda"><p class="empty">Authentification requise.</p></div>
         </section>
 
         <section class="card workspace" aria-labelledby="history-title">

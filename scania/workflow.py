@@ -384,7 +384,8 @@ class Store:
             self._mark_approved(c, key, order)
             return order
 
-    def close(self, key, status):
+    def close(self, key, status, actor=None):
+        """Close a proposal without order; the first decision is kept with its author and date."""
         if status not in {"REJECTED", "CANCELLED"}:
             raise ValueError("Unsupported closing status")
         with closing(self.connect()) as c, c:
@@ -400,5 +401,7 @@ class Store:
                     raise ValueError("Proposal already closed")
                 return {"draft_id": key, **draft}
             draft["status"] = status
+            draft["closed_by"] = actor
+            draft["closed_at"] = datetime.now(UTC).isoformat()
             c.execute("UPDATE drafts SET payload=? WHERE id=?", (json.dumps(draft), key))
             return {"draft_id": key, **draft}

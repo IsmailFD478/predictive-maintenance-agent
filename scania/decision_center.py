@@ -102,6 +102,7 @@ def list_decisions(
                 ),
                 "work_order_id": order.get("id") if order else None,
                 "approver": order.get("approver") if order else None,
+                "slot": (draft.get("plan") or {}).get("slot"),
             }
         )
 

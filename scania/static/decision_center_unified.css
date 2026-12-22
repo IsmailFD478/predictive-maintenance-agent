@@ -318,3 +318,88 @@ legend { font-size:12px; }
   .topbar .suite-tab { padding:10px 12px; font-size:12px; }
   .badge { font-size:10px; }
 }
+
+/* Fleet overview */
+.fleet-note { margin-left:auto; }
+.fleet-totals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 10px; }
+.fleet-totals div { padding:8px 12px; background:#f7faff; border:1px solid var(--line); border-radius:8px; }
+.fleet-totals dt { color:var(--muted); font-size:12px; }
+.fleet-totals dd { margin:0; font-size:22px; font-weight:700; }
+.fleet-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.fleet-row { width:100%; display:grid; grid-template-columns:120px minmax(0,1.2fr) minmax(90px,1.4fr) 52px 140px; gap:14px; align-items:center;
+  padding:10px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+.fleet-row:hover { background:#f2f8fd; border-color:#9dc2de; }
+.fleet-row[aria-pressed="true"] { border-color:var(--blue); box-shadow:inset 3px 0 0 var(--blue); }
+.fleet-meta { color:var(--muted); font-size:12px; }
+.fleet-track { position:relative; height:8px; border-radius:4px; background:#e6edf5; }
+.fleet-bar { position:absolute; inset:0 auto 0 0; border-radius:4px; background:var(--blue); }
+.fleet-bar.is-above { background:var(--alert); }
+.fleet-mark { position:absolute; top:-4px; height:16px; border-left:2px solid var(--ink); }
+.fleet-value { font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.fleet-row .state { justify-self:end; font-size:11px; white-space:nowrap; }
+
+/* Score history */
+.risk-history { margin:12px 0 0; padding:10px 12px; border:1px solid var(--line); border-radius:8px; }
+.risk-history figcaption { font-weight:600; font-size:13px; margin-bottom:4px; }
+.risk-plot { position:relative; }
+.risk-plot svg { width:100%; height:auto; display:block; }
+.risk-grid { stroke:#e6edf5; stroke-width:1; }
+.risk-tick { fill:var(--muted); font-size:12px; }
+.risk-label { fill:var(--ink); font-size:12px; font-weight:600; }
+.risk-end { font-size:14px; }
+.risk-threshold { stroke:var(--ink); stroke-width:1.5; stroke-dasharray:6 4; }
+.risk-line { fill:none; stroke:var(--blue); stroke-width:2; stroke-linejoin:round; }
+.risk-point { fill:var(--blue); stroke:#fff; stroke-width:2; }
+.risk-hit { fill:transparent; }
+.risk-tip { position:absolute; transform:translate(-50%,-150%); margin:0; padding:5px 9px; border-radius:6px; background:var(--night); color:#fff; font-size:12px; white-space:nowrap; pointer-events:none; }
+.risk-data { margin-top:4px; font-size:12px; }
+.risk-data summary { cursor:pointer; color:var(--blue); }
+.risk-data .table-wrap { max-height:220px; overflow:auto; }
+.risk-data table { width:100%; border-collapse:collapse; }
+.risk-data th, .risk-data td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
+
+/* Refusal */
+.btn-danger { background:#fff; color:var(--alert); border:1px solid var(--alert); }
+.btn-danger:hover:not(:disabled) { background:var(--alert-soft); }
+.reject-confirm { margin-top:10px; padding:10px 12px; border:1px solid var(--alert); border-radius:8px; background:var(--alert-soft); }
+.reject-confirm p { margin:0; font-size:13px; }
+#btn-reject-confirm { background:var(--alert); color:#fff; }
+
+/* Workshop agenda */
+#suite-decisions .agenda { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+#suite-decisions .agenda > .empty { grid-column:1/-1; }
+#suite-decisions .agenda-day h3 { margin:0 0 8px; font-size:13px; text-transform:capitalize; }
+#suite-decisions .agenda-slot { width:100%; display:grid; gap:3px; justify-items:start; margin-bottom:8px; padding:10px 12px; text-align:left; color:var(--ink); background:#fff; border:1px solid var(--line); border-left:4px solid #b98338; border-radius:8px; }
+#suite-decisions .agenda-slot.approved { border-left-color:#157b60; }
+#suite-decisions .agenda-slot:hover { background:#f5f9fc; }
+
+@media (max-width:820px) {
+  .wrap, #suite-decisions .shell { padding-left:14px; padding-right:14px; }
+  .topbar-inner { flex-wrap:wrap; justify-content:center; gap:10px; }
+  .brand-shield img { width:40px; height:48px; }
+  .brand-wordmark img { width:180px; height:42px; }
+  .topbar .suite-tabs { width:100%; }
+  .topbar .suite-tab { flex:1; justify-content:center; padding:10px 8px; font-size:12px; }
+  .suite-workflow-inner { flex-wrap:wrap; }
+  .suite-title-row h1 { font-size:20px; }
+  .stepper { gap:6px; }
+  .stepper .step { flex-direction:column; gap:4px; text-align:center; }
+  .stepper .step:not(:last-child)::after { display:none; }
+  .step-label { font-size:11px; }
+  .kv-four { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .fleet-row { grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; }
+  .fleet-row .fleet-meta { grid-column:1; grid-row:2; }
+  .fleet-row .fleet-track { grid-column:1/-1; grid-row:3; }
+  .fleet-row .fleet-value { grid-column:2; grid-row:1; }
+  .fleet-row .state { grid-column:2; grid-row:2; }
+  .fleet-note { margin-left:0; }
+}
+@media (max-width:520px) {
+  .step-label { font-size:10px; }
+  .step-state { display:none; }
+  .truck-blueprint { display:none; }
+  .approval-chips { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .approval-actions { flex-direction:column; }
+  .fleet-totals { gap:6px; }
+  .fleet-totals div { padding:7px 8px; }
+}
