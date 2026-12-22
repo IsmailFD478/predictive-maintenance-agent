@@ -189,9 +189,14 @@ def window(tmp_path, monkeypatch):
     ui = pytest.importorskip("scripts.scania_installer_ui")
     import tkinter
 
-    try:
-        tkinter.Tk().destroy()
-    except tkinter.TclError:
+    # Windows refuses a window from time to time: only a repeated refusal means "no screen".
+    for _ in range(5):
+        try:
+            tkinter.Tk().destroy()
+            break
+        except tkinter.TclError:
+            time.sleep(0.2)
+    else:
         pytest.skip("aucun écran")
     monkeypatch.setattr(ui.core, "iter_checks", lambda _root: iter(()))
     window = ui.Installer(tmp_path)
