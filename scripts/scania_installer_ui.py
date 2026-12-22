@@ -120,11 +120,16 @@ class Installer(tk.Tk):
         )
         self.mono = mono
 
-    def image(self, name: str) -> tk.PhotoImage:
+    def image(self, name: str) -> tk.PhotoImage | str:
         if name not in self.images:
             scale = 1 if self.zoom < 1.25 else 1.5 if self.zoom < 1.75 else 2
             path = assets_dir() / f"{name}@{scale:g}x.png"
-            self.images[name] = tk.PhotoImage(master=self, file=path)
+            try:
+                self.images[name] = tk.PhotoImage(master=self, file=path)
+            except tk.TclError:
+                # Windows peut refuser une image quand la mémoire manque : l'icône est omise
+                # et redemandée au prochain affichage, sans interrompre l'opération.
+                return ""
         return self.images[name]
 
     def _styles(self) -> None:
@@ -988,6 +993,14 @@ class Installer(tk.Tk):
         messagebox.showerror(failure.title, f"{failure.message}\n\n{failure.advice}")
 
     def _drain(self) -> None:
+        # Une erreur d'affichage ne doit jamais arrêter la lecture des événements :
+        # la fenêtre resterait bloquée sur « en cours ».
+        try:
+            self._handle_events()
+        finally:
+            self.after(80, self._drain)
+
+    def _handle_events(self) -> None:
         # Lot borné : l'interface reste fluide pendant la construction de l'image.
         for _ in range(200):
             try:
@@ -1009,7 +1022,6 @@ class Installer(tk.Tk):
                 callback(result)
                 self._refresh_footer()
                 self._refresh_sidebar()
-        self.after(80, self._drain)
 
     def _close(self) -> None:
         if self.busy and not messagebox.askyesno(

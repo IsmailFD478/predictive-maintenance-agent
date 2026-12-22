@@ -221,6 +221,35 @@ def test_window_refuses_foreign_package_and_blocks_next_step(window, tmp_path):
     assert window.next_button.instate(["disabled"])
 
 
+def test_window_survives_display_errors(window, monkeypatch):
+    window, ui = window
+
+    def refuse(**_kwargs):
+        raise ui.tk.TclError("image refusée")
+
+    window.images.pop("running", None)
+    monkeypatch.setattr(ui.tk, "PhotoImage", refuse)
+    assert window.image("running") == ""
+    assert "running" not in window.images  # retried at the next display
+
+    show, calls = window._show_progress, []
+
+    def broken_once():
+        calls.append(1)
+        if len(calls) == 2:
+            raise ui.tk.TclError("affichage refusé")
+        show()
+
+    monkeypatch.setattr(window, "_show_progress", broken_once)
+    monkeypatch.setattr(window, "report_callback_exception", lambda *_a: None)
+    monkeypatch.setattr(
+        ui.core, "restart", lambda _root, log: [log("SCANIA_STAGE 9/9 Contrôles")] * 3
+    )
+    window.restart_services()
+    settle(window)
+    assert len(calls) >= 2 and window.failure is not None
+
+
 def test_window_success_requires_the_ready_line(window, monkeypatch):
     window, ui = window
     monkeypatch.setattr(ui.core, "restart", lambda _root, log: log("SCANIA_STAGE 9/9 Contrôles"))

@@ -88,9 +88,11 @@ def test_load_features_matches_pandas(tmp_path):
     assert list(key) == list(zip(df.vehicle_id, df.pos, strict=True))
 
 
-def test_watchdog_samples_memory(tmp_path):
+def test_watchdog_samples_memory(tmp_path, monkeypatch):
     import time
 
+    # Below the real reserve the watchdog ends the whole pytest process (os._exit).
+    monkeypatch.setattr(ce, "MIN_AVAILABLE_MB", 0)
     dog = ce.Watchdog(tmp_path, period=0.01).start()
     dog.reset("probe")
     time.sleep(0.1)
