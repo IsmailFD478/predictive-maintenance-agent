@@ -19,7 +19,14 @@ import yaml
 from scania.import_model import import_model
 from scania.replay import demo_fleet, development_fleet, reserved_ids
 from scania.restore import local_source
-from scripts.scania_deploy_bundle import RUL_META_SHA256, install_bundle, verified_rul
+from scripts.scania_deploy_bundle import (
+    COUNTS_MARK,
+    RUL_META_SHA256,
+    STAGE_MARK,
+    STAGES,
+    install_bundle,
+    verified_rul,
+)
 from scripts.scania_tokens import set_var
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +46,11 @@ PORTS = {
 def run(*args, capture=False, env=None):
     result = subprocess.run(args, check=True, text=True, capture_output=capture, env=env)
     return result.stdout.strip() if capture else None
+
+
+def stage(label):
+    """Annonce le début d'une étape réelle (lue par l'installateur graphique)."""
+    print(f"{STAGE_MARK} {STAGES.index(label) + 1}/{len(STAGES)} {label}", flush=True)
 
 
 def require(condition, message):
@@ -210,6 +222,7 @@ def main():
     dirty = bool(run("git", "status", "--porcelain", capture=True))
     IMAGE = f"scania-deployment:{revision}{'-dirty' if dirty else ''}"
 
+    stage("Fichiers du paquet")
     if args.bundle:
         installed = install_bundle(ROOT, args.bundle.resolve())
         print(f"Verified bundle: {installed} files installed")
@@ -225,8 +238,10 @@ def main():
         )
 
     os.chdir(ROOT)
+    stage("Mémoire et entrées")
     memory_check()
     expected_vehicles, expected_readouts = verify_inputs(args.vehicles, args.seed)
+    stage("Configuration locale")
     prepare()
     marker.write_text(PROJECT, encoding="utf-8")
 
@@ -293,12 +308,15 @@ def main():
     else:
         print("Optional RUL unavailable or invalid; C1 remains available.")
 
+    stage("Image Docker")
     run("docker", "build", "-t", IMAGE, ".", env=env)
 
+    stage("Registre MLflow")
     compose("up", "-d", "--no-build", "--wait", "mlflow")
 
     memory_check()
 
+    stage("Import du modèle C1")
     import_model(
         local_source("c1"),
         "http://127.0.0.1:15001",
@@ -306,6 +324,7 @@ def main():
         "http://mlflow:5000",
     )
 
+    stage("Démarrage des services")
     compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "300")
 
     memory_check()
@@ -339,6 +358,7 @@ def main():
         )
         return tuple(map(int, result.split("|")))
 
+    stage("Relevés et scores")
     if counts() != (expected_vehicles, expected_readouts, expected_readouts):
         replay_args = ["--development", str(args.vehicles - 6), "--seed", str(args.seed)]
         compose(
@@ -359,7 +379,9 @@ def main():
     deadline = time.monotonic() + 240
 
     while time.monotonic() < deadline:
-        if counts() == (expected_vehicles, expected_readouts, expected_readouts):
+        measured = counts()
+        print(COUNTS_MARK, *measured, expected_readouts, flush=True)
+        if measured == (expected_vehicles, expected_readouts, expected_readouts):
             break
         time.sleep(5)
 
@@ -368,6 +390,7 @@ def main():
         f"Incomplete pipeline: {counts()}",
     )
 
+    stage("Contrôles finaux")
     with opener.open("http://127.0.0.1:13000/api/health", timeout=15) as response:
         require(json.load(response)["database"] == "ok", "Grafana unavailable")
 

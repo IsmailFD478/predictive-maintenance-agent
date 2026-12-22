@@ -11,7 +11,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pyinstaller==6.17.0
-      - run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name SCANIA-Installer --paths . scripts/scania_installer.py
+      - run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name SCANIA-Installer --icon scripts/installer_assets/scania.ico --add-data "scripts/installer_assets;installer_assets" --paths . scripts/scania_installer.py
       - name: Run executable on Windows
         shell: pwsh
         run: |

@@ -9,6 +9,20 @@ from zipfile import ZipFile
 MANIFEST = "data/processed/scania-demo/manifest.json"
 RUL_META = "artifacts/scania-rul/metadata.json"
 RUL_MODEL = "artifacts/scania-rul/model.joblib"
+# Étapes annoncées par le lanceur et lues par l'installateur graphique.
+STAGE_MARK = "SCANIA_STAGE"
+COUNTS_MARK = "SCANIA_COUNTS"
+STAGES = (
+    "Fichiers du paquet",
+    "Mémoire et entrées",
+    "Configuration locale",
+    "Image Docker",
+    "Registre MLflow",
+    "Import du modèle C1",
+    "Démarrage des services",
+    "Relevés et scores",
+    "Contrôles finaux",
+)
 RUL_META_SHA256 = "6dc0e29de6e89499fb1ae221b278f269ea6af43707cbd39f6108b894325417d6"
 
 
