@@ -32,7 +32,7 @@
 
   const ACTIONS = { INSPECTION_REVIEW: "Inspection à examiner", MONITOR: "Surveillance",
     DATA_REVIEW: "Revue des données" };
-  const PRIORITIES = { HIGH: "Haute", NORMAL: "Normale", LOW: "Basse" };
+  const PRIORITIES = { HIGH: "Haute", NORMAL: "Normale" };
   const chipClass = (value) => value === "APPROVED" ? "approved"
     : value === "PENDING_HUMAN_APPROVAL" ? "pending" : "neutral";
   const when = (iso, options) => iso ? new Date(iso).toLocaleString("fr-FR",

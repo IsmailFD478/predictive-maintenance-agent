@@ -166,6 +166,7 @@ async function loadHealth() {
     const name = h.model_name || "modèle injecté";
     $("t-status").textContent = h.model_status || "RESEARCH_ONLY";
     $("t-name").textContent = name;
+    $("tech-summary-model").textContent = `Modèle ${name}`;
     $("t-version").textContent = h.model_version;
     $("t-run").textContent = h.run_id || "—";
     $("t-sha").textContent = h.model_sha256 || "—";
@@ -494,8 +495,9 @@ async function score() {
     $("score-box").hidden = false;
     void showRul(gen, state.payload);
     // Demonstration context, only after the analysis and apart from the prediction.
-    $("c-label").textContent = state.vehicle ? state.vehicle.category_label : "";
-    $("context-card").hidden = !state.vehicle;
+    // Known only for the frozen demonstration set: nothing is shown without a recorded outcome.
+    $("c-label").textContent = state.vehicle?.category_label || "";
+    $("context-card").hidden = !state.vehicle?.category_label;
     setStep(2, "done", p.alert ? "Seuil dépassé" : "Sous le seuil");
     resetFrom(3);
     setStep(3, "active", "À préparer");
@@ -559,6 +561,7 @@ const ACTIONS = {
   MONITOR: "Surveillance",
   DATA_REVIEW: "Revue des données",
 };
+const PRIORITIES = { HIGH: "Haute", NORMAL: "Normale" };
 const CLOSED = { REJECTED: "Rejetée", CANCELLED: "Annulée", EXPIRED: "Expirée" };
 const PLANS = {
   PROPOSED_MANUAL_CONSTRAINTS: "Créneau proposé parmi les disponibilités saisies",
@@ -643,7 +646,7 @@ function renderApprovalSummary(draft) {
   const values = {
     Véhicule: draft.vehicle_id,
     Action: ACTIONS[draft.action] || draft.action,
-    Priorité: draft.priority?.level,
+    Priorité: PRIORITIES[draft.priority?.level] || draft.priority?.level,
     "Score / seuil": `${fmt(draft.risk_score ?? draft.risk_within_48_steps)} / ${fmt(draft.threshold)}`,
     Créneau: $("p-slot").textContent,
   };
