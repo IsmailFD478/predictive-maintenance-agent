@@ -2,12 +2,19 @@
 
 Rapport d'origine conservé : `docs/rapport_premium/original/Rapport_SCANIA_final.pdf` (19 pages). Nouvelle version : `docs/rapport_premium/Rapport_SCANIA_FINAL_SOUTENANCE.pdf`.
 
-## Version de soutenance
+## Mise à jour du 23 décembre
+
+- Recette Windows avec C1 et RUL authentiques : chiffres, tableaux, limites et conclusion actualisés.
+- 26 captures authentiques ajoutées, 13 captures dépassées retirées.
+- Deux schémas ajoutés : états d'un dossier et pipeline RUL. Le dossier d'architecture compte dix planches.
+- Tableau des défauts trouvés et corrigés pendant la recette, fiche de contribution associée.
+- Filière : Intelligence artificielle et Data Science.
+
+## Version de soutenance (22 décembre, avant la recette Windows)
 
 - Capture de l'ancienne interface (17 décembre) retirée du rapport.
 - Section installateur réécrite autour de la nouvelle interface. Le refus d'une archive étrangère passe dans la section sécurité.
 - Preuve avant et après de la correction des créneaux, tests actualisés, synthèse visuelle de la valeur.
-- Restent à remplacer, dès que le paquet sera disponible : figures 8 et 10 (interface et registre sans données), Grafana du 17 décembre et capture d'installation réussie sous Windows.
 
 ## Structure
 
@@ -18,7 +25,7 @@ Rapport d'origine conservé : `docs/rapport_premium/original/Rapport_SCANIA_fina
 ## Contenu
 
 - Huit schémas vectoriels redessinés à partir du code. Sept figures scientifiques générées depuis les JSON gelés par `figures/build_charts.py`.
-- Captures du 22 décembre. Seule celle de Grafana date du 17 décembre : le tableau n'a pas changé depuis.
+- Captures du 22 décembre. Toutes ont été refaites sous Windows, sauf les tables TimescaleDB, le refus de l'API sans modèle et le test des créneaux.
 - Nouvelle campagne de tests, séparée des campagnes antérieures.
 - Défaut des créneaux, sa correction, et la règle d'une proposition par épisode.
 - Tableau qui distingue valeur démontrée et bénéfices potentiels, sans gain chiffré.
@@ -30,7 +37,7 @@ Modèle C1, seuil, métriques, jeu réservé et résultats RUL. Aucun entraînem
 ## Écarts avec la demande
 
 - La courbe ROC, la courbe précision-rappel complète et la distribution des scores exigent des données par véhicule absentes du dépôt. Elles sont remplacées par des points d'opération, des déciles et des médianes, publiés dans les rapports gelés.
-- Les captures qui exigent le modèle C1 n'ont pas été produites. Leur liste figure dans `docs/report_assets/SCREENSHOTS_MANIFEST.json`.
+- Trois captures demandées n'ont pas de fichier dédié (idempotence, filtrage, pagination et export) ; ces points ont été vérifiés par test ou dans le navigateur. La liste complète figure dans `docs/report_assets/SCREENSHOTS_MANIFEST.json`.
 
 ## Compilation
 

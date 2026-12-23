@@ -7,56 +7,16 @@ from pathlib import Path
 
 ROOT = Path("screenshots")
 TEX = "".join(p.read_text(encoding="utf-8") for p in Path("../rapport_premium").glob("0*.tex"))
-AUDIT, SETUP = "1d271fd", "7fab40f"
-STATIC = "Fichiers statiques réels servis sans API ni modèle"
-WINDOW = "Programme réel, Linux (Xvfb, 192 ppp)"
+AUDIT, FINAL = "1d271fd", "f19e95c"
+APP = "Application installée sous Windows 11, modèles authentiques"
+ISO = "Pile Docker isolée, Windows 11, modèle authentique"
+WIN = "Installateur réel, Windows 11"
+CON = "Console Windows réelle"
+WEB = "Page publique du dépôt GitHub"
 # préfixe : scénario, source, résultat observé, statut, commit
 SHOTS = {
-    "01_01": ("Interface, étape 1", STATIC, "Parc annoncé indisponible", "PARTIEL", AUDIT),
-    "04_01": ("Registre avant accès", STATIC, "Jeton requis, aucun dossier", "PARTIEL", AUDIT),
     "05_01": ("Tables TimescaleDB", "psql, base initialisée", "7 objets SCANIA", "OK", AUDIT),
-    "05_02": (
-        "Grafana, six véhicules",
-        "Recette Windows du 17/12 avec C1",
-        "6 véhicules, 46 relevés, 1 au-dessus du seuil",
-        "ARCHIVE",
-        "5a0084d (base)",
-    ),
-    "06_01": ("Installateur, accueil", WINDOW, "Dossier du projet choisi", "OK", SETUP),
-    "06_02": ("Installateur, prérequis", WINDOW, "Six contrôles réussis", "OK", SETUP),
-    "06_03": ("Installateur, archive étrangère", WINDOW, "Refus avant écriture", "OK", SETUP),
-    "06_04": (
-        "Services Docker",
-        "docker compose ps, image sans PyTorch",
-        "5 services sains, API arrêtée faute de modèle",
-        "PARTIEL",
-        AUDIT,
-    ),
     "06_05": ("API sans modèle", "docker compose logs", "Démarrage refusé", "OK", AUDIT),
-    "06_06": (
-        "Installateur, état des services",
-        WINDOW,
-        "3 services démarrés pour l'essai, 5 absents",
-        "PARTIEL",
-        SETUP,
-    ),
-    "06_07": (
-        "Installateur, interruption",
-        WINDOW,
-        "Arrêt réel à l'étape 2 : modèle C1 absent",
-        "OK",
-        SETUP,
-    ),
-    "07_01": (
-        "Tests unitaires",
-        "pytest -q -ra",
-        "312 réussis, 2 ignorés, 1 échec (PyTorch absent)",
-        "PARTIEL",
-        SETUP,
-    ),
-    "07_02": ("Tests d'intégration", "pytest -m integration", "8 réussis, 2 ignorés", "OK", AUDIT),
-    "07_03": ("Tests métier", "pytest -v, 9 fichiers", "33 réussis", "OK", AUDIT),
-    "07_04": ("GitHub Actions", "gh api", "12 exécutions réussies", "OK", "f897417 et antérieurs"),
     "07_05": (
         "Créneaux libérés",
         "Même test sur TimescaleDB",
@@ -64,6 +24,44 @@ SHOTS = {
         "OK",
         "d0c5e3e puis 1d271fd",
     ),
+    "01_02": ("Vue du parc", APP, "6 véhicules, 46 relevés", "OK", FINAL),
+    "01_03": (
+        "Évolution du score, 29151",
+        APP,
+        "12 relevés, seuil franchi sur les deux derniers",
+        "OK",
+        FINAL,
+    ),
+    "01_04": (
+        "Score, SHAP et RUL, 29151",
+        APP,
+        "0,791, au-dessus du seuil ; RUL affichée",
+        "OK",
+        FINAL,
+    ),
+    "01_05": ("Analyse, 2745", APP, "0,619, sous le seuil, surveillance", "OK", FINAL),
+    "01_06": ("Analyse sur écran étroit", APP, "Lisible sans débordement", "OK", FINAL),
+    "04_02": ("Proposition en attente", ISO, "Créneau proposé", "OK", FINAL),
+    "04_03": ("Approbation avec le jeton de l'agent", ISO, "Refus 403", "OK", FINAL),
+    "04_04": ("Refus d'une proposition", ISO, "Confirmation demandée", "OK", FINAL),
+    "04_05": ("Ordre simulé créé", ISO, "Un ordre MOCK", "OK", FINAL),
+    "04_06": ("Registre et agenda", ISO, "Un refus, une approbation", "OK", FINAL),
+    "04_07": ("Ordre du 21 décembre", APP, "Conservé après réinstallation", "OK", FINAL),
+    "05_03": ("Grafana", APP, "6 véhicules, 46 relevés, 1 au-dessus du seuil", "OK", FINAL),
+    "05_04": ("MLflow", APP, "C1 vérifié dans le registre", "OK", FINAL),
+    "05_05": ("Swagger", APP, "Routes de l'API", "OK", FINAL),
+    "06_10": ("Installateur, accueil", WIN, "Dossier du projet choisi", "OK", FINAL),
+    "06_11": ("Installateur, prérequis", WIN, "Contrôles réussis", "OK", FINAL),
+    "06_12": ("Installateur, archive étrangère", WIN, "Refus avant écriture", "OK", FINAL),
+    "06_13": ("Installateur, paquet C1 et RUL", WIN, "Paquet authentifié", "OK", FINAL),
+    "06_14": ("Installateur, progression", WIN, "Étapes annoncées par le lanceur", "OK", FINAL),
+    "06_15": ("Installateur, installation réussie", WIN, "9 étapes sur 9", "OK", FINAL),
+    "06_16": ("Installateur, services", WIN, "8 services opérationnels", "OK", FINAL),
+    "06_17": ("Installateur, fin", WIN, "6 véhicules, 46 relevés, 46 scores", "OK", FINAL),
+    "06_18": ("Installateur, mémoire insuffisante", WIN, "Arrêt réel et expliqué", "OK", FINAL),
+    "07_06": ("Tests finaux", CON, "322 unitaires, 9 intégration, 1 ignoré", "OK", FINAL),
+    "07_07": ("Persistance", CON, "Ordre conservé après redémarrage", "OK", FINAL),
+    "07_08": ("GitHub Actions", WEB, "Exécutions réussies", "OK", FINAL),
 }
 WANTED = [
     "Accueil avec véhicules disponibles",
@@ -95,15 +93,39 @@ WANTED = [
     "Comptages TimescaleDB",
     "Tests finaux",
 ]
-FOUND = {20: "06_02", 23: "06_06", 24: "05_02", 27: "05_01", 28: "07_01"}
-NOTES = {
-    20: "Programme réel exécuté sous Linux. Exécution Windows à faire.",
-    23: "Trois services seulement, sans modèle C1.",
-    24: "Capture du 17 décembre, non actualisée.",
-    27: "Schéma réel, tables sans relevé.",
-    28: "Un échec dû à l'absence de PyTorch.",
+FOUND = {
+    1: "01_02",
+    2: "01_03",
+    3: "01_04",
+    4: "01_04",
+    5: "01_04",
+    6: "01_05",
+    7: "01_04",
+    8: "04_02",
+    9: "04_02",
+    10: "04_05",
+    11: "04_05",
+    12: "04_04",
+    14: "04_06",
+    16: "04_07",
+    17: "04_06",
+    19: "07_07",
+    20: "06_10",
+    21: "06_13",
+    22: "06_17",
+    23: "06_16",
+    24: "05_03",
+    25: "05_04",
+    26: "05_05",
+    27: "07_07",
+    28: "07_06",
 }
-MISSING = "Exige le paquet privé (modèle C1 et relevés), absent de l'environnement d'audit."
+NOTES = {
+    13: "Vérifiée par test et recette (huit approbations, un ordre), sans capture dédiée.",
+    15: "Vérifié dans le navigateur, sans capture dédiée.",
+    18: "Vérifiés dans le navigateur, sans capture dédiée.",
+    28: "Un test d'intégration ignoré : modèle synthétique historique absent.",
+}
 
 
 def main():
@@ -119,12 +141,12 @@ def main():
             used = f"fig_{path.stem[3:]}.pdf" in TEX
         files.append(
             {
-                "fichier": str(path),
+                "fichier": path.as_posix(),
                 "scenario": scenario,
                 "source": source,
                 "resultat": result,
                 "statut": status,
-                "date": "2026-12-17" if status == "ARCHIVE" else "2026-12-22",
+                "date": "2026-12-22",
                 "commit": commit,
                 "dans_le_rapport": used,
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -134,18 +156,18 @@ def main():
         {
             "numero": n,
             "capture": name,
-            "statut": "PARTIEL" if n in FOUND else "NON_PRODUITE",
+            "statut": "PRODUITE" if n in FOUND else "SANS_CAPTURE_DEDIEE",
             "fichier": next(
                 (f["fichier"] for f in files if FOUND.get(n, "?") in f["fichier"]), None
             ),
-            "remarque": NOTES.get(n, MISSING),
+            "remarque": NOTES.get(n, ""),
         }
         for n, name in enumerate(WANTED, 1)
     ]
     summary = Counter(w["statut"] for w in wanted)
     data = {
         "projet": "SCANIA Component X",
-        "genere_le": "2026-12-22",
+        "genere_le": "2026-12-23",
         "synthese_captures_demandees": dict(summary),
         "fichiers": files,
         "captures_demandees": wanted,

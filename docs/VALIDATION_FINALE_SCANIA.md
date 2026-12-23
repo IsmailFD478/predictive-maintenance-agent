@@ -1,6 +1,6 @@
 # Validation finale SCANIA
 
-**État : recette Windows réalisée avec C1 et la RUL authentiques, commit `f19e95c`.** Les sections plus bas décrivent l'audit antérieur, sans paquet privé : leurs mentions « Non exécutée » et « Non » sont remplacées par ce tableau.
+**État : recette Windows réalisée avec C1 et la RUL authentiques, commit `f19e95c`.**
 
 | Contrôle (Windows 11, 22 décembre 2026) | Résultat |
 |---|---|
@@ -35,30 +35,33 @@ Tests unitaires et installateur : `7fab40f`. Autres lignes : `1d271fd`.
 | Exécutable | PyInstaller 6.17.0, sous Linux | Construit et ouvert (code 0). Version Windows non construite |
 | Interface | Fichiers servis sans API | Deux écrans affichés sans erreur JavaScript, aucune donnée |
 
-## Recette C1 + RUL + stabilisation
+## Rejouer la recette C1 + RUL
 
-**Non exécutée.** Cause : le paquet `SCANIA_DEPLOYMENT_INPUTS_RUL.zip` (SHA-256 attendu `ff01b4a1d675a4d122bf82cf5ca16f2f7b98ccfa69acb501fbce1bb8dd19ab3f`) n'a pas été fourni.
-
-Pour la réaliser sur le poste Windows, Docker Desktop démarré, depuis le dépôt :
+Docker Desktop démarré, depuis le dépôt :
 
 ```powershell
 uv sync --frozen
 uv run --frozen python -m scripts.scania_installer_capture --bundle C:\chemin\SCANIA_DEPLOYMENT_INPUTS_RUL.zip
 ```
 
-Cette commande ouvre l'installateur, réalise l'installation réelle et enregistre une capture par étape dans `artifacts/captures-installateur`.
+Critères de réussite : huit services sains, `sha256_verified` vrai, 6 véhicules, 46 relevés, 46 scores, `/rul` disponible, comptages et ordres inchangés après arrêt et redémarrage.
 
-Critères de réussite : huit services sains, `sha256_verified` vrai, 6 véhicules, 46 relevés, 46 scores, `/rul` disponible, refus 403 avec le jeton de l'agent, un seul ordre après deux approbations, comptages et ordre inchangés après arrêt et redémarrage.
+## Scénarios métier sur `f19e95c`
 
-## Scénarios métier
+Les scénarios qui écrivent ont été joués dans une pile Docker isolée, avec le modèle C1 authentique. Certains utilisent un véhicule de test (990001), qui n'est pas un véhicule SCANIA.
 
-| Scénario | Preuve disponible | Rejoué avec C1 sur la version finale |
+| Scénario | Rejoué avec C1 | Autre preuve |
 |---|---|---|
-| Surveillance, données insuffisantes | Tests unitaires | Non |
-| Proposition refusée, annulée, expirée, obsolète | Tests unitaires | Non |
-| Approbation répétée et concurrente | Tests, recette isolée du 19/12 (8 approbations, 1 ordre) | Non |
-| Créneau libéré | Test sur TimescaleDB réel, 22/12 | Non |
-| Persistance après redémarrage | Recette Windows du 21/12, `f897417` | Non |
+| Surveillance (2745), données insuffisantes | Oui | Tests unitaires |
+| Proposition refusée, avec confirmation | Oui, dans le navigateur | `test_scania_refusal.py` |
+| Proposition annulée, puis non approuvable | Oui | Tests unitaires |
+| Proposition expirée | Non | Tests unitaires |
+| Proposition dépassée par un relevé plus récent | Oui, une seule proposition reste en attente (`241274f`) | `test_scania_inspection_identity.py` |
+| Huit approbations simultanées, un seul ordre | Oui | Tests unitaires |
+| Créneau déjà pris | Oui | `test_scania_slot_capacity.py` |
+| Créneau libéré | Non | Test d'intégration sur TimescaleDB |
+| Refus sans jeton et avec le jeton de l'agent | Oui | Tests unitaires |
+| Persistance après redémarrage et réinstallation | Oui | Ordre du 21 décembre relu |
 
 ## Historique
 
@@ -71,3 +74,4 @@ Critères de réussite : huit services sains, `sha256_verified` vrai, 6 véhicul
 | 19/12 | `dad70a0` | Windows | 278 réussis, 9 désélectionnés, couverture 51 %, RUL disponible | Sans stabilisation |
 | 21/12 | `f897417` | CI | 295 réussis, 2 ignorés, 9 désélectionnés | Sans services |
 | 21/12 | `f897417` | Windows 11 | 8 services, 6/46/46, ordre conservé après réinstallation | Sans RUL |
+| 22/12 | `f19e95c` | Windows 11 | 322 unitaires, 9 intégration, 1 ignoré ; 8 services, 6/46/46, C1 et RUL | Un seul poste |

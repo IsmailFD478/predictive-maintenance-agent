@@ -1,5 +1,7 @@
 # Transfert final de la contribution Hind HILAL
 
+> **Mise à jour du 23 décembre 2026.** Le paquet RUL authentique a été reçu, vérifié et validé avec C1 sous Windows (`f19e95c`). La version réunie est proposée dans la PR 14, qui attend l'accord de l'équipe. Les mentions plus bas d'un paquet RUL absent décrivent l'état du 21 décembre. Résultats : [VALIDATION_FINALE_SCANIA.md](VALIDATION_FINALE_SCANIA.md).
+
 ## Contributions publiées
 
 La PR #11, fusionnée dans `main` au commit `6bba94a`, livre la reprise du replay, le parc TimescaleDB dans l'API et le frontend, les contrôles d'accès, les réservations transactionnelles, le refus des propositions obsolètes ou expirées, les statuts métier, la réconciliation GMAO simulée et la déduplication des décisions. Son dernier commit est `7bdab00`. La PR #13 (`7fa152e`) réunit ces changements avec la PR #12 RUL d'Asmaa. Elle reste ouverte en brouillon.

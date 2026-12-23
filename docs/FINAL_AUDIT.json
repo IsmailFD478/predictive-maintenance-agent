@@ -1,16 +1,18 @@
 {
   "projet": "SCANIA Component X",
   "date": "2026-12-22",
-  "statut_global": "INCOMPLET",
+  "statut_global": "RECETTE_WINDOWS_REUSSIE_AVEC_LIMITES",
   "branche": "claude/elegant-volta-la23x7",
   "commits": {
     "audit_et_correction": "1d271fd787db2588285635694600cf687899b0b3",
     "installateur": "7fab40fa9a2dd506e4e64b65c3c5803fd9fca531",
-    "main": "9a2b52b860a5c0612b0e8496a577b1d532bbc22b"
+    "main": "9a2b52b860a5c0612b0e8496a577b1d532bbc22b",
+    "version_recettee": "f19e95c8cac3e6232c83b518e7b1c99c6b2b3449"
   },
   "publication_github": {
-    "etat": "REFUSEE",
-    "cause": "HTTP 403 : l'application GitHub de Claude n'a pas accès au dépôt"
+    "etat": "PUBLIEE",
+    "demande_de_fusion": 14,
+    "fusion_dans_main": "EN_ATTENTE_ACCORD_EQUIPE"
   },
   "demandes_de_fusion": [
     {
@@ -103,23 +105,63 @@
       "brouillon": true,
       "branche": "userhilal/scania-final-integration",
       "commit": "f897417"
+    },
+    {
+      "numero": 14,
+      "etat": "open",
+      "brouillon": true,
+      "branche": "claude/elegant-volta-la23x7",
+      "commit": "f19e95c"
     }
   ],
   "artefacts_authentiques": [
     {
       "nom": "SCANIA_DEPLOYMENT_INPUTS_RUL.zip",
       "sha256_attendu": "ff01b4a1d675a4d122bf82cf5ca16f2f7b98ccfa69acb501fbce1bb8dd19ab3f",
-      "emplacement_attendu": "C:\\DAI\\SCANIA_LIVRAISON_FINALE\\ (poste d'Asmaa EL RHERARI)",
-      "etat": "ABSENT"
+      "etat": "EMPREINTE_VERIFIEE_2026-12-22",
+      "publie_sur_github": false
     },
     {
       "nom": "SCANIA_DEPLOYMENT_INPUTS.zip",
       "sha256_attendu": "82723098ccfdb83afa452ddf4b75f597e7afd3fc51305d2c945f7cdf0a197016",
-      "emplacement_attendu": "Bureau du poste de Hind HILAL",
-      "etat": "ABSENT"
+      "etat": "EMPREINTE_VERIFIEE_2026-12-22",
+      "publie_sur_github": false
     }
   ],
   "tests": [
+    {
+      "campagne": "unitaires, Windows 11",
+      "commit": "f19e95c",
+      "reussis": 322,
+      "echecs": 0,
+      "ignores": 0
+    },
+    {
+      "campagne": "integration, Windows 11, pile isolée",
+      "commit": "f19e95c",
+      "reussis": 9,
+      "echecs": 0,
+      "ignores": 1,
+      "cause_ignore": "modèle synthétique historique absent"
+    },
+    {
+      "campagne": "parcours navigateur",
+      "commit": "f19e95c",
+      "reussis": 19,
+      "echecs": 0
+    },
+    {
+      "campagne": "règles métier par l'API, pile isolée",
+      "commit": "f19e95c",
+      "reussis": 13,
+      "echecs": 0
+    },
+    {
+      "campagne": "RUL, API comparée au calcul direct (véhicules)",
+      "commit": "f19e95c",
+      "reussis": 6,
+      "echecs": 0
+    },
     {
       "campagne": "unitaires",
       "commit": "7fab40f",
@@ -162,11 +204,36 @@
     {
       "titre": "Capacité de l'atelier définie à deux endroits",
       "etat": "DOCUMENTE"
+    },
+    {
+      "titre": "Proposition dépassée par un relevé plus récent restée en attente",
+      "etat": "CORRIGE",
+      "commit": "241274f"
+    },
+    {
+      "titre": "RUL refusée (422) pour un véhicule du parc dans l'interface",
+      "etat": "CORRIGE",
+      "commit": "9f81f3a"
+    },
+    {
+      "titre": "Refus d'une proposition impossible dans l'interface",
+      "etat": "CORRIGE",
+      "commit": "b6182c2"
+    },
+    {
+      "titre": "Import MLflow interrompu par l'encodage de la console Windows",
+      "etat": "CORRIGE",
+      "commit": "9f81f3a"
+    },
+    {
+      "titre": "Fenêtre de l'installateur bloquée après une erreur d'affichage",
+      "etat": "CORRIGE",
+      "commit": "15a892f"
     }
   ],
   "recettes": {
-    "c1_rul_stabilisation": "NON_EXECUTEE",
-    "installation_windows_nouvelle_interface": "NON_EXECUTEE",
+    "c1_rul_stabilisation": "REUSSIE_LE_2026-12-22",
+    "installation_windows_nouvelle_interface": "REUSSIE_LE_2026-12-22",
     "installation_windows_c1_f897417": "REUSSIE_LE_2026-12-21"
   },
   "services_verifies_le_2026-12-22": {
@@ -175,23 +242,31 @@
       "timescaledb",
       "grafana",
       "ingestion",
-      "mlflow"
-    ],
-    "arret_volontaire_sans_modele": [
-      "scania-api"
-    ],
-    "non_demarres": [
+      "mlflow",
+      "scania-api",
       "scania-scorer",
       "scania-agent"
-    ]
+    ],
+    "comptages": {
+      "vehicules": 6,
+      "releves": 46,
+      "scores": 46
+    }
   },
   "captures_demandees": {
-    "NON_PRODUITE": 23,
-    "PARTIEL": 5
+    "PRODUITE": 25,
+    "SANS_CAPTURE_DEDIEE": 3
   },
   "resultats_scientifiques": {
     "modele_reentraine": false,
     "jeu_reserve_reevalue": false,
     "seuil_modifie": false
-  }
+  },
+  "limites": [
+    "Un seul poste, image Docker déjà en cache",
+    "Quatre essais d'installation arrêtés par le garde-fou mémoire avant la réussite",
+    "RUL expérimentale",
+    "GMAO simulée, relevés rejoués",
+    "Score C1 non calibré"
+  ]
 }

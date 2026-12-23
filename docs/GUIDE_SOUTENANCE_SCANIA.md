@@ -41,8 +41,8 @@ Préparer les onglets dans cet ordre : installateur, `/health`, MLflow, Grafana,
 - **Pourquoi seulement 10,9 % de précision ?** Les réparations concernent 2,9 % des véhicules évalués. La précision vaut donc environ 3,8 fois le taux de base, mais une alerte sur neuf seulement précède une réparation sous 48 pas.
 - **Pourquoi pas un modèle de langage ?** Les règles sont explicites, vérifiables et gratuites. Une même situation donne toujours la même action.
 - **Pourquoi ne pas avoir retenu la RUL ?** Cox ordonne mieux les véhicules (0,687 contre 0,5), mais son erreur moyenne n'est pas inférieure à celle de Kaplan-Meier.
-- **Que se passe-t-il si deux personnes approuvent en même temps ?** Un seul ordre est créé. Huit approbations simultanées ont été testées le 19 décembre.
-- **Et si un nouveau relevé arrive ?** L'approbation de l'ancienne proposition est refusée (409).
+- **Que se passe-t-il si deux personnes approuvent en même temps ?** Un seul ordre est créé. Huit approbations simultanées ont été testées les 19 et 22 décembre.
+- **Et si un nouveau relevé arrive ?** L'ancienne proposition est annulée dès que ce relevé est traité, et son approbation est refusée (409).
 
 ## Plan de secours
 

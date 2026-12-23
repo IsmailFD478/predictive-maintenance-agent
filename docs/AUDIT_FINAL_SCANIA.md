@@ -1,5 +1,7 @@
 # Audit final SCANIA, 22 décembre 2026
 
+> **Suite donnée le 22 décembre 2026.** Cet audit a été mené sans le paquet privé. Les points alors non vérifiés ont été rejoués sous Windows avec les modèles authentiques sur `f19e95c` : voir [VALIDATION_FINALE_SCANIA.md](VALIDATION_FINALE_SCANIA.md). La branche est publiée dans la PR 14.
+
 ## Périmètre
 
 - Version auditée : `1d271fd`, qui réunit `f897417` (PR 13, intégration), `9a2b52b` (`main`) et la correction décrite plus bas. La fusion n'a produit aucun conflit.
@@ -24,7 +26,7 @@
 | 2 | Moyenne | Après un refus ou une expiration, l'agent ne crée pas de nouvelle proposition pour le même épisode d'alerte | Non modifié : c'est un choix de conception à confirmer par l'équipe. Documenté dans le rapport |
 | 3 | Faible | La capacité de l'atelier est définie deux fois : `bays` dans `workshop.yaml` et `SCANIA_WORKSHOP_BAYS` côté API | Non modifié : les deux valent 1. À unifier avant d'ajouter une baie |
 | 4 | Faible | `docs/DECISION_CENTER_HIND.md` ne cite que deux statuts pour le filtre, alors que l'API en accepte sept | Le rapport donne la liste exacte |
-| 5 | Information | `reports/scania-final-acceptance.json` porte le statut `INTEGRATION_PENDING_DOCKER_RUL` et des recettes combinées `NOT_VALIDATED` | Toujours exact : à mettre à jour après la recette combinée |
+| 5 | Information | `reports/scania-final-acceptance.json` porte le statut `INTEGRATION_PENDING_DOCKER_RUL` et des recettes combinées `NOT_VALIDATED` | Conservé comme trace historique du 19 décembre ; la recette combinée du 22 décembre figure dans `FINAL_AUDIT.json` |
 
 Aucun secret n'a été trouvé dans les fichiers livrés ni dans les captures.
 

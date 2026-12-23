@@ -1,14 +1,14 @@
 # Installateur Windows SCANIA
 
 L'exécutable graphique `SCANIA-Installer.exe` est publié comme artefact du
-workflow **Windows installer** de la PR #13. Il contient uniquement le code de
+workflow **Windows installer** de la PR #14. Il contient uniquement le code de
 l'interface et le vérificateur des ZIP ; aucun modèle, CSV, mot de passe ou jeton.
 
 ## Installer
 
 1. Installer Python 3.12+, Git, [uv](https://docs.astral.sh/uv/getting-started/installation/)
    et Docker Desktop avec Compose v2. Démarrer Docker Desktop.
-2. Cloner la branche `userhilal/scania-final-integration` et recevoir séparément
+2. Cloner la branche `claude/elegant-volta-la23x7` et recevoir séparément
    le ZIP privé `SCANIA_DEPLOYMENT_INPUTS.zip` (C1), ou un ZIP complet C1 + RUL.
 3. Lancer `SCANIA-Installer.exe` et suivre les six étapes : Accueil (dossier du projet),
    Prérequis, Paquet, Installation, Services, Terminé. Le bouton **Continuer** reste
@@ -45,9 +45,9 @@ Le ZIP C1 local de recette porte le SHA-256
 Le vérificateur contrôle aussi les empreintes de chaque fichier et refuse
 d'écraser un fichier existant différent. Il accepte uniquement un package C1
 complet ou C1 + RUL complet conformes au manifeste et aux empreintes épinglées
-dans `scripts/scania_deploy_bundle.py`. Le vrai ZIP RUL était absent sur ce
-poste lors de la recette ; demander à l'équipe son package authentique et son
-empreinte. Ne jamais fabriquer ou substituer un artefact.
+dans `scripts/scania_deploy_bundle.py`. Le ZIP C1 + RUL porte le SHA-256
+`FF01B4A1D675A4D122BF82CF5CA16F2F7B98CCFA69ACB501FBCE1BB8DD19AB3F` ; le demander
+à l'équipe. Ne jamais fabriquer ou substituer un artefact.
 
 Les ports locaux sont SCANIA 18002, Grafana 13000 et MLflow 15001. Si un port
 est occupé ou la mémoire insuffisante, le lanceur interrompt l'installation
@@ -84,8 +84,16 @@ Ne pas placer de ZIP privé à côté du code suivi ni dans l'artefact CI.
 
 ## Résultat local
 
-Cette recette porte sur la première interface (`f897417`). La nouvelle interface a été
-exécutée sous Linux seulement ; sa recette Windows reste à faire.
+### Interface actuelle, 22 décembre 2026 (`f19e95c`)
+
+Installation complète sous Windows 11 avec le paquet C1 + RUL : neuf étapes sur neuf,
+huit services sains, six véhicules, 46 relevés et 46 scores. Elle a duré 54 secondes, l'image
+Docker étant déjà en cache ; une première installation est nettement plus longue. L'ordre approuvé
+la veille a été conservé. Quatre essais précédents avaient été arrêtés par le contrôle de mémoire
+(plus de 1 536 Mio libres) ; ce seuil n'a pas été modifié. L'installation sur un poste vierge n'a
+pas été essayée.
+
+### Première interface, 21 décembre 2026 (`f897417`)
 
 Le 21 décembre 2026, Python 3.12.4 et PyInstaller 6.17.0 ont construit
 `dist/SCANIA-Installer.exe` sur Windows 11 (SHA-256
@@ -104,5 +112,4 @@ L'arrêt et le redémarrage par le `.exe` ont réussi ; les 46 relevés,
 temporairement arrêtés pour libérer la mémoire ont été redémarrés ; la
 stack SCANIA a été laissée arrêtée, volumes conservés.
 
-Le vrai package RUL combiné n'était pas disponible localement. Son
-chargement réel et ses endpoints n'ont pas été validés pendant cette recette.
+Le paquet RUL n'était pas disponible pour cette première recette ; il a été validé le 22 décembre.

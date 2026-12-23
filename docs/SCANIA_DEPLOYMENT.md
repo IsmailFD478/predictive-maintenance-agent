@@ -1,5 +1,7 @@
 ﻿# Déploiement reproductible SCANIA — L3
 
+> Version à installer : branche `claude/elegant-volta-la23x7` (PR 14), recettée sous Windows avec C1 et la RUL sur `f19e95c`. Les sections datées plus bas sont historiques.
+
 ## Prérequis
 
 Git, uv, Docker Desktop, Docker Compose et espace mémoire suffisant.
