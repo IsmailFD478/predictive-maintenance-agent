@@ -1,6 +1,7 @@
 {
   "projet": "SCANIA Component X",
   "genere_le": "2026-12-23",
+  "traitement": "Captures réduites, recompressées ou recadrées, sans retouche du contenu",
   "synthese_captures_demandees": {
     "PRODUITE": 25,
     "SANS_CAPTURE_DEDIEE": 3
@@ -20,7 +21,7 @@
     {
       "fichier": "screenshots/01_interface/01_03_vehicule_29151.png",
       "scenario": "Évolution du score, 29151",
-      "source": "Application installée sous Windows 11, modèles authentiques",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
       "resultat": "12 relevés, seuil franchi sur les deux derniers",
       "statut": "OK",
       "date": "2026-12-22",
@@ -42,7 +43,7 @@
     {
       "fichier": "screenshots/01_interface/01_05_analyse_2745_surveillance.png",
       "scenario": "Analyse, 2745",
-      "source": "Application installée sous Windows 11, modèles authentiques",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
       "resultat": "0,619, sous le seuil, surveillance",
       "statut": "OK",
       "date": "2026-12-22",
@@ -53,7 +54,7 @@
     {
       "fichier": "screenshots/01_interface/01_06_mobile_analyse.png",
       "scenario": "Analyse sur écran étroit",
-      "source": "Application installée sous Windows 11, modèles authentiques",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
       "resultat": "Lisible sans débordement",
       "statut": "OK",
       "date": "2026-12-22",

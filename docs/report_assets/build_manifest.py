@@ -27,7 +27,7 @@ SHOTS = {
     "01_02": ("Vue du parc", APP, "6 véhicules, 46 relevés", "OK", FINAL),
     "01_03": (
         "Évolution du score, 29151",
-        APP,
+        ISO,
         "12 relevés, seuil franchi sur les deux derniers",
         "OK",
         FINAL,
@@ -39,8 +39,8 @@ SHOTS = {
         "OK",
         FINAL,
     ),
-    "01_05": ("Analyse, 2745", APP, "0,619, sous le seuil, surveillance", "OK", FINAL),
-    "01_06": ("Analyse sur écran étroit", APP, "Lisible sans débordement", "OK", FINAL),
+    "01_05": ("Analyse, 2745", ISO, "0,619, sous le seuil, surveillance", "OK", FINAL),
+    "01_06": ("Analyse sur écran étroit", ISO, "Lisible sans débordement", "OK", FINAL),
     "04_02": ("Proposition en attente", ISO, "Créneau proposé", "OK", FINAL),
     "04_03": ("Approbation avec le jeton de l'agent", ISO, "Refus 403", "OK", FINAL),
     "04_04": ("Refus d'une proposition", ISO, "Confirmation demandée", "OK", FINAL),
@@ -168,6 +168,7 @@ def main():
     data = {
         "projet": "SCANIA Component X",
         "genere_le": "2026-12-23",
+        "traitement": "Captures réduites, recompressées ou recadrées, sans retouche du contenu",
         "synthese_captures_demandees": dict(summary),
         "fichiers": files,
         "captures_demandees": wanted,
