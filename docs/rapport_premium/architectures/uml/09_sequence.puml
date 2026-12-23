@@ -24,19 +24,21 @@ U -> A : POST /predict, /rul
 A --> U : score, SHAP, RUL
 U --> R : analyse affichée
 R -> U : jeton, décision
-alt approuve
+alt la personne approuve
   U -> A : POST .../approve
+  A -> G : lit le dossier
   A -> T : un relevé plus récent existe-t-il ?
   T --> A : dernier pas enregistré
   A -> G : BEGIN IMMEDIATE
   G -> G : huit contrôles
-  opt échec
-    G --> A : motif du refus
-    A --> U : 409, sans ordre
+  alt tous réussis
+    A -> G : INSERT, COMMIT
+    A --> U : 200, ordre MOCK-... (un seul, même répété)
+  else un contrôle échoue
+    G --> A : motif du refus (créneau passé : dossier expiré)
+    A --> U : 409, aucun ordre
   end
-  G --> A : ordre MOCK-...
-  A --> U : 200, ordre créé
-else refuse
+else la personne refuse
   U -> A : POST .../reject
   A -> G : clos, auteur, date
   A --> U : 200, rejeté

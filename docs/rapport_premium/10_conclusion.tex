@@ -1,0 +1,11 @@
+\section{Conclusion et perspectives}\label{sec:conclusion}
+Quatre des cinq objectifs du tableau~\ref{tab:objectifs} sont atteints. Les relevés d'un véhicule aident bien à choisir ceux qu'il faut examiner d'abord : C1 obtient une AP de 0,129, contre 0,029 au hasard. Il signale 44 réparations sur 108, au prix de 403 alertes. Ce résultat justifie une aide au tri, pas une décision automatique. L'application en tient compte : elle montre le score et ses facteurs, réserve l'ordre à une personne habilitée et garde la trace de sa décision. L'estimation du temps avant réparation, elle, n'a pas atteint son objectif.
+
+L'équipe retient surtout une leçon de méthode : séparer ce qui est mesuré, ce qui est illustré et ce qui reste à prouver. Le protocole écrit avant les calculs a évité de surestimer C1, et la recette avec les vrais modèles a révélé des défauts qu'aucun test unitaire ne voyait.
+
+Trois suites sont réalistes :
+\begin{enumerate}
+\item \textbf{Évaluer C1 en suivi continu} sur une population nouvelle, pour mesurer les alertes répétées et choisir un seuil avec un atelier.
+\item \textbf{Étudier le rôle de l'âge et calibrer le score}, afin de distinguer l'usure générale d'un signal propre au composant.
+\item \textbf{Raccorder une GMAO réelle}, avec une authentification d'entreprise et un essai en parallèle des pratiques existantes.
+\end{enumerate}

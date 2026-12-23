@@ -1,7 +1,9 @@
-"""Schémas 1 à 6 : vue fonctionnelle, vue technique, données, C1, RUL, agent."""
+"""Schémas 0 à 6 : vue globale, fonctions, technique, données, C1, RUL, agent."""
 
 # ruff: noqa: E501
-from engine import BLUE, EDGES, LINE, MIST, NAVY, RED, SLATE, TEAL, Diagram, width
+from engine import BODY, EDGES, INK, LINE, MID, MIST, NAVY, RED, TEAL, Diagram, width
+
+PALE = "#FAFAFB"
 
 
 def legend(d, x, y, items, gap=26):
@@ -10,708 +12,663 @@ def legend(d, x, y, items, gap=26):
         d.raw(
             f'<path d="M{x} {y - 5} h34" stroke="{col}" stroke-width="{lw}" stroke-dasharray="{dash}" fill="none" marker-end="url(#full-{col[1:]})"/>'
         )
-        d.text(x + 42, y, label, 13.5, 400, SLATE)
-        x += 42 + width(label, 13.5) + gap
+        d.text(x + 42, y, label, 14)
+        x += 42 + width(label, 14) + gap
+
+
+def pict(d, cx, cy, icon, r=30, fill="#FFFFFF", stroke=INK, size=None, key=None):
+    """Pictogramme dans un disque ; sert aussi d'ancre de connecteur."""
+    size = size or r * 1.15
+    d.raw(
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="1.3"/>'
+    )
+    d.icon(
+        icon,
+        cx - size / 2,
+        cy - size / 2,
+        size,
+        "#FFFFFF" if fill in (NAVY, TEAL, INK, RED) else None,
+    )
+    if key:
+        d.nodes[key] = (cx - r, cy - r, 2 * r, 2 * r)
+
+
+def num(d, cx, cy, n, r=13, fill=INK, size=14.5):
+    d.raw(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"/>')
+    d.text(cx, cy + size * 0.35, str(n), size, 600, "#FFFFFF", "middle")
+
+
+def head(d, x, y, n, title, w, color=INK):
+    """Titre d'étape de pipeline : numéro, intitulé, filet."""
+    d.text(x, y, n, 26, 400, MID)
+    d.text(x + 26, y - 2, title, 17, 600, color)
+    d.raw(f'<path d="M{x} {y + 10} h{w}" stroke="{LINE}" stroke-width="1.2"/>')
+
+
+def globale():
+    d = Diagram("00_vue_globale", 800, 392)
+    d.box("csv", 8, 14, 112, 104, "Relevés", "CSV rejoués", icon="p_camion", isz=38, kind="grey")
+    d.box("mq", 158, 14, 120, 104, "Mosquitto", "MQTT", icon="eclipsemosquitto", isz=36)
+    d.box("ing", 316, 14, 112, 104, "Ingestion", "contrôle", icon="python", isz=36)
+    d.box(
+        "ts",
+        472,
+        14,
+        132,
+        250,
+        "TimescaleDB",
+        "relevés, scores, suivi des dossiers",
+        icon="timescale",
+        isz=44,
+        shape="cyl",
+        kind="node",
+    )
+    d.box("sco", 662, 14, 130, 104, "Scoreur", "C1 et SHAP", icon="scikitlearn", isz=36)
+    d.box("gra", 662, 146, 130, 104, "Grafana", "supervision", icon="grafana", isz=36)
+    d.box("ag", 662, 278, 130, 104, "Service agent", "alertes, suivi", icon="p_agent", isz=36)
+    d.box(
+        "nav", 8, 156, 112, 108, "Navigateur", "/ui, décision humaine", icon="p_personne", isz=32
+    )
+    d.box("api", 158, 156, 270, 108, "", "", kind="node", bw=1.8)
+    for i, (ic, t) in enumerate([("fastapi", "FastAPI"), ("langgraph", "LangGraph")]):
+        d.icon(ic, 190 + i * 128, 168, 32)
+        d.text(206 + i * 128, 217, t, 14.5, 600, INK, "middle")
+    d.text(293, 247, "score, RUL, agent, règles", 14.5, 400, BODY, "middle")
+    d.box("ml", 8, 302, 112, 80, "MLflow", "modèle C1", icon="mlflow", isz=26, side=False)
+    d.box("sq", 158, 302, 200, 80, "GMAO simulée", "SQLite", icon="sqlite", isz=30, shape="cyl")
+    d.link("csv.r", "mq.l")
+    d.link("mq.r", "ing.l")
+    d.link("ing.r", (472, 66))
+    d.link((604, 66), "sco.l", tail="full")
+    d.link("gra.l", (604, 198), kind="plain")
+    d.link("nav.r", "api.l", kind="api", tail="full")
+    d.link("api.r", (472, 210), kind="plain")
+    d.link("api.b:0.37", "sq.t:0.5", kind="human", tail="full", via=[(258, 283)])
+    d.link("ml.r", "api.l:0.85", kind="once", via=[(139, 342), (139, 248)])
+    d.link("ag.t:0.5", (604, 236), kind="plain", tail="full", via=[(727, 264), (633, 264), (633, 236)])
+    d.link("ag.l", "api.b:0.85", "propositions (HTTP)", kind="api", at=(528, 330))
+    return d
 
 
 def fonctionnelle():
-    d = Diagram("01_fonctionnelle", 920, 604)
+    d = Diagram("01_fonctionnelle", 800, 846)
     rows = [
         (
             "1",
             "Observer",
-            MIST,
-            SLATE,
             [
                 (
+                    "p_camion",
                     "Relevés des camions",
-                    "Données réelles SCANIA, anonymisées, rejouées dans l'ordre",
-                    "card",
+                    "données réelles SCANIA, anonymisées puis rejouées",
                 ),
+                ("p_filtre", "Contrôle", "un relevé invalide est écarté, son motif est journalisé"),
                 (
-                    "Réception et contrôle",
-                    "Un relevé invalide est écarté et son motif est journalisé",
-                    "card",
-                ),
-                (
-                    "Historique du véhicule",
-                    "Chaque relevé accepté rejoint ceux qui le précèdent",
-                    "card",
+                    "p_historique",
+                    "Historique",
+                    "chaque relevé accepté rejoint ceux qui le précèdent",
                 ),
             ],
         ),
         (
             "2",
             "Comprendre",
-            "#E8F0F9",
-            BLUE,
             [
-                (
-                    "Score de risque C1",
-                    "Le véhicule doit-il être examiné avant les autres ?",
-                    "blue",
-                ),
-                ("Explication SHAP", "Quelles mesures ont pesé dans ce score ?", "blue"),
-                ("Comparaison au seuil", "Surveiller, revoir les données ou inspecter", "blue"),
+                ("p_jauge", "Score C1", "quel véhicule examiner avant les autres ?"),
+                ("p_facteurs", "Explication SHAP", "quelles mesures ont pesé dans ce score ?"),
+                ("p_seuil", "Seuil", "surveiller, revoir les données ou inspecter"),
             ],
         ),
         (
             "3",
             "Décider",
-            "#E3F2F0",
-            TEAL,
             [
-                ("Proposition de l'agent", "Motif, priorité et créneau libre à l'atelier", "teal"),
-                ("Décision humaine", "Une personne habilitée approuve ou refuse", "navy"),
-                ("Ordre et registre", "Ordre simulé, décision conservée avec son auteur", "teal"),
+                ("p_agent", "Proposition", "motif, priorité et créneau libre à l'atelier"),
+                ("p_personne", "Décision humaine", "une personne habilitée approuve ou refuse"),
+                ("p_ordre", "Ordre et registre", "ordre simulé, décision gardée avec son auteur"),
             ],
         ),
     ]
-    y0, hh, gap = 14, 158, 30
-    for r, (n, name, bg, col, boxes) in enumerate(rows):
-        y = y0 + r * (hh + gap)
-        d.zone(10, y, 770, hh, fill=bg, stroke=bg, r=8)
-        d.raw(f'<rect x="10" y="{y}" width="6" height="{hh}" rx="2" fill="{col}"/>')
-        d.text(32, y + 66, n, 46, 600, col)
-        d.text(32, y + 96, name, 17, 600, NAVY)
-        for i, (t, s, k) in enumerate(boxes):
-            d.box(f"b{r}{i}", 158 + i * 206, y + 22, 182, hh - 44, t, s, k, size=16)
-        d.link(f"b{r}0.r", f"b{r}1.l", kind="plain")
-        d.link(f"b{r}1.r", f"b{r}2.l", kind="plain")
-    d.link("b02.b", "b10.t", kind="plain")
-    d.link("b12.b", "b20.t", kind="plain")
-    d.box(
-        "mon",
-        812,
-        y0,
-        98,
-        3 * hh + 2 * gap,
-        "Superviser",
-        "Grafana montre les relevés, les scores, les alertes et l'état des dossiers",
-        "navy",
-        icon=None,
-        size=15,
+    for r, (n, name, items) in enumerate(rows):
+        y = 16 + r * 236
+        d.raw(f'<rect x="0" y="{y}" width="800" height="196" fill="{MIST}"/>')
+        d.raw(f'<rect x="0" y="{y}" width="4" height="196" fill="{INK}"/>')
+        d.text(24, y + 92, n, 70, 400, MID)
+        d.text(24, y + 128, name, 21, 600, INK)
+        for i, (ic, t, s) in enumerate(items):
+            cx = 262 + i * 206
+            human = ic == "p_personne"
+            pict(
+                d,
+                cx,
+                y + 54,
+                ic,
+                38,
+                NAVY if human else "#FFFFFF",
+                NAVY if human else INK,
+                46,
+                f"p{r}{i}",
+            )
+            d.text(cx, y + 120, t, 16.5, 600, INK, "middle")
+            d.text(cx, y + 142, s, 14.5, 400, BODY, "middle", w=184)
+            if i:
+                d.link(f"p{r}{i - 1}.r", f"p{r}{i}.l", kind="human" if r == 2 else "data")
+        if r:
+            d.link((468, y - 40), (468, y), kind="data")
+    y = 724
+    d.raw(
+        f'<rect x=".7" y="{y}" width="798.6" height="108" fill="#fff" stroke="{LINE}" stroke-width="1.4"/>'
     )
-    for r in range(3):
-        d.link(f"b{r}2.r", (812, y0 + r * (hh + gap) + hh / 2), kind="plain")
+    d.icon("grafana", 28, y + 24, 58)
+    d.text(112, y + 44, "Superviser", 21, 600, INK)
     d.text(
-        10,
-        592,
-        "L'agent prépare, la personne décide : aucun ordre n'existe sans approbation.",
+        112,
+        y + 70,
+        "Grafana montre les relevés, les scores, les alertes et l'état des dossiers. Il lit ces données sans intervenir dans le parcours.",
         14.5,
-        500,
-        NAVY,
+        400,
+        BODY,
+        w=660,
     )
+    d.link((468, 684), (468, 724), kind="once")
     return d
 
 
 def technique():
-    d = Diagram("02_technique", 1380, 812)
-    d.zone(
-        14,
-        14,
-        1352,
-        724,
-        "Poste local : projet Docker Compose, ports publiés sur 127.0.0.1",
-        "#FBFCFE",
-        LINE,
-        icon="docker",
-    )
-    d.box("csv", 40, 76, 190, 86, "Relevés SCANIA", "CSV en lecture seule", "grey", shape="cyl")
-    d.box("replay", 40, 226, 190, 84, "Replay", "tâche ponctuelle", "card", icon="python")
+    d = Diagram("02_technique", 800, 884)
+    for y, h, t in [
+        (14, 146, "Présentation"),
+        (208, 204, "Application"),
+        (460, 188, "Données et modèles"),
+        (696, 146, "Acquisition"),
+    ]:
+        d.raw(f'<rect x="0" y="{y}" width="800" height="{h}" fill="{MIST}"/>')
+        d.front.append(
+            f'<text transform="translate(18 {y + h / 2}) rotate(-90)" font-family="Plex" font-size="14.5" font-weight="600" fill="{MID}" text-anchor="middle">{t}</text>'
+        )
     d.box(
-        "mqtt", 300, 226, 190, 84, "Mosquitto 2", "courtier MQTT", "card", icon="eclipsemosquitto"
-    )
-    d.box(
-        "ing",
-        300,
-        392,
-        190,
-        92,
-        "Ingestion",
-        "contrôle, puis écriture ou rejet",
-        "card",
-        icon="python",
-    )
-    d.box(
-        "init",
-        300,
-        570,
-        190,
-        84,
-        "Initialisation",
-        "schéma et migrations, tâche ponctuelle",
-        "card",
-    )
-    d.box(
-        "ts",
-        590,
-        226,
-        200,
-        330,
-        "TimescaleDB",
-        "PostgreSQL 17\nrelevés, scores,\npropositions,\nnotifications, rejets",
-        "blue",
-        icon="timescale",
-        shape="cyl",
+        "nav",
+        40,
+        30,
+        290,
+        114,
+        "Navigateur",
+        "page /ui et Decision Center",
+        icon="javascript",
+        isz=48,
         size=17,
     )
-    d.box("graf", 590, 632, 200, 84, "Grafana 11.6", "tableau du parc", "card", icon="grafana")
-    d.box("mlf", 870, 76, 200, 86, "MLflow", "registre du modèle C1", "card", icon="mlflow")
     d.box(
-        "sco",
-        870,
-        226,
-        200,
-        92,
-        "Scoreur",
-        "C1 et SHAP, toutes les 5 s",
-        "card",
-        icon="scikitlearn",
+        "gra",
+        500,
+        30,
+        284,
+        114,
+        "Grafana 11.6",
+        "tableau du parc, lecture seule",
+        icon="grafana",
+        isz=48,
+        size=17,
+    )
+    d.box("api", 40, 224, 290, 172, "", "", kind="node", bw=2)
+    for i, (ic, t) in enumerate(
+        [("fastapi", "FastAPI"), ("langgraph", "LangGraph"), ("python", "Python 3.12")]
+    ):
+        d.icon(ic, 66 + i * 92, 240, 42)
+        d.text(87 + i * 92, 302, t, 14.5, 600, INK, "middle")
+    d.text(
+        185,
+        330,
+        "score C1 et RUL à la demande,\ngraphe de l'agent, règles\nd'approbation, pages web",
+        14.5,
+        400,
+        BODY,
+        "middle",
     )
     d.box(
         "age",
-        870,
-        464,
-        200,
-        92,
+        382,
+        224,
+        150,
+        172,
         "Service agent",
         "alertes et suivi, toutes les 10 s",
-        "card",
-        icon="python",
+        icon="p_agent",
+        isz=48,
     )
     d.box(
-        "mnt",
-        870,
-        632,
-        200,
-        84,
-        "Fichiers montés",
-        "jeu de démonstration et modèle RUL, lecture seule",
-        "grey",
+        "sco",
+        614,
+        224,
+        170,
+        172,
+        "Scoreur",
+        "C1 et SHAP pour chaque relevé, toutes les 5 s",
+        icon="scikitlearn",
+        isz=48,
     )
     d.box(
-        "ui", 1150, 76, 200, 86, "Navigateur", "/ui et Decision Center", "navy", icon="javascript"
+        "sq",
+        40,
+        478,
+        190,
+        152,
+        "GMAO simulée",
+        "SQLite : dossiers et ordres",
+        icon="sqlite",
+        isz=46,
+        shape="cyl",
+        kind="node",
     )
     d.box(
-        "api",
-        1150,
-        226,
-        200,
-        330,
-        "API FastAPI",
-        "prédiction C1, RUL,\ngraphe LangGraph,\nrègles d'approbation,\npages web",
-        "teal",
-        icon="fastapi",
-        size=17,
+        "ts",
+        316,
+        478,
+        250,
+        152,
+        "TimescaleDB",
+        "PostgreSQL 17 : relevés, scores, copie des dossiers",
+        icon="timescale",
+        isz=46,
+        shape="cyl",
+        kind="node",
     )
-    d.box("gmao", 1150, 626, 200, 96, "GMAO simulée", "SQLite", "blue", icon="sqlite", shape="cyl")
-    d.link("csv.b", "replay.t", "", "once")
-    d.link("replay.r", "mqtt.l", "QoS 1", "data")
-    d.link("mqtt.b", "ing.t", "scania/{id}/readout", "data")
-    d.link("ing.r", (590, 438), "SQL", "data")
-    d.link("init.r", (690 - 60, 556), "", "once", via=[(630, 612)])
-    d.link((790, 252), (870, 252), "à noter", "data")
-    d.link((870, 294), (790, 294), "scores", "data")
-    d.link((790, 490), (870, 490), "alertes", "data")
-    d.link((870, 532), (790, 532), "suivi", "data")
-    d.link("ts.b", "graf.t", "SQL, lecture", "data")
-    d.link("mlf.b", "sco.t", "C1 au démarrage", "once")
-    d.link("mlf.r", (1150, 252), "", "once", via=[(1110, 119), (1110, 252)])
-    d.link("age.r", (1150, 510), "HTTP", "api")
-    d.link((1150, 392), (790, 392), "lecture du parc et du dernier relevé (SQL)", "data")
-    d.link("mnt.r", (1150, 540), "", "once", via=[(1110, 674), (1110, 540)])
-    d.link("ui.b", "api.t", "HTTP, JSON", "api", tail="full")
-    d.link("api.b", "gmao.t", "transactions", "data", tail="full")
+    d.box("ml", 640, 478, 144, 152, "MLflow", "registre du modèle C1", icon="mlflow", isz=46)
+    d.box("csv", 40, 712, 158, 114, "Relevés SCANIA", "fichiers CSV", icon="p_camion", isz=44)
+    d.box("rep", 234, 712, 152, 114, "Replay", "tâche ponctuelle", icon="python", isz=40)
+    d.box("mq", 440, 712, 152, 114, "Mosquitto 2", "courtier MQTT", icon="eclipsemosquitto", isz=40)
+    d.box("ing", 632, 712, 152, 114, "Ingestion", "contrôle ou rejet", icon="python", isz=40)
+    d.link("nav.b", "api.t", "HTTP, JSON", "api", tail="full")
+    d.link((573, 144), (548, 478), "SQL, lecture", "plain", via=[(573, 446), (548, 446)], at=(573, 184))
+    d.link("age.l", "api.r", "HTTP", "api")
+    d.link((135, 396), "sq.t", "transactions", "human", tail="full")
+    d.link((290, 396), (340, 478), "", "plain", via=[(290, 436), (340, 436)])
+    d.link("age.b", (457, 478), "alertes, suivi", "data", tail="full")
+    d.link((640, 396), (566, 500), "", "data", tail="full", via=[(640, 460), (600, 460), (600, 500)])
+    d.link("ml.t", (712, 396), "chargement", "once")
+    d.link("csv.r", "rep.l", kind="once")
+    d.link("rep.r", "mq.l", kind="data")
+    d.link("mq.r", "ing.l", kind="data")
+    d.link("ing.t", (441, 630), "relevés acceptés ou rejets, SQL", "data", via=[(708, 672), (441, 672)], at=(575, 672))
     legend(
         d,
-        24,
-        776,
+        0,
+        872,
         [
-            ("data", "Donnée courante"),
-            ("api", "Appel HTTP"),
-            ("once", "Opération ponctuelle ou chargement au démarrage"),
+            ("data", "donnée"),
+            ("api", "appel HTTP"),
+            ("human", "écriture transactionnelle"),
+            ("plain", "lecture"),
+            ("once", "ponctuel"),
         ],
-    )
-    d.text(
-        1356,
-        776,
-        "Grafana lit seulement TimescaleDB ; seule l'API écrit dans la GMAO simulée.",
-        13.5,
-        500,
-        NAVY,
-        "end",
+        20,
     )
     return d
 
 
 def donnees():
-    d = Diagram("03_pipeline_donnees", 920, 850)
-    d.box(
-        "r", 20, 14, 270, 78, "Relevés opérationnels", "105 mesures par relevé", "blue", shape="cyl"
-    )
-    d.box(
-        "t",
-        325,
-        14,
-        270,
-        78,
-        "Suivi des réparations",
-        "fin de suivi, réparation ou non",
-        "blue",
-        shape="cyl",
-    )
-    d.box("s", 630, 14, 270, 78, "Spécifications", "non utilisées par C1", "grey", shape="cyl")
-    d.box(
-        "split",
-        20,
-        140,
-        575,
-        62,
-        "Découpage par véhicule, avant toute exploration",
-        "23 550 véhicules de la partition d'entraînement officielle",
-        "navy",
-        r=4,
-    )
-    d.link("r.b", (155, 140), kind="data")
-    d.link("t.b", (460, 140), kind="data")
-    # voie du jeu réservé
-    d.zone(690, 250, 210, 520, "Jeu réservé", "#FCECEE", RED, dash=True, color="#8E0C21")
-    d.box("h1", 706, 296, 178, 92, "3 710 véhicules", "écartés dès la lecture des fichiers", "card")
-    d.box(
-        "h2", 706, 640, 178, 112, "Une seule lecture", "13 décembre 2026, après le gel de C1", "red"
-    )
-    d.link("h1.b", "h2.t", "aucun réglage", "stop", dash="6 4")
-    d.link("split.r", "h1.t", "", "stop", via=[(795, 171)])
-    # développement
-    d.zone(20, 250, 640, 580, "Développement : 19 840 véhicules, 945 957 relevés", "#F7FAFD", LINE)
-    d.link((260, 202), (260, 250), kind="data")
-    d.box(
-        "aud",
-        40,
-        292,
-        280,
-        92,
-        "Audit de qualité",
-        "0,296 % de cellules manquantes, aucun doublon ; rien n'est corrigé",
-        "card",
-    )
-    d.box(
-        "cib",
-        360,
-        292,
-        280,
-        92,
-        "Cible à 48 pas",
-        "réparation observée, suivi suffisant ou issue inconnue",
-        "blue",
-    )
-    d.link("aud.r", "cib.l", kind="data")
-    d.text(40, 420, "Répartition des instants selon la cible", 14, 600, NAVY)
-    # barre à l'échelle : 775 256 déterminés, 170 701 indéterminés
-    w1 = round(600 * 775256 / 945957)
-    d.box("ok", 40, 432, w1, 50, "775 256 instants à issue connue", "", "solidblue", r=2)
-    d.box("cen", 40 + w1 + 3, 432, 600 - w1 - 3, 50, "170 701", "", "grey", r=2)
-    d.text(640, 500, "issue inconnue, exclus (18,05 %)", 13.5, 400, SLATE, "end")
-    d.box(
-        "sel",
-        40,
-        540,
-        280,
-        92,
-        "Choix des instants",
-        "au plus 8 par véhicule, poids total égal pour chacun",
-        "card",
-    )
-    d.box(
-        "feat",
-        360,
-        540,
-        280,
-        92,
-        "422 variables",
-        "passé du véhicule seulement, jamais le futur",
-        "blue",
-    )
-    d.link((180, 482), "sel.t", kind="data")
-    d.link("sel.r", "feat.l", kind="data")
-    y = 662
-    for i, (a, b) in enumerate(
+    d = Diagram("03_pipeline_donnees", 800, 872)
+    head(d, 0, 30, "1", "Sources, conservées intactes", 800)
+    for i, (k, t, s) in enumerate(
         [
-            ("dernière valeur", "105"),
-            ("moyenne sur 5", "105"),
-            ("pente sur 5", "105"),
-            ("absences sur 5", "105"),
+            ("r", "Relevés opérationnels", "105 mesures par relevé"),
+            ("t", "Suivi des réparations", "fin de suivi, réparation ou non"),
+            ("s", "Spécifications", "non utilisées par C1"),
         ]
     ):
-        d.box(f"f{i}", 40 + i * 122, y, 117, 58, b, a, "card", size=17, subsize=13.5, r=2)
-    d.box("f5", 40 + 4 * 122, y, 112, 58, "2", "âge, relevés", "card", size=17, subsize=13.5, r=2)
-    d.link("feat.b", (500, 662), kind="data")
+        d.box(
+            k,
+            i * 272,
+            54,
+            256,
+            84,
+            t,
+            s,
+            "grey" if k == "s" else "node",
+            shape="cyl",
+        )
+    head(d, 0, 196, "2", "Découpage par véhicule, avant toute exploration", 800)
+    n = round(800 * 19840 / 23550)
+    d.box("dev", 0, 220, n - 3, 50, "19 840 véhicules de développement", "", "grey", r=0)
+    d.box("hold", n, 220, 800 - n, 50, "3 710", "", "red", r=0, bw=1.8)
+    d.link("r.b", (128, 162), kind="data")
+    d.link("t.b", (400, 162), kind="data")
+    # couloir réservé
+    d.raw(
+        f'<path d="M688 270 V792" stroke="{RED}" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#full-C8102E)"/>'
+    )
+    d.raw('<rect x="600" y="330" width="200" height="118" fill="#fff"/><rect x="600" y="560" width="200" height="60" fill="#fff"/>')
+    d.icon("p_cadenas", 604, 334, 34, RED)
+    d.text(648, 346, "Jeu réservé", 16, 600, RED)
+    d.text(648, 368, "écarté dès la lecture des fichiers", 14.5, 400, BODY, w=150)
+    d.text(604, 418, "Aucun réglage n'a utilisé ces véhicules.", 14.5, 400, BODY, w=190)
+    d.text(608, 582, "ouvert une seule fois,\naprès le gel de C1", 14.5, 600, INK)
+    d.box("ev", 604, 794, 196, 64, "Évaluation unique", "13 décembre 2026", "red", bw=1.8)
+    # développement
+    W = 570
+    head(d, 0, 324, "3", "Audit : 945 957 relevés", W)
+    for i, (a, b) in enumerate(
+        [("0,296 %", "cellules manquantes"), ("0", "doublon"), ("0", "valeur corrigée")]
+    ):
+        d.text(i * 200, 368, a, 24, 600, INK)
+        d.text(i * 200, 389, b, 14.5)
+    head(d, 0, 438, "4", "Cible à 48 pas : l'issue est-elle connue ?", W)
+    w1 = round(W * 775256 / 945957)
+    d.box("ok", 0, 460, w1 - 2, 46, "775 256 instants à issue connue", "", "core", r=0)
+    d.box("cen", w1, 460, W - w1, 46, "18,05 %", "", "grey", r=0)
+    d.text(W, 526, "170 701 instants à issue inconnue, exclus", 14.5, 400, BODY, "end")
+    head(d, 0, 572, "5", "422 variables, tirées du passé seulement", W)
+    for i, (a, b) in enumerate(
+        [
+            ("105", "dernières valeurs"),
+            ("105", "moyennes sur 5 relevés"),
+            ("105", "pentes sur 5 relevés"),
+            ("105", "parts de manquants"),
+            ("2", "âge, nombre de relevés"),
+        ]
+    ):
+        d.text(i * 116, 616, a, 24, 600, INK)
+        d.text(i * 116, 637, b, 14, 400, BODY, w=106)
+    head(d, 0, 706, "6", "Choix des instants et imputation", W)
+    d.text(
+        0,
+        738,
+        "au plus 8 instants par véhicule, poids total égal pour chacun ; moyennes de remplacement apprises sur l'apprentissage seul",
+        14.5,
+        400,
+        BODY,
+        w=W - 10,
+    )
     d.box(
         "mat",
-        40,
-        756,
-        600,
-        56,
-        "Matrice d'apprentissage : 122 127 instants, dont 4 502 positifs",
-        "imputation par la moyenne, apprise sur l'apprentissage seul",
-        "navy",
-        r=4,
+        0,
+        794,
+        W,
+        64,
+        "Matrice d'apprentissage : 122 127 instants",
+        "dont 4 502 positifs, 19 839 véhicules",
+        "core",
+        r=0,
+        size=17,
     )
-    d.link((340, 720), "mat.t", kind="data")
+    d.link((285, 762), "mat.t", kind="data")
+    d.link("mat.r", "ev.l", kind="stop", dash="6 4")
     return d
 
 
 def modele():
-    d = Diagram("04_pipeline_c1", 920, 800)
-    d.zone(
-        14,
-        14,
-        892,
-        300,
-        "Développement : cinq plis par véhicule, 19 839 véhicules",
-        "#F7FAFD",
-        LINE,
-    )
-    # matrice de validation croisée
+    d = Diagram("04_pipeline_c1", 800, 878)
+    head(d, 0, 30, "1", "Comparer, sur cinq plis par véhicule", 800)
     for f in range(5):
         for k in range(5):
             on = f == k
             d.raw(
-                f'<rect x="{84 + k * 38}" y="{66 + f * 34}" width="34" height="28" rx="3" fill="{BLUE if on else "#DCE7F3"}"/>'
+                f'<rect x="{46 + k * 36}" y="{58 + f * 32}" width="33" height="27" fill="{INK if on else "#E2E5E9"}"/>'
             )
-        d.text(76, 85 + f * 34, f"pli {f + 1}", 13.5, 400, SLATE, "end")
-    d.nodes["cv"] = (84, 66, 186, 164)
+        d.text(38, 77 + f * 32, f"pli {f + 1}", 14, 400, BODY, "end")
     d.raw(
-        f'<rect x="84" y="252" width="16" height="14" rx="2" fill="#DCE7F3"/><rect x="204" y="252" width="16" height="14" rx="2" fill="{BLUE}"/>'
+        f'<rect x="0" y="232" width="15" height="13" fill="#E2E5E9"/><rect x="118" y="232" width="15" height="13" fill="{INK}"/>'
     )
-    d.text(105, 264, "apprentissage", 13.5)
-    d.text(225, 264, "prédiction", 13.5)
-    d.text(84, 292, "Un véhicule n'est jamais des deux côtés.", 13.5, 500, NAVY)
+    d.text(21, 244, "apprentissage", 14)
+    d.text(139, 244, "prédiction", 14)
+    # barres d'AP à l'échelle, valeurs de la validation croisée
+    d.text(270, 72, "Précision moyenne (AP) en développement", 14.5, 600, INK)
     for i, (n, s, ap, k) in enumerate(
         [
-            ("Régression logistique", "référence simple", "AP 0,109", "card"),
-            ("C1, gradient boosting", "100 itérations, 15 feuilles", "AP 0,152", "blue"),
-            ("Variante régularisée", "200 itérations, 7 feuilles", "AP 0,144", "card"),
+            ("C1, gradient boosting", "100 itérations, 15 feuilles", 0.152, NAVY),
+            ("Variante régularisée", "200 itérations, 7 feuilles", 0.144, "#A9B0BA"),
+            ("Régression logistique", "référence simple", 0.109, "#A9B0BA"),
         ]
     ):
-        y = 58 + i * 64
-        d.box(f"m{i}", 330, y, 222, 54, n, s, k, size=14.5, subsize=13.5)
-        d.text(566, y + 33, ap, 15, 600, NAVY)
-    d.link("cv.r", "m1.l", kind="data")
-    d.box(
-        "rule",
-        672,
-        96,
-        212,
-        106,
-        "Règle écrite avant",
-        "remplacer C1 seulement si le gain est établi : il ne l'est pas",
-        "teal",
-    )
-    d.link((636, 149), "rule.l", kind="plain")
+        y = 90 + i * 50
+        d.text(270, y + 15, n, 14.5, 600, INK)
+        d.text(270, y + 33, s, 14)
+        d.raw(f'<rect x="476" y="{y + 6}" width="{round(ap * 1650)}" height="24" fill="{k}"/>')
+        d.text(484 + ap * 1650, y + 24, f"{ap:.3f}".replace(".", ","), 16, 600, INK)
     d.text(
-        372,
         270,
-        "Écart entre C1 et la régression logistique :\n0,043, intervalle à 97,5 % [0,022 ; 0,068]",
-        13.5,
-        500,
-        NAVY,
+        258,
+        "Écart entre C1 et la régression : 0,043, intervalle à 97,5 % [0,022 ; 0,068]",
+        14.5,
+        400,
+        BODY,
     )
-    # gel
-    d.zone(14, 352, 440, 206, "Gel, commit 621ee14", "#FFFFFF", NAVY)
+    d.text(
+        0,
+        290,
+        "Règle écrite avant l'expérience : ne remplacer C1 que si le gain est établi. Il ne l'est pas.",
+        14.5,
+        600,
+        INK,
+    )
+    d.link((400, 304), (400, 338), kind="data")
+    head(d, 0, 366, "2", "Figer, commit 621ee14", 800)
     d.box(
         "fin",
-        34,
-        394,
-        190,
-        142,
+        0,
+        392,
+        388,
+        92,
         "Entraînement final",
-        "une fois, sur 122 127 instants, avec les réglages fixés",
-        "card",
+        "une seule fois, sur 122 127 instants, avec les réglages fixés",
         icon="scikitlearn",
+        isz=50,
+        side=True,
     )
     d.box(
         "thr",
-        244,
-        394,
-        190,
-        142,
+        412,
+        392,
+        388,
+        92,
         "Seuil 0,657",
         "médiane des seuils qui donnent 10 % d'alertes dans chaque pli",
-        "card",
+        icon="p_seuil",
+        isz=46,
+        side=True,
     )
-    d.link((777, 202), (234, 352), "", "data", via=[(777, 334), (234, 334)])
-    # évaluation
-    d.zone(
-        506,
-        352,
-        400,
-        206,
-        "Jeu réservé, ouvert après le gel",
-        "#FCECEE",
-        RED,
-        dash=True,
-        color="#8E0C21",
-    )
-    d.box(
-        "ev",
-        526,
-        394,
-        360,
-        142,
-        "Évaluation unique sur 3 710 véhicules",
-        "AP 0,129, intervalle à 95 % [0,094 ; 0,189]\n403 alertes, 44 réparations signalées sur 108\naucun retour vers le modèle ni le seuil",
-        "card",
-    )
-    d.link((454, 465), "ev.l", "", "stop")
-    # service
-    d.zone(14, 600, 892, 186, "Mise en service", "#F2F8F7", TEAL)
-    d.box(
-        "ml",
-        34,
-        642,
-        190,
-        124,
-        "MLflow",
-        "version, exécution et empreinte SHA-256",
-        "card",
-        icon="mlflow",
-    )
-    d.box(
-        "chk",
-        258,
-        642,
-        190,
-        124,
-        "Chargement vérifié",
-        "nom, seuil, 422 colonnes ; un écart arrête le service",
-        "card",
-    )
-    d.box(
-        "inf",
-        482,
-        642,
-        190,
-        124,
-        "Score C1",
-        "même fonction pour le scoreur et pour l'API",
-        "teal",
-        icon="python",
-    )
-    d.box(
-        "sh", 706, 642, 180, 124, "SHAP", "la somme des contributions redonne le score brut", "teal"
-    )
-    d.link((196, 558), (196, 642), "import vérifié", "once", at=(196, 579))
-    d.link("ml.r", "chk.l", kind="once")
-    d.link("chk.r", "inf.l", kind="data")
-    d.link("inf.r", "sh.l", kind="data")
+    d.link((400, 494), (400, 528), kind="stop")
+    head(d, 0, 556, "3", "Évaluer une seule fois, sur 3 710 véhicules réservés", 800, RED)
+    for i, (a, b) in enumerate(
+        [
+            ("0,129", "AP, intervalle à 95 %\n[0,094 ; 0,189]"),
+            ("403", "véhicules signalés,\nsoit 10,86 % du jeu"),
+            ("44 sur 108", "réparations signalées\nà l'avance"),
+            ("aucun", "retour vers le modèle\nni vers le seuil"),
+        ]
+    ):
+        d.raw(f'<path d="M{i * 204} 584 v70" stroke="{RED}" stroke-width="2"/>')
+        d.text(i * 204 + 12, 604, a, 24, 600, INK)
+        d.text(i * 204 + 12, 628, b, 14.5)
+    d.link((400, 664), (400, 698), kind="data")
+    head(d, 0, 726, "4", "Servir la version figée", 800)
+    for i, (k, t, s, ic) in enumerate(
+        [
+            ("ml", "MLflow", "version et SHA-256", "mlflow"),
+            ("chk", "Contrôle", "un écart arrête le service", "p_bouclier"),
+            ("inf", "Score C1", "même calcul pour l'API et le scoreur", "p_jauge"),
+            ("sh", "SHAP", "la somme redonne le score brut", "p_facteurs"),
+        ]
+    ):
+        d.box(k, i * 206, 750, 182, 122, t, s, icon=ic, isz=38)
+        if i:
+            d.link(f"{['ml', 'chk', 'inf'][i - 1]}.r", f"{k}.l", kind="data")
     return d
 
 
 def rul():
-    d = Diagram("05_pipeline_rul", 920, 700)
-    d.box(
-        "pop",
-        260,
-        14,
-        400,
-        66,
-        "19 840 véhicules, deuxième relevé",
-        "durée jusqu'à la réparation ou jusqu'à la fin du suivi",
-        "blue",
-        r=4,
-    )
-    # frise de censure
-    d.zone(14, 104, 892, 150, "Deux issues possibles, traitées différemment", "#FFFFFF", LINE)
-    for y, lab, x2, col, end in [
-        (160, "Réparation observée", 640, BLUE, "événement"),
-        (212, "Suivi interrompu", 500, SLATE, "censure à droite : la durée réelle est plus longue"),
+    d = Diagram("05_pipeline_rul", 800, 846)
+    head(d, 0, 30, "1", "Partir du deuxième relevé, avec ou sans issue observée", 800)
+    d.text(0, 64, "19 840 véhicules de développement. Durée jusqu'à la réparation ou jusqu'à la fin du suivi.", 14.5)
+    for y, lab, x2, col, ev, note in [
+        (108, "Réparation observée", 620, INK, True, "événement"),
+        (158, "Suivi interrompu", 470, MID, False, "censure : durée réelle plus longue"),
     ]:
-        d.text(34, y + 5, lab, 14, 500, NAVY)
+        d.text(0, y + 5, lab, 14.5, 600, INK)
         d.raw(
-            f'<path d="M200 {y} H{x2}" stroke="{col}" stroke-width="5" stroke-linecap="round"/><circle cx="200" cy="{y}" r="6" fill="#fff" stroke="{col}" stroke-width="3"/>'
+            f'<path d="M190 {y} H{x2}" stroke="{col}" stroke-width="6"/><circle cx="190" cy="{y}" r="7" fill="#fff" stroke="{col}" stroke-width="3"/>'
         )
         d.raw(
-            f'<path d="M{x2 - 7} {y - 7} l14 14 m0 -14 l-14 14" stroke="{RED}" stroke-width="3.5"/>'
-            if end == "événement"
-            else f'<circle cx="{x2}" cy="{y}" r="7" fill="#fff" stroke="{col}" stroke-width="3"/><path d="M{x2 + 12} {y} h40" stroke="{col}" stroke-width="2" stroke-dasharray="4 4"/>'
+            f'<path d="M{x2 - 8} {y - 8} l16 16 m0 -16 l-16 16" stroke="{RED}" stroke-width="4"/>'
+            if ev
+            else f'<circle cx="{x2}" cy="{y}" r="8" fill="#fff" stroke="{col}" stroke-width="3"/><path d="M{x2 + 14} {y} h40" stroke="{col}" stroke-width="2" stroke-dasharray="4 4"/>'
         )
-        d.text(x2 + (22 if end == "événement" else 62), y + 5, end, 13.5)
-    d.text(200, 184, "2e relevé", 13, 400, SLATE, "middle")
-    d.link("pop.b", (460, 104), kind="data")
-    d.box(
-        "tr", 60, 290, 360, 62, "Apprentissage : 15 872 véhicules", "1 528 réparations", "card", r=4
+        d.text(x2 + (22 if ev else 64), y + 5, note, 14.5)
+    d.text(190, 136, "2e relevé", 14, 400, BODY, "middle")
+    head(d, 0, 222, "2", "Séparer les véhicules, puis apprendre", 800)
+    a = round(800 * 15872 / 19840)
+    d.box("tr", 0, 246, a - 3, 60, "Apprentissage : 15 872 véhicules", "1 528 réparations", "grey", r=0)
+    d.box("va", a, 246, 800 - a, 60, "3 968", "376 réparations", "node", r=0)
+    d.box("km", 0, 356, 250, 150, "", "", r=0)
+    d.box("cox", 280, 356, 280, 150, "", "", "node", r=0, bw=1.8)
+    # allures schématiques, sans échelle
+    d.raw(
+        f'<path d="M24 392 h40 v8 h44 v10 h40 v12 h34 v10 h40" fill="none" stroke="{MID}" stroke-width="2.6"/>'
+        f'<path d="M304 390 h50 v6 h60 v8 h60 v8 h62" fill="none" stroke="{MID}" stroke-width="2"/>'
+        f'<path d="M304 390 h34 v16 h50 v14 h50 v14 h40 v6 h58" fill="none" stroke="{NAVY}" stroke-width="2.6"/>'
     )
-    d.box("va", 500, 290, 360, 62, "Validation : 3 968 véhicules", "376 réparations", "card", r=4)
-    d.link((240, 254), "tr.t", kind="data")
-    d.link((680, 254), "va.t", kind="data")
-    d.box("km", 60, 396, 170, 84, "Kaplan–Meier", "même courbe pour tous", "grey")
-    d.box("cox", 250, 396, 170, 84, "Cox régularisé", "courbe propre au véhicule", "blue")
-    d.link((145, 352), "km.t", kind="data")
-    d.link((335, 352), "cox.t", kind="data")
-    d.box(
-        "cmp",
-        500,
-        390,
-        360,
-        96,
-        "Comparaison à 48, 96 et 192 pas",
-        "indice C : Cox meilleur (0,687 contre 0,5)\nerreur de Brier : à égalité (0,0180 et 0,0178)",
-        "card",
-    )
-    d.link("va.b", "cmp.t", kind="data")
-    d.link("cox.r", "cmp.l", kind="data")
-    d.link("km.b", (560, 486), kind="data", via=[(145, 508), (560, 508)])
-    d.box(
-        "ver",
-        500,
-        534,
-        360,
-        52,
-        "Supériorité non établie : usage expérimental",
-        "",
-        "red",
-        r=4,
-        size=15,
-    )
-    d.link("cmp.b", "ver.t", kind="plain")
-    d.zone(14, 606, 892, 82, "", "#F2F8F7", TEAL)
-    d.box(
-        "ck",
-        30,
-        620,
-        250,
-        54,
-        "Empreinte vérifiée",
-        "sinon « indisponible »",
-        "card",
-        size=14.5,
-        subsize=13.5,
-    )
-    d.box(
-        "ap",
-        330,
-        620,
-        240,
-        54,
-        "POST /rul",
-        "à partir du deuxième relevé",
-        "teal",
-        size=14.5,
-        subsize=13.5,
-    )
-    d.box(
-        "af",
-        620,
-        620,
-        270,
-        54,
-        "Affichage « recherche »",
-        "sans effet sur C1 ni sur les ordres",
-        "teal",
-        size=14.5,
-        subsize=13.5,
-    )
-    d.link("ck.r", "ap.l", kind="data")
-    d.link("ap.r", "af.l", kind="data")
-    d.link("cox.b", "ck.t", "modèle", "once", via=[(335, 560), (155, 560)])
+    d.text(125, 466, "Kaplan–Meier", 16, 600, INK, "middle")
+    d.text(125, 488, "même courbe pour tous", 14.5, 400, BODY, "middle")
+    d.text(420, 466, "Cox régularisé", 16, 600, INK, "middle")
+    d.text(420, 488, "une courbe par véhicule", 14.5, 400, BODY, "middle")
+    d.link((125, 306), "km.t", kind="data")
+    d.link((420, 306), "cox.t", kind="data")
+    d.text(578, 420, "Allures\nschématiques,\nsans échelle.", 14, 400, MID, italic=True)
+    head(d, 0, 562, "3", "Comparer sur les véhicules de validation", 800)
+    d.link((720, 306), (720, 536), kind="data")
+    for i, (t, x, y_, better) in enumerate(
+        [
+            ("Indice C de Uno, à 192 pas", "Cox 0,687", "référence 0,5", "Cox ordonne mieux les véhicules."),
+            ("Score de Brier moyen", "Cox 0,0180", "Kaplan–Meier 0,0178", "L'erreur de prédiction ne baisse pas."),
+        ]
+    ):
+        X = i * 410
+        d.raw(f'<path d="M{X} 584 v78" stroke="{INK if i == 0 else RED}" stroke-width="2"/>')
+        d.text(X + 14, 598, t, 14.5)
+        d.text(X + 14, 624, x, 20, 600, INK)
+        d.text(X + 14 + width(x, 20, 600) + 14, 624, y_, 14.5)
+        d.text(X + 14, 652, better, 14.5, 600, INK)
+    head(d, 0, 706, "4", "Montrer sans décider : usage expérimental", 800, RED)
+    for i, (k, t, s, ic) in enumerate(
+        [
+            ("ck", "Empreinte vérifiée", "sinon « indisponible »", "p_bouclier"),
+            ("ap", "POST /rul", "survie à 48, 96 et 192 pas", "fastapi"),
+            ("af", "Affichage « recherche »", "sans effet sur C1 ni sur les ordres", "p_poste"),
+        ]
+    ):
+        d.box(k, i * 274, 732, 250, 106, t, s, icon=ic, isz=36)
+        if i:
+            d.link(f"{['ck', 'ap'][i - 1]}.r", f"{k}.l", kind="data")
     return d
+
+
+NODES = [
+    ("assess", "Données incomplètes ? Sinon, score comparé au seuil du modèle.", "decision", "action"),
+    ("diagnose", "Reprend les facteurs SHAP, sans inventer de cause mécanique.", "diagnosis", "facteurs"),
+    ("prioritize", "Haute si le score couvre la moitié de l'écart entre le seuil et 1.", "priority", "haute, normale"),
+    ("schedule", "Premier créneau libre, futur, assez long et avant l'échéance.", "plan", "créneau ou report"),
+    ("prepare", "Assemble le dossier ; cause et pièces reviennent au technicien.", "draft", "brouillon"),
+]
 
 
 def agent():
-    d = Diagram("06_agent_langgraph", 920, 860)
+    d = Diagram("06_agent_langgraph", 800, 884)
+    d.icon("langgraph", 0, 4, 40)
+    d.text(52, 22, "Graphe compilé", 17, 600, INK)
+    d.text(52, 42, "cinq nœuds, un chemin", 14.5)
+    d.zone(540, 0, 260, 700, "", MIST, LINE)
+    d.text(560, 28, "État partagé", 17, 600, INK)
+    d.text(560, 48, "dictionnaire typé, lu et complété", 14.5)
+    d.text(560, 84, "prediction, constraints, now", 13, 600, INK, mono=True)
+    d.text(560, 104, "entrées : score, calendrier, heure", 14.5)
+    d.raw(f'<path d="M560 118 h220" stroke="{LINE}" stroke-width="1.4"/>')
+    d.raw(f'<circle cx="95" cy="84" r="13" fill="{INK}"/>')
+    d.nodes["START"] = (82, 71, 26, 26)
+    d.text(122, 89, "START", 14, 600, INK, mono=True)
+    prev = "START"
+    for i, (n, rule, key, what) in enumerate(NODES):
+        y = 134 + i * 108
+        d.box(n, 10, y, 170, 54, n, "", "node", r=27, mono=True, size=16.5, bw=2)
+        d.link(f"{prev}.b", f"{n}.t", kind="human")
+        prev = n
+        d.box(f"k{i}", 560, y, 220, 54, key, what, "card", mono=True, r=0)
+        d.link(f"{n}.r", f"k{i}.l", kind="once")
+        d.text(204, y + 50, rule, 14.5, 400, BODY, w=326)
+    d.raw(
+        f'<circle cx="95" cy="686" r="14" fill="#fff" stroke="{INK}" stroke-width="2"/><circle cx="95" cy="686" r="8" fill="{INK}"/>'
+    )
+    d.nodes["END"] = (81, 672, 28, 28)
+    d.link("prepare.b", "END.t", kind="human")
+    d.text(122, 691, "END", 14, 600, INK, mono=True)
+    d.text(204, 691, "Chaque nœud ajoute aussi son passage à trace.", 14.5)
+    d.raw(
+        f'<path d="M0 730 H800" stroke="{RED}" stroke-width="1.8" stroke-dasharray="9 6"/><rect x="236" y="718" width="328" height="24" fill="#fff"/>'
+    )
+    d.text(400, 736, "limite du graphe : l'agent s'arrête ici", 15, 600, RED, "middle")
+    for i, (k, t, s, ic, kd) in enumerate(
+        [
+            ("o1", "Revue des données", "ni créneau ni ordre", "p_loupe", "grey"),
+            ("o2", "Surveillance", "ni créneau ni ordre", "p_jauge", "grey"),
+            ("o3", "Inspection proposée", "dossier en attente", "p_calendrier", "node"),
+        ]
+    ):
+        d.box(k, i * 190, 762, 176, 112, t, s, kd, icon=ic, isz=36)
     d.box(
-        "in",
-        30,
-        14,
-        330,
-        66,
-        "Entrée du graphe",
-        "prédiction C1, calendrier de l'atelier, heure",
-        "grey",
-        r=4,
-    )
-    d.zone(
-        14,
-        104,
-        892,
-        560,
-        "Graphe LangGraph : cinq nœuds, un seul chemin, aucun modèle de langage",
-        "#F7FAFD",
-        LINE,
-        icon="langgraph",
-    )
-    d.text(118, 160, "Nœud", 13.5, 600, SLATE, "middle")
-    d.text(236, 160, "Règle appliquée", 13.5, 600, SLATE)
-    d.text(636, 160, "Résultat écrit dans l'état", 13.5, 600, SLATE)
-    steps = [
-        (
-            "assess",
-            "Données incomplètes, puis score comparé au seuil du modèle chargé",
-            "Action : revue des données, surveillance ou inspection",
-        ),
-        (
-            "diagnose",
-            "Reprise des contributions SHAP, sans cause mécanique inventée",
-            "Facteurs et familles de capteurs",
-        ),
-        (
-            "prioritize",
-            "Haute si le score couvre au moins la moitié de l'écart entre le seuil et 1",
-            "Priorité : haute, normale ou sans objet",
-        ),
-        (
-            "schedule",
-            "Premier créneau libre, futur, assez long et avant l'échéance",
-            "Créneau, ou planification humaine requise",
-        ),
-        (
-            "prepare",
-            "Assemblage du dossier, pièces et cause laissées au technicien",
-            "Brouillon en attente d'une personne",
-        ),
-    ]
-    for i, (n, rule, out) in enumerate(steps):
-        y = 176 + i * 96
-        d.box(n, 38, y, 160, 60, n, "", "solidblue", r=30, mono=True, size=15.5)
-        d.text(236, y + 26, rule, 14.5, 400, NAVY, w=350)
-        d.text(636, y + 26, out, 14.5, 400, NAVY, w=250)
-        d.raw(
-            f'<path d="M210 {y + 30} H226 M598 {y + 30} H624" stroke="{LINE}" stroke-width="1.5"/>'
-        )
-        if i:
-            d.link(f"{steps[i - 1][0]}.b", f"{n}.t", kind="data")
-            d.raw(f'<path d="M226 {y - 18} H890" stroke="{LINE}" stroke-width="1"/>')
-    d.link((118, 80), "assess.t", kind="data")
-    d.text(
-        38,
-        652,
-        "START → assess → … → prepare → END, chaque passage est inscrit dans la trace.",
-        13.5,
-        500,
-        SLATE,
-    )
-    d.box("o1", 18, 712, 200, 62, "Revue des données", "ni créneau ni ordre", "grey")
-    d.box("o2", 250, 712, 200, 62, "Surveillance", "ni créneau ni ordre", "grey")
-    d.box("o3", 470, 712, 200, 62, "Inspection proposée", "dossier en attente", "blue")
-    d.link((118, 664), "o1.t", kind="plain")
-    d.link((350, 664), "o2.t", kind="plain")
-    d.link((570, 664), "o3.t", kind="plain")
-    d.box(
-        "hum", 716, 700, 190, 86, "Personne habilitée", "approuve ou refuse, hors du graphe", "navy"
+        "hum",
+        606,
+        762,
+        194,
+        112,
+        "Personne habilitée",
+        "approuve ou refuse avec son jeton",
+        "core",
+        icon="p_personne",
+        isz=36,
     )
     d.link("o3.r", "hum.l", kind="human")
+    return d
+
+
+def agent_court():
+    d = Diagram("06b_agent_compact", 800, 214)
+    d.raw(f'<circle cx="12" cy="52" r="11" fill="{INK}"/>')
+    d.nodes["START"] = (1, 41, 22, 22)
+    d.text(1, 86, "START", 13, 600, INK, mono=True)
+    prev = "START"
+    rules = [
+        "données complètes ? score et seuil",
+        "facteurs SHAP, sans cause inventée",
+        "haute ou normale, selon l'écart",
+        "premier créneau libre et futur",
+        "dossier en attente",
+    ]
+    for i, (n, *_rest) in enumerate(NODES):
+        x = 50 + i * 124
+        d.box(n, x, 30, 104, 44, n, "", "node", r=22, mono=True, size=14, bw=1.8)
+        d.link(f"{prev}.r", f"{n}.l", kind="human")
+        d.text(x + 52, 98, rules[i], 14, 400, BODY, "middle", w=114)
+        prev = n
+    d.raw(
+        f'<circle cx="684" cy="52" r="12" fill="#fff" stroke="{INK}" stroke-width="2"/><circle cx="684" cy="52" r="7" fill="{INK}"/>'
+    )
+    d.nodes["END"] = (672, 40, 24, 24)
+    d.link("prepare.r", "END.l", kind="human")
+    d.text(684, 86, "END", 13, 600, INK, "middle", mono=True)
+    d.raw(f'<path d="M712 8 V206" stroke="{RED}" stroke-width="1.8" stroke-dasharray="8 5"/>')
+    pict(d, 762, 52, "p_personne", 26, NAVY, NAVY, 30, "hum")
+    d.text(760, 98, "décision humaine", 14, 600, INK, "middle", w=78)
+    d.link("END.r", "hum.l", kind="human")
+    d.raw(f'<path d="M50 160 H694 M50 154 v12 M694 154 v12" stroke="{LINE}" stroke-width="1.4" fill="none"/>')
     d.text(
-        30,
-        822,
-        "L'agent ne peut pas valider sa propre proposition : l'approbation n'est pas un nœud du graphe et son jeton y est refusé.",
+        372,
+        188,
+        "État partagé : prediction, constraints, now → decision, diagnosis, priority, plan, draft, trace",
         14,
-        500,
-        NAVY,
-        w=870,
+        400,
+        BODY,
+        "middle",
     )
     return d
 
 
-ALL = [fonctionnelle, technique, donnees, modele, rul, agent]
+ALL = [globale, fonctionnelle, technique, donnees, modele, rul, agent, agent_court]

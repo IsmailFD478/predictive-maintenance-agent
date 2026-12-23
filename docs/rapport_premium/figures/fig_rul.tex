@@ -3,7 +3,7 @@
 \begin{document}
 \begin{tikzpicture}\begin{axis}[width=11.5cm,height=5cm,ybar=2pt,bar width=0.85cm,ymin=0,ymax=0.06,xmin=0.4,xmax=3.6,
 xtick={1,2,3},xticklabels={48 pas,96 pas,192 pas},ylabel={score de Brier (plus bas = mieux)},legend pos=north west,legend cell align=left,scaled y ticks=false,yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},area legend]
-\addplot[fill=ctx!80,draw=none] coordinates {(1,1.4e-07) (2,0.005563) (3,0.047984)};\addlegendentry{Kaplan--Meier (référence)}
+\addplot[fill=ctx,draw=none] coordinates {(1,1.4e-07) (2,0.005563) (3,0.047984)};\addlegendentry{Kaplan--Meier (référence)}
 \addplot[fill=serA,draw=none] coordinates {(1,1.063e-05) (2,0.006067) (3,0.047903)};\addlegendentry{Cox}
 \node[val,anchor=south] at (axis cs:1,0.0008) {proches de 0};
 \node[val,anchor=south] at (axis cs:1.83,0.0062) {0,0056};\node[val,anchor=south] at (axis cs:2.2,0.0062) {0,0061};

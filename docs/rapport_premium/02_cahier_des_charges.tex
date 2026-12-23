@@ -1,0 +1,40 @@
+\section{Cahier des charges}\label{sec:cdc}
+\subsection{Exigences fonctionnelles}\label{sec:ef}
+Le brief du projet compte huit fonctions~\cite{depot}. Le tableau~\ref{tab:ef} y ajoute deux besoins apparus à l'usage. Le brief ne fixe pas de priorités. Ici, \enquote{MVP} désigne ce qui est indispensable au trajet complet, du relevé à l'ordre.
+\begin{tableau}[H]{Exigences fonctionnelles}{tab:ef}
+\begin{tabularx}{\linewidth}{@{}P{0.9cm}YP{1.2cm}P{2.1cm}P{6.6cm}@{}}
+\haut\h{ID} & \h{Exigence} & \h{Priorité} & \h{Statut final} & \h{Preuve}\\\sous
+EF1 & Collecter et stocker les relevés & MVP & Fait & Test d'intégration de l'ingestion ; replay de 922 relevés\\
+EF2 & Apprendre un profil de fonctionnement sain & Bonus & Non fait & Aucune période saine n'est identifiée dans les données\\
+EF3 & Détecter les véhicules à risque & MVP & Partiel & Score supervisé C1 à chaque relevé, sans détection de dérive\\
+EF4 & Estimer le temps avant réparation (RUL) & Bonus & Expérimental & \code{POST /rul} ; six véhicules contrôlés (tableau~\ref{tab:rul})\\
+EF5 & Expliquer chaque score & MVP & Fait & Facteurs SHAP dans l'interface (figure~\ref{fig:interface})\\
+EF6 & Proposer un créneau d'atelier & MVP & Fait & Tests des créneaux et de la capacité (tableau~\ref{tab:regles})\\
+EF7 & Créer un ordre après validation & MVP & Fait, simulé & Recette métier, 13 contrôles sur 13\\
+EF8 & Superviser le parc & MVP & Fait & Interface \code{/ui} et tableau Grafana (figure~\ref{fig:grafana})\\
+EF9 & Retrouver les décisions passées & Bonus & Fait & \textit{Decision Center} (figure~\ref{fig:dcui}) ; 14 tests\\
+EF10 & Installer sans ligne de commande & Bonus & Fait & Installateur Windows (figure~\ref{fig:instfin}) ; 22 tests\\\bas
+\end{tabularx}
+\end{tableau}
+
+\subsection{Exigences non fonctionnelles}
+\begin{tableau}[H]{Exigences non fonctionnelles}{tab:enf}
+\begin{tabularx}{\linewidth}{@{}P{1.1cm}P{2.4cm}YP{3.2cm}P{4.6cm}@{}}
+\haut\h{ID} & \h{Catégorie} & \h{Exigence} & \h{Cible} & \h{Mesure obtenue}\\\sous
+ENF1 & Performance & Délai entre la publication d'un relevé et son score & Aucune cible fixée avant la mesure & Médiane 7,6~s, 95\textsuperscript{e} centile 11,4~s (46 relevés)\\
+ENF2 & Sécurité & Séparer le droit de proposer du droit d'approuver & 100~\% des essais croisés refusés & HTTP~403 dans les deux sens\\
+ENF3 & Reproductibilité & Même modèle et mêmes bibliothèques sur chaque poste & Empreinte SHA-256 identique & Vérifiée à chaque chargement ; versions figées par \code{uv.lock}\\
+ENF4 & Fiabilité & Reprendre sans doublon ni perte & Comptages inchangés & 46 relevés, 46 scores et décisions identiques après redémarrage\\
+ENF5 & Déploiement & Installer la pile complète & 8 services sains & 8 sur 8 en 54~s, images déjà en cache\\\bas
+\end{tabularx}
+\end{tableau}
+Ces mesures portent sur un seul poste et six véhicules (tableau~\ref{tab:enf}). La tenue en charge n'a pas été étudiée.
+
+\subsection{Évolution du périmètre}
+Le brief initial prévoyait un parc simulé de six machines, un agent appuyé sur un modèle de langage et une GMAO Odoo. Trois changements ont eu lieu.
+\begin{itemize}
+\item \textbf{Données réelles.} L'encadrant a demandé des données réelles et un modèle entraîné par l'équipe. Comme un véhicule sans réparation observée n'est pas forcément sain, le profil sain (EF2) a été abandonné. La cible est devenue observable : une réparation dans les 48 pas suivants. La première chaîne synthétique reste testée, mais ne fournit plus aucune donnée au système.
+\item \textbf{Agent sans modèle de langage.} Les règles de décision sont peu nombreuses et doivent se vérifier ligne à ligne.
+\item \textbf{GMAO simulée.} Une base locale remplace Odoo. Aucun atelier réel ne reçoit les ordres.
+\end{itemize}
+Le registre des décisions et l'installateur Windows ont été ajoutés. Quatre frontières restent à garder en tête. Les relevés sont \textbf{rejoués} et non collectés en direct. La GMAO est \textbf{simulée}. La démonstration porte sur \textbf{six véhicules}. La RUL est \textbf{expérimentale} et n'agit sur aucune décision.

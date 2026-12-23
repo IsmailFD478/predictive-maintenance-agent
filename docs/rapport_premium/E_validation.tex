@@ -1,0 +1,94 @@
+\annexe{Preuves de validation}{ann:validation}{Tests, règles métier, campagnes par version, défauts corrigés et révisions du code.}
+\subsection{Règles métier et tests associés}
+Chaque règle du tableau~\ref{tab:regles} est couverte par un fichier de test.
+\begin{tableau}[H]{Règles métier et tests associés}{tab:regles}
+\begin{tabularx}{\textwidth}{@{}P{4.2cm}YP{6.1cm}}
+\haut\h{Règle} & \h{Vérification} & \h{Fichier dans \code{tests/}}\\\sous
+Registre protégé & Requête sans jeton refusée & \code{test\_scania\_decision\_center.py}\\
+Consultation sans effet & Lecture sans écriture & \code{test\_scania\_decision\_center.py}\\
+Proposition obsolète ou expirée & Approbation refusée & \code{test\_scania\_decision\_transitions.py}\\
+Inspection unique & Propositions simultanées regroupées & \code{test\_scania\_inspection\_identity.py}\\
+Capacité de l'atelier & Approbations qui se chevauchent limitées & \code{test\_scania\_slot\_capacity.py}\\
+Créneau libéré & Dossiers clos exclus des créneaux occupés & \code{test\_scania\_slot\_release.py}\\
+Proposition dépassée & Annulée par un relevé plus récent, décision humaine intacte & \code{test\_scania\_inspection\_identity.py}\\
+Refus d'une proposition & Auteur et date conservés, ordre non refusable & \code{test\_scania\_refusal.py}\\
+Reprise du replay & Seuls les relevés absents sont publiés & \code{test\_scania\_replay\_resume.py}\\
+Paquet vérifié avant écriture & Archive invalide refusée, fichiers conservés & \code{test\_scania\_installer.py}\\\bas
+\end{tabularx}
+\end{tableau}
+\subsection{Preuves de la version livrée}
+Les journaux de la figure~\ref{fig:integration} portent sur le commit \code{f19e95c}. Beaucoup de tests unitaires utilisent un petit modèle d'essai, entraîné en quelques instants. Ils prouvent que le code applique les règles, sans rien dire de la qualité de C1. Un premier lancement, le même jour, avait donné deux échecs : le poste n'avait plus que 312~Mio libres, et les garde-fous de mémoire du code avaient arrêté ces deux tests. La suite a donc été relancée en quatre lots, tous réussis. La figure~\ref{fig:persistance} montre l'ordre du 21 décembre conservé après un redémarrage, et la figure~\ref{fig:ci} l'intégration continue.
+\capture{07_validation/07_06_tests_finaux.png}{Journaux des tests finaux, affichés dans la console Windows : unitaires en quatre lots, intégration et style.}{fig:integration}
+\capture{07_validation/07_07_persistance.png}{Services, comptages et ordre du 21 décembre conservé après redémarrage, lus dans Docker, TimescaleDB et la GMAO simulée.}{fig:persistance}
+\capture{07_validation/07_08_github_actions.png}{Exécutions de l'intégration continue sur la page publique du dépôt, le 22 décembre 2026. Les quatre premières portent sur \code{f19e95c}.}{fig:ci}
+\subsection{Défauts trouvés et corrigés}
+La recette sous Windows avec les modèles authentiques a révélé six défauts que les tests précédents ne voyaient pas (tableau~\ref{tab:defauts}). Le premier a été reproduit sur une base TimescaleDB réelle, avant et après la correction (figure~\ref{fig:creneaux}).
+\begin{tableau}{Principaux défauts trouvés et corrigés pendant l'audit et la recette finale}{tab:defauts}
+\begin{tabularx}{\textwidth}{YYP{1.9cm}}
+\haut\h{Constat} & \h{Correction} & \h{Commit}\\\sous
+Le créneau d'une proposition close restait compté comme occupé & Seuls les dossiers en attente ou approuvés occupent un créneau & \code{1d271fd}\\
+Une proposition dépassée par un nouveau relevé restait en attente & Elle est annulée dès le relevé suivant, sans jamais modifier une décision humaine & \code{241274f}\\
+La RUL ne s'affichait pas pour un véhicule du parc, à cause d'un champ refusé par l'API & Seuls le véhicule et ses relevés sont envoyés & \code{9f81f3a}\\
+L'interface ne permettait pas de refuser une proposition & Bouton de refus avec confirmation, auteur et date conservés & \code{b6182c2}\\
+L'import du modèle s'interrompait sur un caractère que la console Windows n'acceptait pas & Sortie rendue tolérante & \code{9f81f3a}\\
+La fenêtre de l'installateur pouvait rester bloquée si Windows refusait une image & Lecture des événements maintenue après une erreur d'affichage & \code{15a892f}\\\bas
+\end{tabularx}
+\end{tableau}
+\capture{07_validation/07_05_creneaux_avant_apres.png}{Libération des créneaux : même test sur TimescaleDB, avant et après la correction. Capture du 22 décembre 2026.}{fig:creneaux}
+\subsection{Historique des campagnes}
+Chaque campagne ne vaut que pour la version testée. Les chiffres du tableau~\ref{tab:campagnes} ne doivent donc pas être additionnés~\cite{acceptation,recettewin}.
+\begin{tableau}{Historique des campagnes par version}{tab:campagnes}
+\begin{tabularx}{\textwidth}{@{}P{4.1cm}YP{3.3cm}}
+\haut\h{Version et date} & \h{Résultat} & \h{Portée}\\\sous
+Chaîne commune \code{5a0084d}, macOS, 17~déc. & 243 tests unitaires et 9 d'intégration réussis, 1 ignoré. Replay de 26 véhicules : 922 relevés, 922 scores & Avant la stabilisation\\
+Recette Windows, base \code{5a0084d}, 17~déc. & 244 tests unitaires et 7 d'intégration réussis. 46 relevés, 46 scores & Six véhicules, un passage\\
+Stabilisation \code{7bdab00}, Docker, 19~déc. & 8 services sains, 46 relevés, 46 scores. Accord entre interface, GMAO et TimescaleDB pour le véhicule 29151 & Six véhicules, tests ciblés\\
+Recette GMAO isolée, 19~déc. & 10 contrôles réussis, dont huit approbations simultanées pour un seul ordre & Base SQLite séparée\\
+RUL \code{dad70a0}, Windows, 19~déc. & 278 tests réussis, 9 désélectionnés. 8 services sains, RUL disponible & Sans la stabilisation\\
+Intégration \code{f897417}, CI, 21~déc. & 295 tests réussis, 2 ignorés, 9 désélectionnés & Sans services démarrés\\
+Installateur \code{f897417}, Windows~11, 21~déc. & 8 services, 46 relevés, 46 scores. Ordre conservé après arrêt, redémarrage et réinstallation & Paquet C1 seul, sans RUL\\
+Audit \code{1d271fd} et \code{7fab40f}, Linux, 22~déc. & 312 tests unitaires réussis, 2 ignorés, 1 en échec faute de PyTorch. 8 tests d'intégration réussis, 2 ignorés & Sans modèle C1\\\bas
+\end{tabularx}
+\end{tableau}
+\subsection{Traçabilité des exigences}
+Le tableau~\ref{tab:trace} relie chaque exigence au code qui la réalise.
+\begin{tableau}[H]{Des exigences aux preuves}{tab:trace}
+\begin{tabularx}{\textwidth}{@{}P{2.5cm}P{4.3cm}YP{1.9cm}}
+\haut\h{Exigence} & \h{Code} & \h{Preuve} & \h{État}\\\sous
+F1 Collecte & \code{ingestion/}, \code{replay.py} & Test d'intégration de l'ingestion, replay de 922 relevés & Réalisé\\
+F2 Profil sain & Sans objet & Aucune période saine dans les données & Non réalisé\\
+F3 Dérives & \code{scorer.py} & 46 scores pour 46 relevés & Partiel\\
+F4 RUL & \code{rul.py} & Validation de développement, six véhicules contrôlés dans l'application & Expérimental\\
+F5 Explication & \code{explain.py} & Contrôle d'additivité à chaque appel & Réalisé\\
+F6 Planification & \code{workflow.py}, \code{workshop.yaml} & Tests des créneaux et de la capacité & Prototype\\
+F7 Ordre & \code{workflow.py} & Recette isolée, huit approbations simultanées & Prototype\\
+F8 Interface & \code{static/}, Grafana & Tests d'interface, captures & Réalisé\\
+Droits distincts & \code{api.py} & Refus 403 testé et recetté & Vérifié\\
+Reprise & \code{scania\_deploy.py} & Tests de reprise, recettes des 21 et 22 décembre & Vérifié\\
+Intégrité & \code{scania\_deploy\_bundle.py} & Paquet invalide refusé & Vérifié\\\bas
+\end{tabularx}
+\end{tableau}
+\subsection{Révisions citées}
+\begin{tableau}[H]{Révisions citées dans le rapport}{tab:commits}
+\begin{tabularx}{\textwidth}{@{}P{3.3cm}P{1.7cm}Y}
+\haut\h{Commit} & \h{Date (déc.)} & \h{Contenu}\\\sous
+\code{da3b72b} & 8 & Infrastructure, données synthétiques, ingestion et prétraitement\\
+\code{621ee14} & 13 & Gel du modèle C1, du seuil et du protocole\\
+\code{5a0084d} & 17 & Intégration de SCANIA dans la chaîne commune\\
+\code{013a423}, \code{07d1297} & 18 & Parcours unifié, \textit{Decision Center}, refonte de l'interface\\
+\code{317bedf} & 19 & Lanceur de déploiement\\
+\code{7bdab00} & 19 & Stabilisation des transitions et du déploiement\\
+\code{dad70a0} & 19 & Finalisation du module RUL\\
+\code{7fa152e} & 19 & Réunion de la stabilisation et de la RUL\\
+\code{9a2b52b} & 19 & Branche principale\\
+\code{f897417} & 21 & Installateur Windows\\
+\code{1d271fd} & 22 & Version auditée : intégration, branche principale et correction des créneaux\\
+\code{7fab40f} & 22 & Nouvel installateur : étapes, progression réelle, état des services\\
+\code{b6182c2} & 22 & Refus dans l'interface, vue du parc, courbe du score, agenda\\
+\code{9f81f3a} & 22 & Affichage de la RUL, import du modèle sous Windows\\
+\code{241274f} & 22 & Clôture des propositions dépassées\\
+\code{f19e95c} & 22 & Version recettée sous Windows avec C1 et la RUL\\\bas
+\end{tabularx}
+\end{tableau}
+Aucun tag Git n'avait été publié à la rédaction du rapport. Les versions sont donc désignées par leur commit (tableau~\ref{tab:commits}).
+\FloatBarrier

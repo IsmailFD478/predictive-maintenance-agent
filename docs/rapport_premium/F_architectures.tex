@@ -1,0 +1,32 @@
+\annexe{Architectures détaillées}{ann:archi}{Huit schémas vectoriels tirés du dossier indépendant Architecture\_SCANIA\_PREMIUM.pdf, qui en réunit dix-sept avec leurs notes de lecture.}
+\subsection{Architecture technique}
+Les services échangent par TimescaleDB, ce qui permet d'en arrêter un sans perdre le travail des autres (figure~\ref{fig:tech}). Grafana ne lit que cette base. La GMAO simulée n'est accessible que par l'API.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{02_technique.pdf}\caption{Architecture technique, d'après \code{docker-compose.yml} et le code des services~\cite{depot}}\label{fig:tech}\end{figure}
+\clearpage
+\subsection{Processus métier}
+Chaque ligne de la figure~\ref{fig:bpmn} correspond à un intervenant. Les sorties sans ordre comptent autant que le chemin nominal : revue des données, surveillance, refus, expiration, relevé plus récent.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{07_bpmn_metier.pdf}\caption{Processus métier en notation BPMN, du relevé reçu à l'ordre simulé}\label{fig:bpmn}\end{figure}
+\clearpage
+\subsection{Séquence, de l'alerte à la décision}
+Dans la figure~\ref{fig:sequence}, le relevé le plus récent est lu dans TimescaleDB avant la transaction, puis les contrôles et l'écriture se font dans SQLite.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{09_uml_sequence.pdf}\caption{Diagramme de séquence UML. Traits pleins : appels. Tirets : réponses}\label{fig:sequence}\end{figure}
+\clearpage
+\subsection{États d'un dossier}
+Un dossier clos ne se rouvre pas (figure~\ref{fig:etats}). Une approbation répétée renvoie le même ordre.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{10_uml_etats.pdf}\caption{Diagramme d'états UML d'un dossier, d'après \code{scania/workflow.py}}\label{fig:etats}\end{figure}
+\clearpage
+\subsection{Modèle de données}
+TimescaleDB sert au suivi, SQLite fait foi pour les décisions (figure~\ref{fig:erd}). Aucune clé étrangère n'est déclarée. L'unicité de \code{draft\_id} dans les ordres est en revanche une contrainte de la base.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{11_erd.pdf}\caption{Modèle de données des deux bases, d'après \code{005\_scania.sql} et \code{scania/workflow.py}}\label{fig:erd}\end{figure}
+\clearpage
+\subsection{Decision Center}
+Toutes les flèches vers la GMAO de la figure~\ref{fig:dc} sont des lectures~\cite{registre}. Le statut est calculé en SQL : l'existence d'un ordre l'emporte sur l'état du brouillon.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{12_decision_center.pdf}\caption{Architecture du \textit{Decision Center}}\label{fig:dc}\end{figure}
+\clearpage
+\subsection{Sécurité transactionnelle}
+La figure~\ref{fig:securite} sépare la lecture préalable dans TimescaleDB des huit contrôles réalisés dans une seule transaction SQLite. Si l'un échoue, aucun ordre n'est créé. Seule l'expiration d'un créneau est alors enregistrée.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{13_securite_transactions.pdf}\caption{Contrôles et transaction avant la création d'un ordre, avec le code HTTP renvoyé en cas d'échec}\label{fig:securite}\end{figure}
+\clearpage
+\subsection{Déploiement Docker}
+Les ports de la figure~\ref{fig:docker} sont notés poste → conteneur et ne sont ouverts que sur l'adresse locale.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{14_deploiement_docker.pdf}\caption{Déploiement Docker de la version installée}\label{fig:docker}\end{figure}

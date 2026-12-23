@@ -1,61 +1,91 @@
 % Dossier d'architecture autonome. Compilation : latexmk -lualatex Architecture_SCANIA_PREMIUM.tex
 \input{preamble.tex}
-\hypersetup{pdftitle={Dossier d'architecture - SCANIA Component X}}
-\fancyfoot[L]{\sffamily\scriptsize\color{slate}Dossier d'architecture, SCANIA Component X}
-\fancyhead[L]{\sffamily\footnotesize\color{slate}\nouppercase{\leftmark}}
-\renewcommand{\thefigure}{\arabic{figure}}\counterwithout{figure}{chapter}
-\newcommand{\fiche}[5]{\clearpage\phantomsection\addcontentsline{toc}{section}{#1. #2}\markboth{#1. #2}{}%
-{\sffamily\fontsize{18}{22}\selectfont\bfseries\color{navy}\textcolor{teal}{#1}\hspace{0.6em}#2\par}\vspace{4pt}{\color{line}\hrule height 0.8pt}\vspace{8pt}
-#3\par\vspace{10pt}{\centering\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{#4}\par}\vspace{10pt}\csname notes#1\endcsname\vfill{\sffamily\footnotesize\color{slate}Source vérifiée : #5\par}}
-\newcommand{\notes}[4]{\expandafter\newcommand\csname notes#1\endcsname{{\small\renewcommand{\arraystretch}{1.25}\begin{tabularx}{\textwidth}{@{}>{\leavevmode\sffamily\footnotesize\bfseries\color{teal}}p{2.9cm}Y@{}}\arrayrulecolor{line}\hline Lecture & #2\\\hline Choix de conception & #3\\\hline Limite & #4\\\hline\end{tabularx}}}}
-\newcommand{\fichepaysage}[5]{\clearpage\begin{landscape}\thispagestyle{plain}\phantomsection\addcontentsline{toc}{section}{#1. #2}%
-{\sffamily\fontsize{16}{19}\selectfont\bfseries\color{navy}\textcolor{teal}{#1}\hspace{0.6em}#2\par}\vspace{3pt}#3\par\vspace{4pt}{\centering\includegraphics[width=\linewidth,height=\dimexpr\textheight-86pt\relax,keepaspectratio]{#4}\par}\vspace{3pt}{\sffamily\footnotesize\color{slate}Source vérifiée : #5\par}\end{landscape}}
+\geometry{top=2.2cm,bottom=1.8cm,left=1.8cm,right=1.8cm}\setlength{\headwidth}{\textwidth}
+\hypersetup{pdftitle={Dossier d'architecture - SCANIA Component X},pdfsubject={Dix-sept architectures du projet, EMSI, équipe 21}}
+\renewcommand{\piedgauche}{Équipe 21 · Dossier d'architecture, SCANIA Component X}
+\newcommand{\famille}[3]{\separation{Partie}{#1}{#2}{\renewcommand{\arraystretch}{1.5}\begin{tabular}{@{}>{\leavevmode\color{accent}}l@{\hspace{0.7cm}}l@{}}#3\end{tabular}}}
+\newcommand{\fiche}[6]{\clearpage\phantomsection\addcontentsline{toc}{subsection}{\protect\numberline{#1}#2}\markboth{#1\quad #2}{}%
+{\sffamily\fontsize{17}{20}\selectfont\bfseries\color{ink}\titrenumero{#1}\hspace{0.55em}#2\strut\par}\vspace{1pt}{\color{line}\hrule height 0.7pt}\vspace{6pt}
+#3\par\vspace{7pt}{\centering\includegraphics[width=\textwidth,height=#6\textheight,keepaspectratio]{#4}\par}\vspace{7pt}\csname notes#1\endcsname\vfill{\sffamily\scriptsize\color{mid}Source vérifiée : #5\par}}
+\newcommand{\notes}[4]{\expandafter\newcommand\csname notes#1\endcsname{{\footnotesize\renewcommand{\arraystretch}{1.2}\begin{tabularx}{\textwidth}{@{}>{\leavevmode\sffamily\footnotesize\bfseries\color{ink}}p{2.8cm}Y@{}}\haut Lecture & #2\\\sep Choix & #3\\\sep Limite & #4\\\bas\end{tabularx}}}}
 \notes{1}{Trois lignes, de gauche à droite. La sortie de chaque ligne alimente la suivante, et Grafana observe les trois.}{L'ordre naît de la décision humaine et jamais directement de la proposition.}{Les relevés sont rejoués depuis des fichiers. La GMAO et l'ordre sont simulés.}
+\notes{2}{Les services permanents entourent TimescaleDB. Seule l'API atteint la GMAO simulée.}{Les traitements échangent par la base : l'arrêt d'un service ne fait pas perdre le travail des autres.}{TimescaleDB devient un point unique : son arrêt suspend toute la chaîne.}
 \notes{3}{Le jeu réservé quitte le trajet dès la première étape. Il n'y revient qu'une fois, après le gel.}{Le découpage se fait par véhicule, avant l'audit et l'exploration, pour qu'aucune observation ne serve des deux côtés.}{170\,701 instants, soit 18,05~\%, restent sans cible connue et sont exclus.}
 \notes{4}{Le haut compare trois modèles sur cinq plis. Le milieu fige C1 puis l'évalue. Le bas le met en service.}{La règle de choix, le seuil et les métriques ont été écrits avant la lecture du jeu réservé.}{Le score n'est pas calibré : il classe les véhicules et ne donne pas une probabilité.}
 \notes{5}{Le suivi interrompu n'est pas un échec : il apporte une durée minimale, que les deux modèles exploitent.}{Le module est facultatif. Un modèle absent ou modifié rend la RUL indisponible sans arrêter l'application.}{L'erreur de Brier reste au niveau de Kaplan--Meier. Aucune durée n'est donc annoncée comme fiable.}
 \notes{6}{Chaque ligne associe un nœud, la règle appliquée et le résultat écrit dans l'état du graphe.}{Un seul chemin linéaire suffit : les cas particuliers sont portés par l'action choisie, et non par des branches.}{L'agent ne traite que les situations prévues par ses règles.}
+\notes{7}{Une ligne par intervenant, le temps de gauche à droite et de haut en bas. Les losanges sont des choix exclusifs.}{Quatre sorties se terminent sans ordre : revue des données, surveillance, refus et annulation ou expiration.}{L'atelier est représenté, mais aucun atelier réel ne reçoit les ordres.}
 \notes{8}{Trait plein : un acteur utilise la fonction. Tirets : une fonction en inclut ou en étend une autre.}{L'approbateur hérite des droits du responsable. Seules les fonctions en vert exigent son jeton.}{Les rôles reposent sur des jetons locaux, sans annuaire d'entreprise.}
 \notes{10}{Le dossier entre en attente avec un créneau réservé. Toute sortie sans approbation libère ce créneau.}{Un relevé plus récent annule la proposition, car elle décrivait un état dépassé.}{Après un refus, l'agent ne propose rien de nouveau pour le même épisode d'alerte.}
 \notes{12}{Le haut correspond à l'écran, le milieu au contrôle d'accès, le bas aux deux tables lues.}{Le statut est déduit au moment de la lecture. L'existence d'un ordre l'emporte sur l'état du brouillon.}{L'export CSV couvre la page affichée et non tout le registre.}
-\notes{13}{Le jeton d'abord, puis huit contrôles dans l'ordre, puis l'écriture. Chaque pastille donne le code HTTP renvoyé.}{Le verrou d'écriture est pris dès le début de la transaction. Deux approbations simultanées passent l'une après l'autre.}{Les échanges restent locaux et ne sont pas chiffrés.}
-\notes{15}{Les six écrans guident la personne. Les neuf étapes sont exécutées par le lanceur, qui les annonce.}{Le paquet est authentifié avant toute copie, car il contient un modèle sérialisé.}{La recette a eu lieu sur un seul poste. Une première installation dure plus de 54~s.}
+\notes{15}{Les six écrans guident la personne. Les neuf étapes sont exécutées par le lanceur, qui les annonce.}{Le contenu du paquet est comparé aux empreintes attendues avant toute copie, car il contient un modèle sérialisé.}{L'empreinte prouve l'intégrité du contenu, pas l'identité de l'expéditeur. La recette a eu lieu sur un seul poste.}
 \notes{16}{Le haut existe et a été vérifié. Le bas, en rouge, décrit ce qui manque pour refermer la boucle.}{Le chargement échoue si le nom, la version, l'empreinte, le seuil ou les colonnes diffèrent.}{Sans nouvelles réparations étiquetées, ni la dérive ni un réentraînement ne peuvent être évalués.}
-\notes{17}{La zone bleue se déclenche à chaque envoi. Les cadres blancs demandent une action humaine.}{Le second processus fabrique l'exécutable Windows et vérifie qu'il s'ouvre.}{La CI n'a ni les données SCANIA ni les modèles. Les tests concernés y sont ignorés et listés.}
+\notes{17}{Les étapes déclenchées par un envoi sont automatiques. La fusion, le déploiement et la recette demandent une action humaine.}{Le second workflow fabrique l'exécutable Windows et vérifie qu'il s'ouvre.}{La CI n'a ni les données SCANIA ni les modèles. Les tests concernés y sont ignorés et listés.}
+\titlecontents{section}[0em]{\vspace{9pt}\sffamily\small\bfseries\color{ink}}{}{}{}
+\titlecontents{subsection}[2.2em]{\vspace{1pt}\sffamily\footnotesize\color{body}}{\contentslabel{2.2em}}{}{\titlerule*[0.55pc]{\color{line}.}\contentspage}
 \begin{document}
 \begin{titlepage}\newgeometry{margin=0cm}\thispagestyle{empty}\setlength{\parskip}{0pt}\linespread{1}\selectfont
 \begin{tikzpicture}[remember picture,overlay,every node/.style={font=\sffamily,inner sep=0pt}]
-\coordinate (O) at (current page.north west);
-\node[anchor=north west] at ([xshift=2.3cm,yshift=-1.9cm]O) {\includegraphics[width=6.6cm]{logo_emsi.png}};
-\node[anchor=north east,align=right,text=slate] at ([xshift=-2.3cm,yshift=-2.15cm]current page.north east) {\fontsize{9.5}{14}\selectfont Année universitaire 2026--2027\\\fontsize{9.5}{14}\selectfont Équipe 21, sujet 21};
-\draw[line,line width=0.6pt] ([xshift=2.3cm,yshift=-4.9cm]O)--([xshift=-2.3cm,yshift=-4.9cm]current page.north east);
-\node[anchor=north west,text=teal] at ([xshift=2.3cm,yshift=-6.0cm]O) {\fontsize{10.5}{13}\selectfont\bfseries DOSSIER D'ARCHITECTURE};
-\node[anchor=north west,text=navy,align=left] at ([xshift=2.2cm,yshift=-7.0cm]O) {\fontsize{34}{40}\selectfont\bfseries Agent de\\\fontsize{34}{40}\selectfont\bfseries maintenance prédictive};
-\node[anchor=north west,text=indus] at ([xshift=2.3cm,yshift=-10.4cm]O) {\fontsize{20}{24}\selectfont SCANIA Component X};
-\fill[accent] ([xshift=2.3cm,yshift=-11.6cm]O) rectangle ++(1.9cm,-0.1cm);
-\node[anchor=north west,draw=line,line width=0.6pt,inner sep=8pt] at ([xshift=2.3cm,yshift=-12.6cm]O) {\includegraphics[width=15.7cm]{01_fonctionnelle.pdf}};
-\node[anchor=north west,text=navy] at ([xshift=2.3cm,yshift=-25.1cm]O) {\fontsize{12}{15}\selectfont\bfseries Hind HILAL\hspace{1.6em}Asmaa EL RHERARI\hspace{1.6em}Ismail FAIDA};
-\node[anchor=north west,text=slate] at ([xshift=2.3cm,yshift=-26.0cm]O) {\fontsize{9.5}{13}\selectfont Encadrant : A. Larhlimi. École Marocaine des Sciences de l'Ingénieur, 26 décembre 2026.};
+\coordinate (O) at (current page.north west);\coordinate (E) at (current page.north east);
+\node[anchor=north west] at ([xshift=2.15cm,yshift=-1.7cm]O) {\includegraphics[width=6.4cm]{logo_emsi.png}};
+\node[anchor=north east,align=right,text=body] at ([xshift=-2.15cm,yshift=-1.9cm]E) {\fontsize{9.5}{14}\selectfont Année universitaire 2026--2027\\\fontsize{9.5}{14}\selectfont Équipe 21 · Sujet 21};
+\draw[line,line width=0.6pt] ([xshift=2.15cm,yshift=-4.3cm]O)--([xshift=-2.15cm,yshift=-4.3cm]E);
+\node[anchor=north west,text=ink] at ([xshift=2.05cm,yshift=-5.0cm]O) {\fontsize{34}{40}\selectfont\bfseries Dossier d'architecture};
+\fill[accent] ([xshift=2.15cm,yshift=-6.85cm]O) rectangle ++(1.5cm,-0.09cm);
+\node[anchor=north west,text=body] at ([xshift=2.15cm,yshift=-7.25cm]O) {\fontsize{14}{18}\selectfont Agent de maintenance prédictive, SCANIA Component X};
+\node[anchor=north west] at ([xshift=2.15cm,yshift=-8.7cm]O) {\includegraphics[height=16.2cm]{00_couverture.pdf}};
+\draw[line,line width=0.6pt] ([xshift=2.15cm,yshift=-25.7cm]O)--([xshift=-2.15cm,yshift=-25.7cm]E);
+\node[anchor=north west,text=ink] at ([xshift=2.15cm,yshift=-26.15cm]O) {\fontsize{12}{15}\selectfont\bfseries Hind HILAL\hspace{1.8em}Asmaa EL RHERARI\hspace{1.8em}Ismail FAIDA};
+\node[anchor=north west,text=body] at ([xshift=2.15cm,yshift=-27.0cm]O) {\fontsize{9.5}{13}\selectfont Encadrant : A. Larhlimi · École Marocaine des Sciences de l'Ingénieur · 26 décembre 2026};
 \end{tikzpicture}\end{titlepage}\restoregeometry\setcounter{page}{2}
-{\setlength{\parskip}{0pt}\setlength{\cftsecindent}{0pt}\tableofcontents}
-\section*{Lire ce dossier}
-Les dix-sept schémas décrivent la version recettée le 22 décembre 2026, au commit \code{f19e95c}. Ils ont été établis à partir du code, de Docker Compose et du schéma SQL. Chacun répond à une seule question. Le bleu signale les données, le turquoise ce qui agit ou décide, le gris les tâches ponctuelles, et le rouge un refus ou une partie absente. Les sources modifiables sont livrées aux formats \code{.drawio}, \code{.bpmn}, \code{.puml} et \code{.svg}.
+\markboth{Sommaire}{}
+{\sffamily\fontsize{17}{20}\selectfont\bfseries\color{ink}Sommaire\strut\par}\vspace{1pt}{\color{line}\hrule height 0.7pt}\vspace{4pt}
+{\setlength{\parskip}{0pt}\makeatletter\@starttoc{toc}\makeatother}
+\vspace{16pt}
+{\sffamily\fontsize{11.8}{14}\selectfont\bfseries\color{ink}Lire ce dossier\par}\vspace{3pt}
+Les dix-sept schémas décrivent la version recettée le 22 décembre 2026, au commit \code{f19e95c}. Ils ont été établis à partir du code, de Docker Compose et du schéma SQL. Chacun répond à une seule question.
 
-\fiche{1}{Architecture fonctionnelle}{Le système observe, comprend, puis prépare une décision. Seule une personne peut transformer la proposition en ordre.}{01_fonctionnelle.pdf}{parcours complet, \code{scania/}}
-\fichepaysage{2}{Architecture technique}{Les services échangent par TimescaleDB, ce qui permet d'en arrêter un sans perdre le travail des autres.}{02_technique.pdf}{\code{docker-compose.yml}, code des services}
-\fiche{3}{Pipeline de données}{Les fichiers sources restent intacts. Les véhicules réservés sont écartés avant toute analyse.}{03_pipeline_donnees.pdf}{\code{scania/data.py}, \code{docs/SCANIA\_QUALITE\_DONNEES.md}}
-\fiche{4}{Pipeline du modèle C1}{Le développement choisit, le gel fige, le jeu réservé mesure une seule fois. Aucune information ne revient vers le modèle.}{04_pipeline_c1.pdf}{\code{docs/SCANIA\_BILAN.md}, \code{reports/scania-final-evaluation.json}}
-\fiche{5}{Pipeline expérimental de la RUL}{L'étude de survie traite la censure, mais ne réduit pas l'erreur de la référence. Elle reste donc informative.}{05_pipeline_rul.pdf}{\code{scania/rul\_train.py}, \code{scania/rul.py}}
-\fiche{6}{Agent LangGraph}{Cinq étapes fixes, sans hasard ni service extérieur. L'approbation est volontairement hors du graphe.}{06_agent_langgraph.pdf}{\code{scania/workflow.py}}
-\fichepaysage{7}{Processus métier BPMN}{Chaque ligne correspond à un intervenant. La GMAO et l'atelier sont simulés.}{07_bpmn_metier.pdf}{\code{scania/workflow.py}, \code{scania/api.py}}
-\fiche{8}{Cas d'utilisation UML}{Les fonctions en vert exigent le jeton personnel de l'approbateur.}{08_uml_cas_utilisation.pdf}{routes et droits de \code{scania/api.py}}
-\fiche{9}{Séquence UML}{De l'alerte repérée par l'agent à la relecture de la décision.}{09_uml_sequence.pdf}{\code{scania/api.py}, service agent, \code{static/}}
-\fiche{10}{États d'un dossier UML}{Un dossier clos ne se rouvre pas. Une approbation répétée renvoie le même ordre.}{10_uml_etats.pdf}{\code{scania/workflow.py}}
-\fichepaysage{11}{Modèle de données}{Deux bases : l'une sert au suivi, l'autre conserve la décision qui fait foi. Aucune clé étrangère n'est déclarée.}{11_erd.pdf}{\code{005\_scania.sql}, \code{scania/workflow.py}}
-\fiche{12}{Decision Center}{Le registre lit la GMAO simulée sans la modifier. Le statut est calculé en SQL.}{12_decision_center.pdf}{\code{scania/decision\_center.py}}
-\fiche{13}{Sécurité et intégrité transactionnelle}{Huit contrôles et l'écriture de l'ordre partagent une seule transaction.}{13_securite_transactions.pdf}{\code{scania/api.py}, \code{scania/workflow.py}}
-\fichepaysage{14}{Déploiement Docker}{Huit services permanents et deux tâches ponctuelles sur le réseau par défaut du projet Compose.}{14_deploiement_docker.pdf}{\code{docker-compose.yml}, \code{scripts/scania\_deploy.py}}
-\fiche{15}{Installateur Windows}{L'installateur s'appuie sur le lanceur et affiche les étapes que celui-ci annonce.}{15_installateur_windows.pdf}{\code{scripts/scania\_installer.py}, \code{scripts/scania\_deploy.py}}
-\fiche{16}{MLOps et surveillance}{Un score remonte à son modèle, à son code et à ses données. Les maillons en rouge n'existent pas.}{16_mlops_monitoring.pdf}{\code{dvc.yaml}, \code{uv.lock}, registre MLflow}
-\fiche{17}{Intégration continue et livraison}{Seule la zone bleue est automatique. La fusion, le déploiement et la recette sont faits à la main.}{17_ci_cd.pdf}{\code{.github/workflows/}}
+\begin{tabularx}{\textwidth}{@{}P{3.6cm}Y@{}}\haut
+\h{Fond blanc, filet fin} & Composant, étape ou donnée courante\\
+\h{Fond anthracite ou marine} & Élément central du schéma\\
+\h{Sarcelle} & Action validée ou décision d'une personne\\
+\h{Rouge} & Refus, seuil, frontière ou partie absente\\
+\h{Trait plein, tirets} & Échange permanent ; lecture, tâche ponctuelle ou relation logique\\\bas\end{tabularx}
+
+Les logos sont ceux des technologies réellement utilisées. Les sources modifiables sont livrées aux formats \code{.drawio}, \code{.bpmn}, \code{.puml} et \code{.svg}.
+
+\phantomsection\addcontentsline{toc}{section}{Vue d'ensemble}
+\famille{I}{Vue d'ensemble}{1 & Architecture fonctionnelle\\2 & Architecture technique\\}
+\fiche{1}{Architecture fonctionnelle}{Le système observe, comprend, puis prépare une décision. Seule une personne peut transformer la proposition en ordre.}{01_fonctionnelle.pdf}{parcours complet, \code{scania/}}{0.785}
+\fiche{2}{Architecture technique}{Les services échangent par TimescaleDB, ce qui permet d'en arrêter un sans perdre le travail des autres.}{02_technique.pdf}{\code{docker-compose.yml}, code des services}{0.785}
+
+\phantomsection\addcontentsline{toc}{section}{Données et modèles}
+\famille{II}{Données et modèles}{3 & Pipeline de données\\4 & Pipeline du modèle C1\\5 & Pipeline expérimental de la RUL\\}
+\fiche{3}{Pipeline de données}{Les fichiers sources restent intacts. Les véhicules réservés sont écartés avant toute analyse.}{03_pipeline_donnees.pdf}{\code{scania/data.py}, \code{docs/SCANIA\_QUALITE\_DONNEES.md}}{0.785}
+\fiche{4}{Pipeline du modèle C1}{Le développement choisit, le gel fige, le jeu réservé mesure une seule fois. Aucune information ne revient vers le modèle.}{04_pipeline_c1.pdf}{\code{docs/SCANIA\_BILAN.md}, \code{reports/scania-final-evaluation.json}}{0.785}
+\fiche{5}{Pipeline expérimental de la RUL}{L'étude de survie traite la censure, mais ne réduit pas l'erreur de la référence. Elle reste donc informative.}{05_pipeline_rul.pdf}{\code{scania/rul\_train.py}, \code{scania/rul.py}}{0.785}
+
+\phantomsection\addcontentsline{toc}{section}{Agent et processus}
+\famille{III}{Agent et processus}{6 & Agent LangGraph\\7 & Processus métier BPMN\\}
+\fiche{6}{Agent LangGraph}{Cinq étapes fixes, sans hasard ni service extérieur. L'approbation est volontairement hors du graphe.}{06_agent_langgraph.pdf}{\code{scania/workflow.py}}{0.785}
+\fiche{7}{Processus métier BPMN}{Chaque couloir correspond à un intervenant. La GMAO et l'atelier sont simulés.}{07_bpmn_metier.pdf}{\code{scania/workflow.py}, \code{scania/api.py}}{0.785}
+
+\phantomsection\addcontentsline{toc}{section}{Modélisation UML et données}
+\famille{IV}{Modélisation UML et données}{8 & Cas d'utilisation UML\\9 & Séquence UML\\10 & États d'un dossier UML\\11 & Modèle de données\\}
+\fiche{8}{Cas d'utilisation UML}{Les fonctions en vert exigent le jeton personnel de l'approbateur.}{08_uml_cas_utilisation.pdf}{routes et droits de \code{scania/api.py}}{0.785}
+\fiche{9}{Séquence UML}{De l'alerte repérée par l'agent à la relecture de la décision. Le dernier relevé est lu dans TimescaleDB avant la transaction SQLite.}{09_uml_sequence.pdf}{\code{scania/api.py}, service agent, \code{static/}}{0.858}
+\fiche{10}{États d'un dossier UML}{Un dossier clos ne se rouvre pas. Une approbation répétée renvoie le même ordre.}{10_uml_etats.pdf}{\code{scania/workflow.py}}{0.785}
+\fiche{11}{Modèle de données}{Deux bases : l'une sert au suivi, l'autre conserve la décision qui fait foi. Aucune clé étrangère n'est déclarée.}{11_erd.pdf}{\code{005\_scania.sql}, \code{scania/workflow.py}}{0.858}
+
+\phantomsection\addcontentsline{toc}{section}{Décision et sécurité}
+\famille{V}{Décision et sécurité}{12 & Decision Center\\13 & Sécurité et intégrité transactionnelle\\}
+\fiche{12}{Decision Center}{Le registre lit la GMAO simulée sans la modifier. Le statut est calculé en SQL.}{12_decision_center.pdf}{\code{scania/decision\_center.py}}{0.785}
+\fiche{13}{Sécurité et intégrité transactionnelle}{La lecture de TimescaleDB précède la transaction. Huit contrôles et l'écriture de l'ordre partagent ensuite une seule transaction SQLite.}{13_securite_transactions.pdf}{\code{scania/api.py}, \code{scania/workflow.py}}{0.858}
+
+\phantomsection\addcontentsline{toc}{section}{Exploitation}
+\famille{VI}{Exploitation}{14 & Déploiement Docker\\15 & Installateur Windows\\16 & MLOps et surveillance\\17 & Intégration continue et livraison\\}
+\fiche{14}{Déploiement Docker}{Huit services permanents et deux tâches ponctuelles sur le réseau par défaut du projet Compose.}{14_deploiement_docker.pdf}{\code{docker-compose.yml}, \code{scripts/scania\_deploy.py}}{0.858}
+\fiche{15}{Installateur Windows}{L'installateur s'appuie sur le lanceur et affiche les étapes que celui-ci annonce.}{15_installateur_windows.pdf}{\code{scripts/scania\_installer.py}, \code{scripts/scania\_deploy.py}}{0.785}
+\fiche{16}{MLOps et surveillance}{Un score remonte à son modèle, à son code et à ses données. Les maillons en rouge n'existent pas.}{16_mlops_monitoring.pdf}{\code{dvc.yaml}, \code{uv.lock}, registre MLflow}{0.785}
+\fiche{17}{Intégration continue et livraison}{Les contrôles sont automatiques. La fusion, le déploiement et la recette sont faits à la main.}{17_ci_cd.pdf}{\code{.github/workflows/}}{0.785}
 \end{document}

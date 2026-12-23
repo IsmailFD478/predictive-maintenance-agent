@@ -1,0 +1,43 @@
+\annexe{Captures d'écran}{ann:captures}{Écrans réels du système installé sous Windows, avec les modèles authentiques. Une pile isolée a servi aux scénarios qui écrivent des décisions.}
+\subsection{Parcours de l'utilisateur}
+La figure~\ref{fig:ui} montre le parc, la figure~\ref{fig:vehicule} l'historique d'un véhicule et la figure~\ref{fig:surveillance} un cas sous le seuil.
+\capture[0.9\textwidth]{01_interface/01_02_vue_flotte.png}{Vue du parc : un véhicule sur six dépasse le seuil. Installation Windows, 22 décembre 2026}{fig:ui}
+\capture[0.9\textwidth]{01_interface/01_03_vehicule_29151.png}{Score du véhicule 29151 sur douze relevés, seuil franchi lors des deux derniers. Pile isolée}{fig:vehicule}
+\capture[0.84\textwidth]{01_interface/01_05_analyse_2745_surveillance.png}{Véhicule 2745 : score sous le seuil, surveillance sans créneau ni ordre. Pile isolée}{fig:surveillance}
+
+\subsection{Proposition et décision}
+Un dossier est proposé (figure~\ref{fig:proposition}), puis refusé (figure~\ref{fig:refusprop}) ou transformé en ordre (figure~\ref{fig:ordre}). La figure~\ref{fig:droit} montre un droit refusé.
+\capture[0.86\textwidth]{04_decision_center/04_02_proposition.png}{Proposition en attente. Le créneau est celui du dossier déjà ouvert pour ce relevé, renvoyé au lieu d'un doublon. Pile isolée}{fig:proposition}
+\capture[0.86\textwidth]{04_decision_center/04_03_droit_refuse.png}{Proposition tentée avec un jeton d'approbateur : réponse 403, aucun dossier enregistré. Pile isolée}{fig:droit}
+\capture[0.86\textwidth]{04_decision_center/04_04_confirmation_refus.png}{Refus d'une proposition, avant confirmation. L'état \enquote{Erreur} vient de l'essai précédent avec le jeton de l'agent, refusé comme prévu. Pile isolée}{fig:refusprop}
+\capture[0.86\textwidth]{04_decision_center/04_05_ordre_cree.png}{Ordre simulé créé après approbation. L'identifiant commence par \code{MOCK-}, car la GMAO est simulée. Pile isolée}{fig:ordre}
+
+\subsection{Decision Center}
+Le registre (figure~\ref{fig:dcui}) réunit compteurs, calendrier et historique. La fiche (figure~\ref{fig:fiche}) a été relue après une réinstallation complète : la décision a survécu à l'opération.
+\capture[0.77\textwidth]{04_decision_center/04_06_registre_agenda.png}{Registre des décisions et calendrier de l'atelier, après un refus et une approbation. Pile isolée}{fig:dcui}
+\capture[0.86\textwidth]{04_decision_center/04_07_detail_ordre_21dec.png}{Fiche de l'ordre approuvé le 21 décembre, relue après la réinstallation du 22 décembre}{fig:fiche}
+
+\subsection{Supervision et registre du modèle}
+La figure~\ref{fig:grafana} montre le tableau Grafana, généré par un script versionné. La figure~\ref{fig:mlflow} montre C1 dans le registre MLflow.
+\capture[0.92\textwidth]{05_monitoring/05_03_grafana_parc.png}{Tableau Grafana du parc de démonstration, installation Windows, 22 décembre 2026}{fig:grafana}
+\capture[0.92\textwidth]{05_monitoring/05_04_mlflow_c1.png}{Modèle C1 dans le registre MLflow : copie vérifiée du modèle gelé, sans réentraînement}{fig:mlflow}
+
+\subsection{Installateur Windows}
+Ces écrans suivent une installation du 22 décembre 2026 sous Windows~11. L'assistant s'ouvre sur le choix du dossier (figure~\ref{fig:accueil}), contrôle le poste (figure~\ref{fig:prerequis}), refuse une archive étrangère (figure~\ref{fig:refus}) et reconnaît le paquet attendu (figure~\ref{fig:paquet}). Il annonce ensuite neuf étapes (figure~\ref{fig:instreussie}), l'état des huit services (figure~\ref{fig:instservices}) et la fin de l'installation (figure~\ref{fig:instfin}). L'arrêt faute de mémoire (figure~\ref{fig:insterreur}) vient d'un essai antérieur du même jour.
+\capture[0.95\textwidth]{06_deployment/06_10_windows_accueil.png}{Installateur : accueil et choix du dossier du projet}{fig:accueil}
+\capture[0.95\textwidth]{06_deployment/06_11_windows_prerequis.png}{Installateur : prérequis contrôlés avant de continuer}{fig:prerequis}
+\capture[0.95\textwidth]{06_deployment/06_12_windows_paquet_refuse.png}{Installateur : archive étrangère refusée avant toute copie}{fig:refus}
+\capture[0.95\textwidth]{06_deployment/06_13_windows_paquet_c1_rul.png}{Installateur : contenu du paquet C1 et RUL conforme aux empreintes attendues}{fig:paquet}
+\capture[0.95\textwidth]{06_deployment/06_15_windows_installation_reussie.png}{Installateur : neuf étapes réussies, annoncées par le lanceur}{fig:instreussie}
+\capture[0.95\textwidth]{06_deployment/06_16_windows_huit_services.png}{Installateur : huit services opérationnels, état lu dans Docker}{fig:instservices}
+\capture[0.95\textwidth]{06_deployment/06_17_windows_termine.png}{Installateur : fin de l'installation, comptages lus dans la base}{fig:instfin}
+\capture[0.95\textwidth]{06_deployment/06_18_windows_memoire_insuffisante.png}{Installateur : arrêt réel et expliqué, faute de mémoire libre}{fig:insterreur}
+
+\subsection{Autres écrans}
+L'API refuse de démarrer sans modèle (figure~\ref{fig:sansmodele}). La figure~\ref{fig:mobile} montre l'affichage sur téléphone, et la figure~\ref{fig:swagger} la documentation générée par l'API.
+\capture[0.86\textwidth]{06_deployment/06_05_api_refus_sans_modele.png}{Démarrage de l'API refusé sans modèle. Audit du 22 décembre 2026, commit \code{1d271fd}}{fig:sansmodele}
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.33\textwidth}\centering\vspace{0pt}\cadre{0.94\linewidth}{01_interface/01_06_mobile_analyse.png}\captionof{figure}{Analyse sur un écran de 390 pixels de large. Pile isolée}\label{fig:mobile}\end{minipage}\hfill
+\begin{minipage}[t]{0.63\textwidth}\centering\vspace{0pt}\cadre{0.97\linewidth}{05_monitoring/05_05_swagger.png}\captionof{figure}{Documentation interactive de l'API (\code{/docs})}\label{fig:swagger}\end{minipage}
+\end{figure}
+\FloatBarrier

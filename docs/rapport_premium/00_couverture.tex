@@ -1,0 +1,40 @@
+\begin{titlepage}
+\newgeometry{margin=0cm}\thispagestyle{empty}\setlength{\parskip}{0pt}\linespread{1}\selectfont
+\begin{tikzpicture}[remember picture,overlay,every node/.style={font=\sffamily,inner sep=0pt}]
+\coordinate (O) at (current page.north west);\coordinate (E) at (current page.north east);
+\node[anchor=north west] at ([xshift=2.15cm,yshift=-1.7cm]O) {\includegraphics[width=6.4cm]{logo_emsi.png}};
+\node[anchor=north east,align=right,text=body] at ([xshift=-2.15cm,yshift=-1.9cm]E) {\fontsize{9.5}{14}\selectfont Année universitaire 2026--2027\\\fontsize{9.5}{14}\selectfont Équipe 21 · Sujet 21};
+\draw[line,line width=0.6pt] ([xshift=2.15cm,yshift=-4.5cm]O)--([xshift=-2.15cm,yshift=-4.5cm]E);
+\node[anchor=north west,text=body] at ([xshift=2.15cm,yshift=-5.35cm]O) {\fontsize{11}{14}\selectfont Rapport final du projet de fin de module};
+\node[anchor=north west,text=ink,align=left] at ([xshift=2.05cm,yshift=-6.35cm]O) {\fontsize{35}{41}\selectfont\bfseries Agent de\\\fontsize{35}{41}\selectfont\bfseries maintenance prédictive};
+\fill[accent] ([xshift=2.15cm,yshift=-9.75cm]O) rectangle ++(1.5cm,-0.09cm);
+\node[anchor=north west,text=body] at ([xshift=2.15cm,yshift=-10.2cm]O) {\fontsize{17}{21}\selectfont Données réelles SCANIA Component X};
+% Scores C1 réels du véhicule 29151 (figures/couverture.json)
+\begin{scope}[shift={([xshift=2.15cm,yshift=-17.6cm]O)},x=0.2057cm,y=5.0cm]
+\fill[mist] plot[line join=round] coordinates {(4.8,0.002)(9.4,0.002)(24.8,0.007)(25,0.015)(27.2,0.035)(27.4,0.071)(31.6,0.238)(34.4,0.257)(36,0.300)(48.8,0.616)(64.8,0.751)(69.8,0.791)}--(69.8,0)--(4.8,0)--cycle;
+\draw[line,line width=0.6pt] (0,0)--(81.2,0);
+\draw[draw=accent,line width=0.7pt,dash pattern=on 4pt off 3pt] (0,0.657)--(81.2,0.657);
+\node[text=accent,anchor=south west] at (0,0.675) {\fontsize{8.5}{10}\selectfont seuil figé 0,657};
+\draw[ink,line width=1.4pt,line join=round] (4.8,0.002)--(9.4,0.002)--(24.8,0.007)--(25,0.015)--(27.2,0.035)--(27.4,0.071)--(31.6,0.238)--(34.4,0.257)--(36,0.300)--(48.8,0.616)--(64.8,0.751)--(69.8,0.791);
+\foreach \x/\y in {4.8/0.002,9.4/0.002,24.8/0.007,25/0.015,27.2/0.035,27.4/0.071,31.6/0.238,34.4/0.257,36/0.300,48.8/0.616} \filldraw[fill=white,draw=ink,line width=1pt] (\x,\y) circle[radius=2.2pt];
+\foreach \x/\y in {64.8/0.751,69.8/0.791} \filldraw[fill=accent,draw=white,line width=1pt] (\x,\y) circle[radius=3.1pt];
+\node[text=ink,anchor=west] at (71.6,0.80) {\fontsize{12}{14}\selectfont\bfseries 0,791};
+\node[text=body,anchor=north west] at (0,-0.035) {\fontsize{8.5}{11}\selectfont Score C1 du véhicule 29151 au fil de ses douze relevés réels, pas de temps anonymisés. Score non calibré.};
+\end{scope}
+\node[anchor=north west,text=ink] at ([xshift=2.15cm,yshift=-19.35cm]O) {\fontsize{9.8}{14}\selectfont\renewcommand{\arraystretch}{1.5}%
+ \begin{tabular}{@{}p{5.0cm}p{11.25cm}@{}}\arrayrulecolor{ink}\hline
+ \bfseries Membre & \bfseries Rôle principal\\\arrayrulecolor{line}\hline
+ \bfseries Hind HILAL & Interface, Decision Center, sécurité des décisions, déploiement et intégration\\\hline
+ \bfseries Asmaa EL RHERARI & Données, modèles et évaluation scientifique\\\hline
+ \bfseries Ismail FAIDA & Infrastructure, ingestion et chaîne commune\\\arrayrulecolor{ink}\hline\arrayrulecolor{line}\end{tabular}};
+\node[anchor=north west,text=ink] at ([xshift=2.15cm,yshift=-23.35cm]O) {\fontsize{9.2}{12.5}\selectfont\renewcommand{\arraystretch}{1.18}%
+ \begin{tabular}{@{}>{\color{mid}}l@{\hspace{0.7cm}}l@{}}
+ Établissement & École Marocaine des Sciences de l'Ingénieur, Intelligence artificielle et Data Science\\
+ Module & Développement et déploiement d'applications intelligentes\\
+ Encadrant & A. Larhlimi\\
+ Remise & 26 décembre 2026\\
+ Dépôt GitHub & \href{https://github.com/IsmailFD478/predictive-maintenance-agent}{github.com/IsmailFD478/predictive-maintenance-agent}\\
+ Version rendue & \ifdefempty{\TagVersion}{commit \CommitRecette{} pour le logiciel, demande de fusion nº 14}{\TagVersion{} (commit \CommitRecette)}
+ \end{tabular}};
+\end{tikzpicture}
+\end{titlepage}\restoregeometry\setcounter{page}{1}

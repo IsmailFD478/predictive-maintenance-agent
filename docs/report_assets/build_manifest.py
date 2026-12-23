@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path("screenshots")
-TEX = "".join(p.read_text(encoding="utf-8") for p in Path("../rapport_premium").glob("[01]*.tex"))
+TEX = "".join(p.read_text(encoding="utf-8") for p in Path("../rapport_premium").glob("*.tex"))
 AUDIT, FINAL = "1d271fd", "f19e95c"
 APP = "Application installée sous Windows 11, modèles authentiques"
 ISO = "Pile Docker isolée, Windows 11, modèle authentique"
@@ -53,7 +53,7 @@ SHOTS = {
     "06_10": ("Installateur, accueil", WIN, "Dossier du projet choisi", "OK", FINAL),
     "06_11": ("Installateur, prérequis", WIN, "Contrôles réussis", "OK", FINAL),
     "06_12": ("Installateur, archive étrangère", WIN, "Refus avant écriture", "OK", FINAL),
-    "06_13": ("Installateur, paquet C1 et RUL", WIN, "Paquet authentifié", "OK", FINAL),
+    "06_13": ("Installateur, paquet C1 et RUL", WIN, "Contenu conforme aux empreintes attendues", "OK", FINAL),
     "06_14": ("Installateur, progression", WIN, "Étapes annoncées par le lanceur", "OK", FINAL),
     "06_15": ("Installateur, installation réussie", WIN, "9 étapes sur 9", "OK", FINAL),
     "06_16": ("Installateur, services", WIN, "8 services opérationnels", "OK", FINAL),
@@ -84,7 +84,7 @@ WANTED = [
     "Pagination et export CSV",
     "Décisions après redémarrage",
     "Installateur exécuté sous Windows",
-    "Paquet authentique validé",
+    "Contenu du paquet vérifié",
     "Installation réussie",
     "Huit services opérationnels",
     "Grafana actualisé",

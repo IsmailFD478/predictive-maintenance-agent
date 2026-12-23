@@ -14,35 +14,38 @@ from PIL import ImageFont
 
 HERE = Path(__file__).resolve().parent
 FONTS = HERE.parent / "fonts"
-NAVY, BLUE, TEAL, MIST, RED = "#102A43", "#2563A6", "#0F766E", "#F1F5F9", "#C8102E"
-LINE, SLATE = "#B8C4D2", "#475569"
+INK, BODY, NAVY, TEAL, RED = "#17212B", "#374151", "#041E42", "#0F766E", "#C8102E"
+MIST, LINE, MID = "#F3F4F6", "#C9CDD3", "#6B7280"
+SLATE = BODY
 KINDS = {  # fond, contour, titre, texte
-    "card": ("#FFFFFF", LINE, NAVY, SLATE),
-    "navy": (NAVY, NAVY, "#FFFFFF", "#D5DEE8"),
-    "blue": ("#E8F0F9", BLUE, NAVY, SLATE),
-    "solidblue": (BLUE, BLUE, "#FFFFFF", "#E3EDF8"),
-    "teal": ("#E3F2F0", TEAL, NAVY, SLATE),
-    "solidteal": (TEAL, TEAL, "#FFFFFF", "#DDF0EE"),
-    "grey": (MIST, LINE, NAVY, SLATE),
-    "node": ("#FFFFFF", SLATE, NAVY, SLATE),
-    "red": ("#FCECEE", RED, "#8E0C21", SLATE),
+    "card": ("#FFFFFF", "#8A919C", INK, BODY),
+    "grey": (MIST, LINE, INK, BODY),
+    "core": (NAVY, NAVY, "#FFFFFF", "#E5E7EB"),
+    "key": ("#FFFFFF", NAVY, INK, BODY),
+    "ok": ("#EEF5F4", TEAL, INK, BODY),
+    "okfill": (TEAL, TEAL, "#FFFFFF", "#E6F2F0"),
+    "red": ("#FFFFFF", RED, INK, BODY),
+    "node": ("#FFFFFF", INK, INK, BODY),
+    "bare": ("none", "none", INK, BODY),
 }
 EDGES = {  # couleur, tirets, largeur
-    "data": (BLUE, "", 1.8),
-    "api": (TEAL, "", 1.8),
-    "once": (SLATE, "6 4", 1.5),
-    "human": (NAVY, "", 2.4),
+    "data": (BODY, "", 1.5),
+    "api": (TEAL, "", 1.7),
+    "once": (MID, "6 4", 1.4),
+    "human": (INK, "", 2.0),
     "stop": (RED, "", 1.6),
-    "plain": (SLATE, "", 1.5),
-    "dep": (SLATE, "6 4", 1.4),
+    "plain": (MID, "", 1.4),
+    "dep": (BODY, "6 4", 1.3),
 }
-FILES = {400: "Inter-Regular.otf", 500: "Inter-Medium.otf", 600: "Inter-SemiBold.otf"}
+FILES = {400: "IBMPlexSans-Regular.otf", 500: "IBMPlexSans-Medium.otf", 600: "IBMPlexSans-SemiBold.otf"}
+ITALIC = "IBMPlexSans-Italic.otf"
+MONO = {400: "IBMPlexMono-Regular.otf", 600: "IBMPlexMono-SemiBold.otf"}
 
 
 @cache
 def font(size, weight, mono=False):
     return ImageFont.truetype(
-        str(FONTS / ("JetBrainsMono-Regular.ttf" if mono else FILES[weight])), int(size * 10)
+        str(FONTS / (MONO[600 if weight >= 600 else 400] if mono else FILES[weight])), int(size * 10)
     )
 
 
@@ -94,7 +97,7 @@ class Diagram:
         return key
 
     def _t(self, x, y, text, size, weight, color, anchor="middle", mono=False, italic=False):
-        fam = "JBM" if mono else "Inter"
+        fam = "PlexMono" if mono else "Plex"
         extra = ' font-style="italic"' if italic else ""
         return f'<text x="{x:.1f}" y="{y:.1f}" font-family="{fam}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}"{extra}>{escape(text)}</text>'
 
@@ -103,7 +106,7 @@ class Diagram:
         x,
         y,
         s,
-        size=14,
+        size=14.5,
         weight=400,
         color=SLATE,
         anchor="start",
@@ -127,7 +130,7 @@ class Diagram:
             y - size,
             tw + 4,
             len(lines) * size * 1.28 + 4,
-            f"text;html=1;align={align};verticalAlign=top;spacing=0;fontFamily={'JetBrains Mono' if mono else 'Inter'};fontSize={size};fontColor={color};fontStyle={1 if weight >= 600 else 0};",
+            f"text;html=1;align={align};verticalAlign=top;spacing=0;fontFamily={'IBM Plex Mono' if mono else 'IBM Plex Sans'};fontSize={size};fontColor={color};fontStyle={1 if weight >= 600 else 0};",
         )
         return (x0, y - size, tw, len(lines) * size * 1.28)
 
@@ -141,10 +144,11 @@ class Diagram:
         fill=MIST,
         stroke=LINE,
         dash=False,
-        color=NAVY,
+        color=INK,
         icon=None,
-        r=10,
+        r=3,
         size=15,
+        isz=24,
     ):
         d = ' stroke-dasharray="7 5"' if dash else ""
         self.back.append(
@@ -161,12 +165,14 @@ class Diagram:
         if title:
             dx = 12
             if icon:
-                self.icon(icon, x + 11, y + 7, 21)
-                dx = 40
-            self.text(x + dx, y + 23, title, size, 600, color)
+                self.icon(icon, x + 12, y + 8, isz)
+                dx = 20 + isz
+            self.text(x + dx, y + (8 + isz / 2 + 5 if icon else 24), title, size, 600, color)
 
-    def icon(self, name, x, y, size):
+    def icon(self, name, x, y, size, color=None):
         side, body = icon_paths(name)
+        if color:
+            body = body.replace("#17212B", color)
         self.front.append(
             f'<g transform="translate({x:.1f} {y:.1f}) scale({size / side:.4f})">{body}</g>'
         )
@@ -190,14 +196,16 @@ class Diagram:
         sub="",
         kind="card",
         icon=None,
-        r=6,
-        size=15.5,
-        subsize=14,
+        r=3,
+        size=16,
+        subsize=14.5,
         mono=False,
         shape="rect",
         stereo="",
         top=False,
-        bw=1.4,
+        bw=1.2,
+        isz=30,
+        side=None,
     ):
         fill, stroke, tc, sc = KINDS[kind]
         self.nodes[key] = (x, y, w, h)
@@ -239,7 +247,7 @@ class Diagram:
                 f'<path d="M{x + w / 2} {y} L{x + w} {y + h / 2} L{x + w / 2} {y + h} L{x} {y + h / 2} z" fill="{fill}" stroke="{stroke}" stroke-width="{bw}"/>'
             )
             style = "rhombus;"
-        isz = 24 if icon else 0
+        isz = isz if icon else 0
         inner = (
             w
             - 18
@@ -247,7 +255,7 @@ class Diagram:
             - (26 if shape == "chev" else 0)
             - (w * 0.4 if shape == "diamond" else 0)
         )
-        left = icon and h < 78 and not top
+        left = icon and (h < 84 if side is None else side)
         avail = inner - (isz + 8 if left else 0)
         tl = wrap(title, size, 600, avail, mono) if title else []
         sl = wrap(sub, subsize, 400, avail) if sub else []
@@ -271,11 +279,18 @@ class Diagram:
             tw = max(
                 [width(t, size, 600, mono) for t in tl] + [width(t, subsize) for t in sl] or [0]
             )
+            white = "#FFFFFF" if fill in (NAVY, TEAL) else None
             self.icon(
-                icon, cx - tw / 2 - isz - 8, y + h / 2 - isz / 2 + (4 if shape == "cyl" else 0), isz
+                icon,
+                cx - tw / 2 - isz - 8,
+                y + h / 2 - isz / 2 + (4 if shape == "cyl" else 0),
+                isz,
+                white,
             )
         elif icon:
-            self.icon(icon, x + w / 2 - isz / 2, cy, isz)
+            self.icon(
+                icon, x + w / 2 - isz / 2, cy, isz, "#FFFFFF" if fill in (NAVY, TEAL) else None
+            )
             cy += isz + 5
         if stereo:
             self.front.append(self._t(cx, cy + 11, f"«{stereo}»", 13, 400, sc))
@@ -307,7 +322,7 @@ class Diagram:
             y,
             w,
             h,
-            f"{style}whiteSpace=wrap;html=1;fillColor={fill};strokeColor={stroke};fontColor={tc};fontFamily=Inter;fontSize={size};",
+            f"{style}whiteSpace=wrap;html=1;fillColor={fill};strokeColor={stroke};fontColor={tc};fontFamily=IBM Plex Sans;fontSize={size};",
             key,
         )
         return key
@@ -341,7 +356,7 @@ class Diagram:
         dash=None,
         lw=None,
         bg="#FFFFFF",
-        size=13.5,
+        size=14,
         color=None,
         lab_w=None,
         cross=(),
@@ -412,7 +427,7 @@ class Diagram:
             )
         )
         self.cells.append(
-            f'<mxCell id="{self._id()}" value="{escape(label.replace(chr(10), "<br>"), quote=True)}" style="edgeStyle=none;rounded=1;html=1;strokeColor={col};strokeWidth={lwd};dashed={int(bool(pattern))};endArrow={heads[head]};startArrow={heads.get(tail, "none")};{frac}fontFamily=Inter;fontSize={size};fontColor={SLATE};labelBackgroundColor=#FFFFFF;" edge="1" parent="1"{src}{dst}>'
+            f'<mxCell id="{self._id()}" value="{escape(label.replace(chr(10), "<br>"), quote=True)}" style="edgeStyle=none;rounded=1;html=1;strokeColor={col};strokeWidth={lwd};dashed={int(bool(pattern))};endArrow={heads[head]};startArrow={heads.get(tail, "none")};{frac}fontFamily=IBM Plex Sans;fontSize={size};fontColor={SLATE};labelBackgroundColor=#FFFFFF;" edge="1" parent="1"{src}{dst}>'
             f'<mxGeometry relative="1" as="geometry">{ends}<Array as="points">{arr}</Array></mxGeometry></mxCell>'
         )
         if label:
@@ -432,7 +447,7 @@ class Diagram:
             )
             for i, line in enumerate(lines):
                 self.front.append(
-                    self._t(at[0], y0 + size * 1.02 + i * size * 1.2, line, size, 400, NAVY)
+                    self._t(at[0], y0 + size * 1.02 + i * size * 1.2, line, size, 400, INK)
                 )
 
     def raw(self, svg):
@@ -441,13 +456,13 @@ class Diagram:
     # --- formes spécialisées --------------------------------------------------------
     def actor(self, key, x, y, title, w=110):
         """Acteur UML ; (x, y) = haut de la tête."""
-        s = NAVY
+        s = INK
         self.back.append(
             f'<g fill="none" stroke="{s}" stroke-width="2"><circle cx="{x}" cy="{y + 11}" r="10" fill="#fff"/><path d="M{x} {y + 21} v26 M{x - 18} {y + 31} h36 M{x} {y + 47} l-15 22 M{x} {y + 47} l15 22"/></g>'
         )
         lines = title.split("\n")
         for i, line in enumerate(lines):
-            self.front.append(self._t(x, y + 88 + i * 17, line, 14.5, 600, NAVY))
+            self.front.append(self._t(x, y + 88 + i * 17, line, 15, 600, INK))
         self.nodes[key] = (x - 24, y, 48, 72)
         self.cell(
             title.replace("\n", "<br>"),
@@ -455,11 +470,11 @@ class Diagram:
             y,
             36,
             70,
-            f"shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;strokeColor={s};fontFamily=Inter;fontSize=14;fontStyle=1;",
+            f"shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;strokeColor={s};fontFamily=IBM Plex Sans;fontSize=14;fontStyle=1;",
             key,
         )
 
-    def table(self, key, x, y, w, name, rows, color=BLUE, note="", rh=20):
+    def table(self, key, x, y, w, name, rows, color=INK, note="", rh=21):
         """Entité ERD : rows = (clé, colonne, type)."""
         h = 29 + rh * len(rows) + (22 if note else 0) + 5
         self.nodes[key] = (x, y, w, h)
@@ -471,7 +486,7 @@ class Diagram:
             yy = y + 29 + rh * i + 15
             if k:
                 self.front.append(self._t(x + 8, yy, k, 12.5, 600, RED if k == "PK" else TEAL))
-            self.front.append(self._t(x + 38, yy, col, 13.5, 400, NAVY, "start", True))
+            self.front.append(self._t(x + 38, yy, col, 13.5, 400, INK, "start", True))
             self.front.append(self._t(x + w - 8, yy, typ, 13, 400, SLATE, "end"))
             if 38 + width(col, 13.5, 400, True) + width(typ, 13) + 12 > w:
                 self.problems.append(f"ligne trop large dans {key} : {col}")
@@ -497,7 +512,7 @@ class Diagram:
             y,
             w,
             h,
-            f"verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor={color};fillColor=#FFFFFF;fontFamily=Inter;fontSize=13;",
+            f"verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;strokeColor={color};fillColor=#FFFFFF;fontFamily=IBM Plex Sans;fontSize=13;",
             key,
         )
 
@@ -554,7 +569,7 @@ class Diagram:
         return sorted(set(self.problems))
 
     def svg(self):
-        colors = sorted({c for c, _, _ in EDGES.values()} | {NAVY, BLUE, TEAL, RED, SLATE})
+        colors = sorted({c for c, _, _ in EDGES.values()} | {INK, NAVY, TEAL, RED, BODY, MID})
         marks = ""
         for c in colors:
             k = c[1:]
@@ -572,7 +587,7 @@ class Diagram:
             + "\n"
             + "\n".join(self.front)
         )
-        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}"><defs>{marks}</defs><rect width="100%" height="100%" fill="#fff"/>{body}</svg>'
+        return f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="-1.5 -1.5 {self.w + 3} {self.h + 3}"><defs>{marks}</defs><rect x="-2" y="-2" width="{self.w + 4}" height="{self.h + 4}" fill="#fff"/>{body}</svg>'
 
     def drawio(self):
         import base64
@@ -588,16 +603,16 @@ class Diagram:
 
 
 def truetype():
-    """Inter en TrueType : Edge incorpore les OpenType CFF en Type 3, mal rendus par les lecteurs."""
+    """IBM Plex en TrueType : Edge incorpore les OpenType CFF en Type 3, mal rendus par les lecteurs."""
     import tempfile
 
     from fontTools.pens.cu2quPen import Cu2QuPen
     from fontTools.pens.ttGlyphPen import TTGlyphPen
     from fontTools.ttLib import TTFont, newTable
 
-    folder = Path(tempfile.gettempdir()) / "scania-inter-ttf"
+    folder = Path(tempfile.gettempdir()) / "scania-plex-ttf2"
     folder.mkdir(exist_ok=True)
-    for f in FILES.values():
+    for f in (*FILES.values(), *MONO.values(), ITALIC):
         target = (folder / f).with_suffix(".ttf")
         if target.exists():
             continue
@@ -610,6 +625,8 @@ def truetype():
         font_["loca"] = newTable("loca")
         font_["glyf"] = glyf = newTable("glyf")
         glyf.glyphOrder, glyf.glyphs = order, glyphs
+        for g in glyphs.values():  # xMin requis : sinon l'approche gauche de chaque lettre est perdue
+            g.recalcBounds(glyf)
         font_["hmtx"].metrics = {
             n: (a, getattr(glyphs[n], "xMin", 0) or 0)
             for n, (a, _) in font_["hmtx"].metrics.items()
@@ -636,13 +653,11 @@ def render(diagrams, out):
 
     out.mkdir(exist_ok=True)
     ttf = truetype()
+    rules = [("Plex", w, "normal", f) for w, f in FILES.items()] + [("Plex", 400, "italic", ITALIC)]
+    rules += [("PlexMono", w, "normal", f) for w, f in MONO.items()]
     faces = "".join(
-        f"@font-face{{font-family:Inter;font-weight:{w};src:url('{(ttf / f).with_suffix('.ttf').as_uri()}')}}"
-        for w, f in FILES.items()
-    )
-    faces += "".join(
-        f"@font-face{{font-family:JBM;font-weight:{w};src:url('{(FONTS / f).as_uri()}')}}"
-        for w, f in ((400, "JetBrainsMono-Regular.ttf"), (600, "JetBrainsMono-Bold.ttf"))
+        f"@font-face{{font-family:{n};font-weight:{w};font-style:{st};src:url('{(ttf / f).with_suffix('.ttf').as_uri()}')}}"
+        for n, w, st, f in rules
     )
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge")

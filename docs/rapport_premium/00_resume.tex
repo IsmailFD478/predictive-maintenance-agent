@@ -1,0 +1,12 @@
+\newcommand{\titrelibre}[1]{{\sffamily\fontsize{17}{20}\selectfont\bfseries\color{ink}#1\strut\par}\vspace{1pt}{\color{line}\hrule height 0.7pt}\vspace{8pt}}
+\markboth{Résumé}{}\phantomsection\pdfbookmark[1]{Résumé}{resume}
+\titrelibre{Résumé}
+Un atelier de maintenance ne peut pas examiner tous les véhicules d'un parc à la fois. Ce projet aide un responsable de maintenance à choisir ceux qu'il faut voir d'abord, à partir de SCANIA Component~X, un jeu de données réelles et anonymisées. Un modèle de gradient boosting entraîné par l'équipe, C1, attribue à chaque relevé un score de risque de réparation dans les 48 pas de temps suivants. Les relevés sont rejoués par MQTT, stockés dans TimescaleDB, notés, puis expliqués par SHAP. Un agent LangGraph déterministe, sans modèle de langage, prépare une inspection, et seule une personne habilitée peut créer l'ordre de travail simulé. Évalué une seule fois sur 3\,710 véhicules réservés, C1 atteint une précision moyenne de 0,129 (IC à 95~\% : [0,094 ; 0,189]), contre 0,029 au hasard. Il signale 44 réparations sur 108, au prix de 403 alertes. Il classe les véhicules, mais son score n'est pas une probabilité et ne suffit pas à décider.
+
+\vspace{4pt}
+{\sffamily\footnotesize\bfseries Mots-clés :} maintenance prédictive, SCANIA Component~X, gradient boosting, explicabilité SHAP, agent déterministe, validation humaine.
+
+\clearpage\markboth{Table des matières}{}\pdfbookmark[1]{Table des matières}{sommaire}
+\titrelibre{Table des matières}
+{\setlength{\parskip}{0pt}\makeatletter\@starttoc{toc}\makeatother}
+\clearpage

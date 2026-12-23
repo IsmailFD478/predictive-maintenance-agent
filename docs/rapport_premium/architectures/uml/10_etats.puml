@@ -7,7 +7,8 @@ state "En attente d'une décision" as P
 P : PENDING_HUMAN_APPROVAL
 P : entrée / créneau réservé dans le calendrier
 P : même inspection demandée [créneau futur] / dossier existant renvoyé
-P : approbation [un contrôle échoue] / 409, le dossier reste en attente
+P : approbation [un contrôle échoue] / 409, le dossier reste en attente, sauf créneau déjà commencé : il expire
+P : agent, toutes les 10 s / les créneaux passés sont clos
 P : sortie sans approbation / créneau libéré
 state "Approuvée" as A : APPROVED
 state "Rejetée" as R : REJECTED

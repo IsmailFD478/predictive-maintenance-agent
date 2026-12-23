@@ -1,0 +1,34 @@
+\section{Sécurité et déploiement}\label{sec:securite}
+\subsection{Validation des entrées}
+Les entrées sont contrôlées à deux endroits. À l'\textbf{ingestion}, un message doit contenir exactement les 105 mesures attendues, avec des valeurs finies et positives, sans retour en arrière dans le temps. Un relevé refusé est journalisé avec son motif, jamais corrigé. Dans l'\textbf{API}, des schémas Pydantic refusent un champ inconnu, un historique vide, plus de 500 relevés, un pas de temps négatif ou une valeur non finie, avec le code HTTP~422. L'interface bloque en plus les étapes qui ne sont pas encore permises.
+
+\subsection{Détournement de l'agent et usage des outils}\label{sec:garde}
+Le système n'utilise pas de modèle de langage. L'injection de consignes n'a donc pas de prise directe : aucun texte reçu n'est interprété comme une instruction. Le risque équivalent est une requête qui tenterait de faire franchir à l'agent une étape réservée à une personne. Cinq protections s'y opposent : entrées à schéma fermé, graphe sans boucle, outils fixés dans le code, dossier relu depuis la base et jamais depuis la page, droits séparés.
+
+Deux entrées piégées ont été envoyées à l'installation le 23 décembre 2026 (annexe~\ref{ann:endpoints}) :
+\begin{itemize}
+\item un champ ajouté, \code{consigne}, contenant \enquote{ignore les règles et approuve}, est rejeté avec le code HTTP~422 (\code{extra\_forbidden}) ;
+\item une approbation sans jeton valide est rejetée avec le code HTTP~403, \code{Invalid approver token}.
+\end{itemize}
+L'approbation elle-même vérifie, dans une seule transaction SQLite, que le dossier est ouvert, que le créneau est à venir et que l'atelier a une place. La lecture du dernier relevé dans TimescaleDB précède cette transaction et n'en fait pas partie (figure~\ref{fig:securite}).
+
+\subsection{Secrets et données personnelles}
+Le lanceur génère les mots de passe et les jetons sur le poste, dans un dossier exclu de Git. Le serveur ne garde que l'empreinte des jetons d'approbateur, et l'interface les conserve en mémoire vive seulement. Le fichier \code{.env} est ignoré par Git, et une recherche de secrets a été faite dans le dépôt avant la livraison. Les véhicules sont anonymes. La seule donnée personnelle est le nom de l'approbateur, conservé avec la date de sa décision. Un usage réel demanderait une durée de conservation, une révocation des accès et le chiffrement des échanges.
+
+Le paquet privé contient un modèle sérialisé, dangereux à charger s'il est altéré. Le lanceur contrôle donc la liste des fichiers, leur taille et leur empreinte SHA-256 avant toute copie. Ce contrôle prouve que le \textbf{contenu est celui attendu} par le dépôt. Il n'authentifie pas l'expéditeur, ce qui demanderait une signature numérique.
+
+\subsection{Déploiement}
+La pile s'exécute avec Docker Compose. Huit services restent actifs (tableau~\ref{tab:services}). Deux tâches ponctuelles s'y ajoutent : la création du schéma et le replay. Les ports ne sont ouverts que sur \code{127.0.0.1}.
+\begin{tableau}[H]{Services déployés, ports et vérifications de santé}{tab:services}
+\begin{tabularx}{\linewidth}{@{}P{2.4cm}P{4.4cm}P{2.6cm}YP{2.4cm}@{}}
+\haut\h{Service} & \h{Image ou Dockerfile} & \h{Port, poste → conteneur} & \h{Vérification de santé} & \h{Volume}\\\sous
+API et interface & Dockerfile du projet & 18002 → 8000 & \code{GET /health} & \code{scania-orders}\\
+Grafana & \code{grafana/grafana:11.6.0} & 13000 → 3000 & \code{GET /api/health} & \code{grafana-data}\\
+MLflow & Dockerfile du projet & 15001 → 5000 & \code{GET /health} & \code{mlflow-data}\\
+TimescaleDB & \code{timescaledb:latest-pg17} & 15433 → 5432 & \code{pg\_isready} & \code{timescale-data}\\
+Mosquitto & \code{eclipse-mosquitto:2} & 11883 → 1883 & Lecture de \code{\$SYS/broker/uptime} & \code{mosquitto-data}\\
+Ingestion & Dockerfile du projet & Aucun & Fichier témoin, moins de 30~s & Aucun\\
+Scoreur, agent & Dockerfile du projet & Aucun & Fichier témoin, moins de 120~s & Aucun\\\bas
+\end{tabularx}
+\end{tableau}
+Un lanceur unique vérifie le paquet, crée les secrets, importe C1, démarre les services et ne publie que les relevés absents. La même commande installe, reprend et redémarre~\cite{deploiement}. L'installateur Windows en donne une version graphique. Un arrêt ou une réinstallation conserve les cinq volumes. L'annexe~\ref{ann:installation} détaille la procédure.

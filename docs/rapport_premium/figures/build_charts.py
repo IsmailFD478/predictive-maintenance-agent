@@ -44,8 +44,8 @@ sp = lambda n: f"{n:,}".replace(",", "\\,")  # noqa: E731
 figs["confusion"] = rf"""\begin{{tikzpicture}}
 \tikzset{{c/.style={{minimum width=3.5cm,minimum height=1.6cm,align=center,inner sep=2pt}}}}
 \node[c,fill=serA,text=white] at (0,0) {{{{\large\bfseries {tp}}}\\[1pt]vrais positifs}};
-\node[c,fill=serA!16,text=navy] at (3.6,0) {{{{\large\bfseries {fn}}}\\[1pt]faux négatifs}};
-\node[c,fill=serA!16,text=navy] at (0,-1.7) {{{{\large\bfseries {fp}}}\\[1pt]faux positifs}};
+\node[c,fill=ctx!22,text=navy] at (3.6,0) {{{{\large\bfseries {fn}}}\\[1pt]faux négatifs}};
+\node[c,fill=ctx!22,text=navy] at (0,-1.7) {{{{\large\bfseries {fp}}}\\[1pt]faux positifs}};
 \node[c,fill=serA,text=white] at (3.6,-1.7) {{{{\large\bfseries {sp(tn)}}}\\[1pt]vrais négatifs}};
 \node[val] at (0,1.12) {{alerte}};\node[val] at (3.6,1.12) {{pas d'alerte}};
 \node[val,align=right,anchor=east] at (-1.95,0) {{réparation\\sous 48 pas\\({final["positives"]})}};
@@ -132,7 +132,7 @@ figs[
     "distance"
 ] = rf"""\begin{{tikzpicture}}\begin{{axis}}[width=14cm,height=5.4cm,ybar,bar width=0.95cm,bar shift=0pt,ymin=0,ymax=0.88,xmin=0.4,xmax=8.6,
 xtick={{1,...,8}},xticklabels={{{",".join(labels)}}},xticklabel style={{align=center,text width=1.45cm}},ylabel={{score C1 médian}},xlabel={{distance à la réparation, en pas anonymisés}}]
-\addplot[fill=serA,draw=none] coordinates {{{coords(pts6[:4])}}};\addplot[fill=ctx!75,draw=none] coordinates {{{coords(pts6[4:])}}};
+\addplot[fill=serA,draw=none] coordinates {{{coords(pts6[:4])}}};\addplot[fill=ctx,draw=none] coordinates {{{coords(pts6[4:])}}};
 \draw[slate,dashed] (axis cs:0.4,0.657)--(axis cs:8.6,0.657) node[val,text=slate,anchor=south east] {{seuil 0,657}};
 {"".join(rf"\node[val,anchor=south] at (axis cs:{x},{v}) {{{fr(v, 2)}}};" if x > 4 else rf"\node[val,text=white,anchor=north,yshift=-5pt] at (axis cs:{x},{v}) {{{fr(v, 2)}}};" for x, v in pts6)}
 \end{{axis}}\end{{tikzpicture}}"""
@@ -147,7 +147,7 @@ figs[
     "rul"
 ] = rf"""\begin{{tikzpicture}}\begin{{axis}}[width=11.5cm,height=5cm,ybar=2pt,bar width=0.85cm,ymin=0,ymax=0.06,xmin=0.4,xmax=3.6,
 xtick={{1,2,3}},xticklabels={{48 pas,96 pas,192 pas}},ylabel={{score de Brier (plus bas = mieux)}},legend pos=north west,legend cell align=left,scaled y ticks=false,yticklabel style={{/pgf/number format/fixed,/pgf/number format/precision=2}},area legend]
-\addplot[fill=ctx!80,draw=none] coordinates {{{bars(km, 0)}}};\addlegendentry{{Kaplan--Meier (référence)}}
+\addplot[fill=ctx,draw=none] coordinates {{{bars(km, 0)}}};\addlegendentry{{Kaplan--Meier (référence)}}
 \addplot[fill=serA,draw=none] coordinates {{{bars(cox, 0)}}};\addlegendentry{{Cox}}
 \node[val,anchor=south] at (axis cs:1,0.0008) {{proches de 0}};
 \node[val,anchor=south] at (axis cs:1.83,0.0062) {{0,0056}};\node[val,anchor=south] at (axis cs:2.2,0.0062) {{0,0061}};
@@ -255,6 +255,16 @@ for k, (m, t_, mx) in enumerate((("precision", "Précision", 0.2), ("recall", "R
 xlabel={{part du parc examinée}},title={{{t_}}},{leg}scaled y ticks=false,yticklabel style={{/pgf/number format/fixed}}]
 \addplot[fill=ctx,draw=none] coordinates {{{coords(d)}}};{e1}\addplot[fill=serA,draw=none] coordinates {{{coords(h)}}};{e2}{lab_}\end{{axis}}"""
 figs["generalisation"] = rf"\begin{{tikzpicture}}{panels}\end{{tikzpicture}}"
+
+# Versions compactes, côte à côte dans le corps du rapport (texte à sa taille réelle) ----------
+figs["confusion_c"] = (
+    figs["confusion"]
+    .replace("minimum width=3.5cm", "minimum width=2.55cm")
+    .replace("(3.6,", "(2.65,")
+    .replace("(-1.95,", "(-1.4,")
+    .replace("pas de réparation\\\\sous", "aucune\\\\réparation sous")
+)
+figs["operation_c"] = figs["operation"].replace("width=11.5cm,height=5.8cm", "width=8.7cm,height=5.6cm")
 
 
 def compile_one(item):

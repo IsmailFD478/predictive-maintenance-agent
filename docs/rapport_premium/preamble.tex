@@ -1,99 +1,112 @@
-\documentclass[11pt,a4paper,openany]{report}
+% Charte commune au rapport et au dossier d'architecture. LuaLaTeX.
+\documentclass[11pt,a4paper]{article}
 \usepackage{fontspec}
 \setmainfont{LinLibertine}[Path=fonts/,Extension=.otf,UprightFont=*_R,ItalicFont=*_RI,BoldFont=*_RB,BoldItalicFont=*_RBI,Numbers=Lining]
-\setsansfont{Inter}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic,Scale=0.88]
-\setmonofont{JetBrainsMono}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,ItalicFont=*-Regular,BoldFont=*-Bold,Scale=0.80,RawFeature={-calt,-liga}]
+\setsansfont{IBMPlexSans}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic,Scale=0.90]
+\setmonofont{IBMPlexMono}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,BoldFont=*-SemiBold,Scale=0.80]
+\newfontfamily\leger{IBMPlexSans}[Path=fonts/,Extension=.otf,UprightFont=*-Light,BoldFont=*-Medium]
 \usepackage[english,main=french]{babel}
 \usepackage{csquotes}
-\usepackage[a4paper,top=2.6cm,bottom=2.4cm,left=2.4cm,right=2.4cm,headheight=15pt,headsep=16pt,footskip=30pt]{geometry}
+\usepackage[a4paper,top=2.35cm,bottom=2.05cm,left=2.15cm,right=2.15cm,headheight=14pt,headsep=13pt,footskip=26pt]{geometry}
 \usepackage{microtype}
-\usepackage{graphicx,booktabs,tabularx,longtable,array,enumitem,float,needspace,pdflscape,afterpage,placeins,flafter,amsmath}
+\usepackage{graphicx,booktabs,tabularx,array,enumitem,float,needspace,placeins,amsmath}
 \usepackage[table]{xcolor}
-\usepackage{caption,fancyhdr,titlesec,tocloft,listings,tikz,xurl}
-\usepackage[most]{tcolorbox}
+\usepackage{caption,fancyhdr,titlesec,titletoc,listings,tikz,xurl}
+\usetikzlibrary{calc}
 % colortbl récent avec une extension array plus ancienne (MiKTeX) : même rôle, ancien nom.
 \makeatletter\ifdefined\insert@pcolumn\else\let\insert@pcolumn\insert@column\fi\makeatother
-\usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,maxbibnames=5,url=true]{biblatex}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,maxbibnames=3,url=true,dateabbrev=true]{biblatex}
 \addbibresource{references.bib}\renewcommand*{\multicitedelim}{\addcomma\addnbspace}
 \usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
-\hypersetup{pdftitle={Agent de maintenance prédictive - SCANIA Component X},pdfsubject={Rapport de projet de fin de module, EMSI, équipe nº 21},
+\hypersetup{pdftitle={Agent de maintenance prédictive - SCANIA Component X},pdfsubject={Rapport final du projet de fin de module, EMSI, équipe 21},
   pdfauthor={Hind HILAL, Asmaa EL RHERARI, Ismail FAIDA},pdfkeywords={maintenance prédictive, SCANIA Component X, gradient boosting, SHAP, validation humaine},pdflang={fr}}
 
-% Couleurs
-\definecolor{navy}{HTML}{102A43}\definecolor{indus}{HTML}{2563A6}\definecolor{teal}{HTML}{0F766E}
-\definecolor{mist}{HTML}{F1F5F9}\definecolor{line}{HTML}{CBD5E1}\definecolor{slate}{HTML}{475569}\definecolor{accent}{HTML}{C8102E}
+% Couleurs : anthracite pour les titres, gris pour le texte, rouge et sarcelle ponctuels
+\definecolor{ink}{HTML}{17212B}\definecolor{body}{HTML}{374151}\definecolor{navy}{HTML}{041E42}\definecolor{teal}{HTML}{0F766E}
+\definecolor{accent}{HTML}{C8102E}\definecolor{mist}{HTML}{F3F4F6}\definecolor{line}{HTML}{D1D5DB}\definecolor{mid}{HTML}{6B7280}
 \graphicspath{{architectures/sorties/}{figures/}{../report_assets/screenshots/}}
 
 % Texte
 \frenchsetup{StandardLists=true,SmallCapsFigTabCaptions=false}
-\setlist{nosep,topsep=3pt,itemsep=3pt,leftmargin=1.4em}
-\setlength{\parskip}{5pt plus 1.5pt}\setlength{\parindent}{0pt}\linespread{1.06}
+\setlist{nosep,topsep=2pt,itemsep=1.5pt,leftmargin=1.3em}
+\setlength{\parskip}{4pt plus 1pt}\setlength{\parindent}{0pt}\linespread{1.02}
+\AtBeginDocument{\color{ink!92!white}}
 \setlength{\emergencystretch}{2em}\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \raggedbottom
+% Avec \raggedbottom, une pénalité négative provoque une coupure de page prématurée : elles sont neutralisées.
+\makeatletter\@secpenalty=0 \@lowpenalty=0 \@beginparpenalty=0 \@endparpenalty=0 \@itempenalty=0 \makeatother
 
 % Légendes et flottants
-\captionsetup{font={small,sf},labelfont={bf,color=navy},textfont={color=slate},labelsep=period,skip=7pt,justification=centering,margin=0.6cm}
-\captionsetup[table]{position=top,skip=5pt}
-\addto\captionsfrench{\def\tablename{Tableau}\def\figurename{Figure}\def\listfigurename{Liste des figures}\def\listtablename{Liste des tableaux}\def\contentsname{Table des matières}}
-\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
-\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
-\setlength{\textfloatsep}{16pt plus 4pt}\setlength{\intextsep}{14pt plus 4pt}\setlength{\floatsep}{14pt plus 4pt}
-\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{18pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+\captionsetup{font={footnotesize,sf},labelfont={bf,color=ink},textfont={color=body},labelsep=period,skip=5pt,justification=centering,margin=0.4cm}
+\captionsetup[table]{position=top,skip=4pt}\captionsetup[lstlisting]{position=top,skip=2pt,justification=raggedright,singlelinecheck=false,margin=0pt}
+\addto\captionsfrench{\def\tablename{Tableau}\def\figurename{Figure}\def\contentsname{Table des matières}}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.85}\renewcommand{\textfraction}{0.06}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{6}
+\setlength{\textfloatsep}{11pt plus 3pt minus 1pt}\setlength{\intextsep}{9pt plus 3pt minus 1pt}\setlength{\floatsep}{10pt plus 3pt minus 1pt}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{16pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
 
-% Titres
-\titleformat{\chapter}[display]{\sffamily\color{navy}}{\begin{tikzpicture}[baseline]
-  \fill[navy] (0,0) rectangle (1.75,1.75);\fill[accent] (0,-0.09) rectangle (1.75,0);
-  \node[text=white,font=\sffamily\bfseries\fontsize{30}{30}\selectfont] at (0.875,0.875) {\thechapter};
-  \node[anchor=south west,text=indus,font=\sffamily\bfseries\fontsize{10}{12}\selectfont] at (2.0,-0.02) {\MakeUppercase{\chaptertitlename}};\end{tikzpicture}}{10pt}{\fontsize{23}{28}\selectfont\bfseries\raggedright}[{\vspace{7pt}\color{line}\titlerule[0.8pt]\vspace{4pt}}]
-\titleformat{name=\chapter,numberless}[block]{\sffamily\color{navy}}{}{0pt}{\fontsize{23}{28}\selectfont\bfseries\raggedright}[{\vspace{7pt}\color{line}\titlerule[0.8pt]}]
-\titlespacing*{\chapter}{0pt}{-22pt}{10pt}
-\titleformat{\section}{\sffamily\fontsize{14.5}{18}\selectfont\bfseries\color{navy}}{\textcolor{teal}{\thesection}}{0.7em}{}
-\titleformat{\subsection}{\sffamily\fontsize{11.5}{14}\selectfont\bfseries\color{indus}}{\thesubsection}{0.6em}{}
-\titleformat{\paragraph}[runin]{\sffamily\small\bfseries\color{navy}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{20pt plus 4pt minus 2pt}{6pt}\titlespacing*{\subsection}{0pt}{13pt plus 3pt minus 1pt}{3pt}\titlespacing*{\paragraph}{0pt}{7pt plus 1pt}{0.7em}
-\let\oldsection\section\renewcommand{\section}{\needspace{7\baselineskip}\oldsection}
-\let\oldsubsection\subsection\renewcommand{\subsection}{\needspace{5\baselineskip}\oldsubsection}
-\newcommand{\chapo}[1]{{\sffamily\fontsize{10.6}{16}\selectfont\color{slate}#1\par}\vspace{6pt}}
-\newcommand{\chapitre}[2]{\chapter{#1}\chapo{#2}}
-\newcommand{\chapitrelibre}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+% Titres : grand numéro clair, titre anthracite, filet neutre
+\newcommand{\titrenumero}[1]{{\leger\color{accent}#1}}
+\titleformat{\section}[hang]{\sffamily\color{ink}\fontsize{17}{20}\selectfont\bfseries\raggedright}{\titrenumero{\thesection}}{0.55em}{}[{\vspace{1pt}\color{line}\titlerule[0.7pt]}]
+\titleformat{\subsection}{\sffamily\fontsize{11.8}{14}\selectfont\bfseries\color{ink}}{\textcolor{mid}{\thesubsection}}{0.55em}{}
+\titleformat{\subsubsection}{\sffamily\fontsize{10.4}{13}\selectfont\bfseries\color{body}}{}{0pt}{}
+\titleformat{\paragraph}[runin]{\sffamily\small\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{15pt plus 4pt minus 2pt}{6pt}\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 1pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{7pt plus 2pt minus 1pt}{1pt}\titlespacing*{\paragraph}{0pt}{4pt plus 1pt}{0.6em}
+\setcounter{secnumdepth}{2}\setcounter{tocdepth}{2}
+\let\oldsection\section\renewcommand{\section}{\Needspace{7\baselineskip}\oldsection}
 
-% Tables des matières
-\setcounter{tocdepth}{1}\setcounter{secnumdepth}{2}
-\renewcommand{\cftchapfont}{\sffamily\small\bfseries\color{navy}}\renewcommand{\cftchappagefont}{\sffamily\small\bfseries\color{navy}}
-\renewcommand{\cftsecfont}{\sffamily\footnotesize\color{slate}}\renewcommand{\cftsecpagefont}{\sffamily\footnotesize\color{slate}}
-\renewcommand{\cftfigfont}{\sffamily\footnotesize}\renewcommand{\cfttabfont}{\sffamily\footnotesize}
-\renewcommand{\cftfigpagefont}{\sffamily\footnotesize}\renewcommand{\cfttabpagefont}{\sffamily\footnotesize}
-\setlength{\cftbeforechapskip}{4.2pt}\setlength{\cftbeforesecskip}{0pt}\setlength{\cftbeforefigskip}{2pt}\setlength{\cftbeforetabskip}{2pt}
-\setlength{\cftchapnumwidth}{1.7em}\setlength{\cftsecnumwidth}{2.6em}\setlength{\cftsecindent}{1.7em}
-\setlength{\cftfigindent}{0pt}\setlength{\cfttabindent}{0pt}\setlength{\cftfignumwidth}{2.9em}\setlength{\cfttabnumwidth}{2.9em}
-\renewcommand{\cftdotsep}{2.5}\renewcommand{\cfttoctitlefont}{\sffamily\fontsize{23}{28}\selectfont\bfseries\color{navy}}
-\renewcommand{\cftloftitlefont}{\cfttoctitlefont}\renewcommand{\cftlottitlefont}{\cfttoctitlefont}
-\setlength{\cftbeforetoctitleskip}{0pt}\setlength{\cftbeforeloftitleskip}{0pt}\setlength{\cftbeforelottitleskip}{0pt}
-\setlength{\cftaftertoctitleskip}{10pt}\setlength{\cftafterloftitleskip}{10pt}\setlength{\cftafterlottitleskip}{10pt}
+% Table des matières
+\titlecontents{section}[1.9em]{\vspace{3.2pt}\sffamily\small\bfseries\color{ink}}{\contentslabel{1.9em}}{\hspace*{-1.9em}}{\hfill\contentspage}
+\titlecontents{subsection}[1.9em]{\sffamily\footnotesize\color{body}}{\makebox[2.3em][l]{\thecontentslabel}}{}{\titlerule*[0.55pc]{\color{line}.}\contentspage}
 
 % En-têtes et pieds
-\renewcommand{\chaptermark}[1]{\markboth{\thechapter. #1}{}}
-\pagestyle{fancy}\fancyhf{}\renewcommand{\headrule}{{\color{line}\hrule height 0.6pt}}
-\fancyhead[L]{\sffamily\footnotesize\color{slate}\nouppercase{\leftmark}}
-\fancyhead[R]{\sffamily\footnotesize\color{slate}EMSI · Équipe 21}
-\fancyfoot[L]{\sffamily\scriptsize\color{slate}Agent de maintenance prédictive, SCANIA Component X}
-\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{navy}\thepage}
-\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[L]{\sffamily\scriptsize\color{slate}Agent de maintenance prédictive, SCANIA Component X}\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{navy}\thepage}}
-\tocloftpagestyle{fancy}
+\newcommand{\piedgauche}{Équipe 21 · Agent de maintenance prédictive, SCANIA Component X}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\quad #1}{}}\renewcommand{\subsectionmark}[1]{}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{{\color{line}\hrule height 0.5pt}}
+\fancyhead[L]{\sffamily\scriptsize\color{mid}\nouppercase{\leftmark}}
+\fancyhead[R]{\sffamily\scriptsize\color{mid}EMSI · 2026--2027}
+\fancyfoot[L]{\sffamily\scriptsize\color{mid}\piedgauche}
+\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{ink}\thepage}
 
-% Tableaux, figures, encadrés
+% Tableaux : filets fins, aucun fond coloré
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\tete}{\rowcolor{navy}}\newcommand{\h}[1]{\textcolor{white}{\sffamily\bfseries\footnotesize #1}}
-\newcommand{\interligne}{1.32}
-\newenvironment{tableau}[4][htbp]{\begin{table}[#1]\centering\small\linespread{1.0}\selectfont\renewcommand{\arraystretch}{\interligne}\setlength{\tabcolsep}{7pt}\rowcolors{2}{white}{mist}\caption[#2]{#3}\label{#4}}{\end{table}}
-\newcommand{\schema}[5][\textwidth]{\begin{figure}[htbp]\centering\includegraphics[width=#1]{#2}\caption[#3]{#4}\label{#5}\end{figure}}
-\newcommand{\cadre}[2]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.6pt}\fcolorbox{line}{white}{\includegraphics[width=#1]{#2}}}}
-\newcommand{\capture}[5][0.96\textwidth]{\begin{figure}[htbp]\centering\cadre{#1}{#2}\caption[#3]{#4}\label{#5}\end{figure}}
-% Planche en page paysage, placée à la page suivante pour ne pas couper le texte.
-\newcommand{\planche}[4]{\afterpage{\clearpage\begin{landscape}\thispagestyle{plain}\centering\vspace*{\fill}\includegraphics[width=\linewidth,height=\dimexpr\textheight-52pt\relax,keepaspectratio]{#1}\par\captionof{figure}[#2]{#3}\label{#4}\vspace*{\fill}\end{landscape}}}
-\newtcolorbox{retenir}[1][À retenir]{enhanced,breakable=false,colback=mist,colframe=mist,boxrule=0pt,arc=0pt,left=12pt,right=12pt,top=8pt,bottom=8pt,borderline west={3pt}{0pt}{teal},before skip=11pt,after skip=11pt,fontupper=\small,title={#1},coltitle=navy,fonttitle=\sffamily\small\bfseries,attach title to upper={\par\vspace{3pt}}}
-\newcommand{\ligne}[2]{\item[\sffamily\footnotesize\bfseries\color{teal}#1]#2}
-\newtcolorbox{contrib}[1]{enhanced,breakable=false,colback=white,colframe=line,boxrule=0.6pt,arc=1.5pt,left=10pt,right=10pt,top=8pt,bottom=5pt,before skip=12pt,after skip=12pt,fontupper=\small,
-  title={#1},coltitle=white,colbacktitle=navy,fonttitle=\sffamily\bfseries\small,toptitle=4pt,bottomtitle=4pt}
-\newlist{etapes}{description}{1}\setlist[etapes]{labelwidth=2.6cm,leftmargin=2.8cm,labelsep=0.2cm,align=left,itemsep=2.5pt,topsep=0pt,parsep=0pt}
-\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,upquote=true,showstringspaces=false,frame=single,framesep=6pt,rulecolor=\color{line},backgroundcolor=\color{mist},aboveskip=9pt,belowskip=9pt,breaklines=true,xleftmargin=7pt,xrightmargin=7pt,keywordstyle=\color{indus}\bfseries,stringstyle=\color{teal}}
+\newcommand{\h}[1]{\leavevmode{\sffamily\bfseries\footnotesize\color{ink}#1}}
+\newcommand{\interligne}{1.16}
+\arrayrulecolor{line}
+\setlength{\heavyrulewidth}{0.9pt}\setlength{\lightrulewidth}{0.5pt}\setlength{\aboverulesep}{1.5pt}\setlength{\belowrulesep}{2pt}
+\newcommand{\filet}[4]{\noalign{\vskip#1{\color{#2}\hrule height #3}\vskip#4}}
+\newcommand{\haut}{\filet{0pt}{ink}{0.9pt}{2.5pt}}
+\newcommand{\sous}{\filet{1.5pt}{ink}{0.5pt}{2.5pt}}
+\newcommand{\bas}{\filet{2pt}{ink}{0.9pt}{0pt}}
+\newcommand{\sep}{\filet{1.5pt}{line}{0.4pt}{2pt}}
+\newcommand{\place}{htbp}\newcommand{\flottant}[2]{\edef\ouvrir{\noexpand\begin{#1}[#2]}\ouvrir}
+\newenvironment{tableau}[3][\place]{\flottant{table}{#1}\centering\fontsize{9.5}{11.4}\selectfont\linespread{1.0}\selectfont\renewcommand{\arraystretch}{\interligne}\setlength{\tabcolsep}{5pt}\caption{#2}\label{#3}}{\end{table}}
+\newcommand{\schema}[4][\textwidth]{\flottant{figure}{\place}\centering\includegraphics[width=#1]{#2}\caption{#3}\label{#4}\end{figure}}
+\newcommand{\cadre}[2]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}\fcolorbox{line}{white}{\includegraphics[width=#1]{#2}}}}
+\newcommand{\capture}[4][0.96\textwidth]{\flottant{figure}{\place}\centering\cadre{#1}{#2}\caption{#3}\label{#4}\end{figure}}
+\newenvironment{retenir}[1][À retenir]{\par\addvspace{6pt}\noindent\begin{tikzpicture}\node[inner xsep=11pt,inner ysep=7pt,fill=mist,text width=\dimexpr\textwidth-22pt\relax,align=justify](b)\bgroup\small{\sffamily\footnotesize\bfseries\color{ink}#1.}\enspace}{\egroup;\draw[draw=accent,line width=1.6pt](b.north west)--(b.south west);\end{tikzpicture}\par\addvspace{6pt}}
+
+% Code
+\lstdefinelanguage{PowerShell}{morekeywords={git,cd,uv,curl.exe,docker},sensitive=false,morecomment=[l]{\#},morestring=[b]'}
+\lstset{basicstyle=\ttfamily\fontsize{9.6}{11.8}\selectfont\color{ink},columns=fullflexible,keepspaces=true,upquote=true,showstringspaces=false,frame=lines,framesep=5pt,rulecolor=\color{line},aboveskip=6pt,belowskip=5pt,breaklines=true,keywordstyle=\bfseries,commentstyle=\itshape\color{mid},stringstyle=\color{teal},
+ literate={é}{{é}}1 {è}{{è}}1 {ê}{{ê}}1 {à}{{à}}1 {â}{{â}}1 {ç}{{ç}}1 {ô}{{ô}}1 {û}{{û}}1 {ù}{{ù}}1 {î}{{î}}1}
+\renewcommand{\lstlistingname}{Code}
+
+% Page de séparation (annexes du rapport, familles du dossier) : numéro, titre, contenu
+\newcommand{\separation}[4]{\clearpage\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay,every node/.style={inner sep=0pt,font=\sffamily}]
+ \coordinate(O) at (current page.north west);
+ \draw[ink,line width=0.7pt] ([xshift=2.15cm,yshift=-7.2cm]O)--([xshift=-2.15cm,yshift=-7.2cm]current page.north east);
+ \fill[accent] ([xshift=2.15cm,yshift=-7.2cm]O) rectangle ++(1.5cm,-0.09cm);
+ \node[anchor=south west,text=mid] at ([xshift=2.15cm,yshift=-6.85cm]O) {\fontsize{10.5}{13}\selectfont #1};
+ \node[anchor=north west,text=ink] at ([xshift=2.05cm,yshift=-8.2cm]O) {\leger\fontsize{92}{92}\selectfont #2};
+ \node[anchor=north west,text=ink,align=left,text width=15.6cm] at ([xshift=2.15cm,yshift=-13.0cm]O) {\fontsize{27}{33}\selectfont\bfseries\raggedright\spaceskip=0.31em\relax #3};
+ \node[anchor=north west,text=body,text width=12.6cm] at ([xshift=2.15cm,yshift=-16.4cm]O) {\fontsize{11}{17}\selectfont\raggedright #4};
+ \end{tikzpicture}\clearpage}
+
+% Annexes
+\makeatletter\newcommand{\lettresuivante}{\@Alph{\numexpr\value{section}+1\relax}}\makeatother
+\newcommand{\annexe}[3]{\separation{Annexe}{\lettresuivante}{#1}{#3}\section{#1}\label{#2}}
+\newcommand{\ligne}[2]{\item[\sffamily\footnotesize\bfseries\color{mid}#1]#2}
+\newlist{etapes}{description}{1}\setlist[etapes]{labelwidth=2.4cm,leftmargin=2.6cm,labelsep=0.2cm,align=left,itemsep=2pt,topsep=3pt,parsep=0pt}
+\newenvironment{contrib}[1]{\par\addvspace{9pt}\begin{minipage}{\textwidth}\small{\color{line}\hrule height 0.5pt}\vspace{5pt}{\sffamily\bfseries\footnotesize\color{ink}#1\par}}{\end{minipage}\par}

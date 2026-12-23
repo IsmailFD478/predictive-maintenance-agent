@@ -1,0 +1,55 @@
+\section{Données et modèle}\label{sec:donnees}
+\subsection{Jeu de données}
+L'équipe a travaillé dans la partition d'entraînement officielle, la seule qui donne la durée de suivi (tableau~\ref{tab:donnees}). Le jeu réservé est donc interne au projet : ce n'est pas le test officiel de SCANIA.
+\begin{tableau}[H]{Caractéristiques du jeu de données~\cite{scaniadata,qualite}}{tab:donnees}
+\begin{tabularx}{\linewidth}{@{}P{4.1cm}Y@{}}
+\haut\h{Caractéristique} & \h{Valeur}\\\sous
+Source et licence & SCANIA Component~X, version~2, DOI \code{10.5878/jvb5-d390}, CC~BY~4.0\\
+Véhicules & 23\,550, dont 19\,840 pour le développement et 3\,710 réservés à l'évaluation finale\\
+Relevés de développement & 945\,957, avec 105 mesures : 8 compteurs et 97 classes d'histogrammes\\
+Valeurs manquantes & 0,296~\% des cellules, concentrées à 76,95~\% dans deux familles de capteurs\\
+Instants sans cible connue & 170\,701, soit 18,05~\%, car le suivi s'arrête avant 48 pas\\
+Entraînement final & 122\,127 instants de 19\,839 véhicules, dont 4\,502 positifs\\
+Données personnelles & Aucune : véhicules numérotés, capteurs et unité de temps anonymisés\\\bas
+\end{tabularx}
+\end{tableau}
+
+\subsection{Prétraitement}\label{sec:pretraitement}
+\begin{enumerate}
+\item \textbf{Contrôler les sources.} L'empreinte des fichiers est comparée au manifeste. Ils ne sont jamais modifiés.
+\item \textbf{Découper par véhicule.} Aucun camion ne figure à la fois dans l'apprentissage et dans l'évaluation.
+\item \textbf{Construire la cible.} Un instant est positif si une réparation suit dans les 48 pas, négatif si le suivi se poursuit au moins 48 pas sans réparation, et exclu sinon. Compter les suivis trop courts comme négatifs ferait passer un manque d'observation pour un bon état.
+\item \textbf{Calculer 422 variables.} Pour chaque mesure : dernière valeur, moyenne et pente sur cinq relevés, part de valeurs manquantes. S'y ajoutent l'âge et le nombre de relevés. Seuls les relevés déjà disponibles à l'instant noté sont utilisés.
+\item \textbf{Remplacer les valeurs absentes} par une moyenne apprise sur l'apprentissage seul.
+\end{enumerate}
+Chaque véhicule fournit au plus huit instants et pèse le même poids, afin que les camions longuement suivis ne dominent pas l'apprentissage.
+
+\subsection{Modèle C1}\label{sec:modele}
+C1 est un gradient boosting~\cite{friedman} de scikit-learn. Il additionne de petits arbres, chacun corrigeant les erreurs des précédents, et accepte des mesures hétérogènes sans mise à l'échelle. Il s'entraîne et s'exécute sur le processeur d'un ordinateur portable.
+
+Trois candidats ont été comparés sur 19\,839 véhicules, avec cinq plis définis par véhicule et une règle de choix écrite avant les calculs~\cite{protocole}. C1 obtient une AP de 0,152, contre 0,109 pour la régression logistique et 0,144 pour une variante plus régularisée. L'écart avec la régression est établi. Celui avec la variante ne l'est pas, et la règle prévoyait alors de garder C1 (annexe~\ref{ann:resultats}). Le tableau~\ref{tab:modele} résume les réglages.
+\begin{tableau}[H]{Modèle C1 et réglages}{tab:modele}
+\begin{tabularx}{\linewidth}{@{}P{4.1cm}Y@{}}
+\haut\h{Paramètre} & \h{Valeur}\\\sous
+Algorithme & \code{HistGradientBoostingClassifier}, 100 itérations, 15 feuilles par arbre\\
+Exécution & Locale, sur processeur, dans l'API et dans le scoreur, avec la même fonction\\
+Seuil & 0,657407128264385, médiane des seuils donnant 10~\% d'alertes dans chacun des cinq plis\\
+Sortie & Score non calibré (\code{RISK\_SCORE\_NOT\_PROBABILITY}) : ni probabilité, ni durée\\
+Gel & Commit \code{621ee14}, avant toute lecture du jeu réservé ; SHA-256 contrôlé au chargement\\\bas
+\end{tabularx}
+\end{tableau}
+\paragraph{RUL expérimentale.} Une étude séparée estime le temps avant réparation avec un modèle de Cox~\cite{cox,rul}. Il ordonne mieux les véhicules que la courbe de Kaplan--Meier~\cite{kaplan}, sans réduire l'erreur de prédiction. L'interface l'affiche à titre de recherche, sans effet sur les ordres.
+
+\subsection{Agent et outils}\label{sec:agent}
+L'agent est un graphe LangGraph de cinq étapes fixes (figure~\ref{fig:agent}). Il observe les relevés et le score, décide selon des règles, puis agit en enregistrant un dossier. Le nombre d'étapes est borné par construction : le graphe est linéaire et ne comporte aucune boucle. L'approbation reste en dehors, pour que l'agent ne puisse pas valider sa propre proposition. Le tableau~\ref{tab:outils} associe à chaque outil son garde-fou.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{06b_agent_compact.pdf}\caption{Graphe LangGraph de l'agent, d'après \code{scania/workflow.py}~\cite{depot}}\label{fig:agent}\end{figure}
+\begin{tableau}[H]{Outils de l'agent}{tab:outils}
+\begin{tabularx}{\linewidth}{@{}P{2.5cm}P{3.0cm}P{2.9cm}P{3.2cm}Y@{}}
+\haut\h{Outil} & \h{Rôle} & \h{Entrées} & \h{Sorties} & \h{Garde-fou}\\\sous
+Fonction de score & Évaluer le risque & Historique du véhicule & Score, seuil, qualité & Relevé incomplet : revue des données, pas d'inspection\\
+SHAP & Expliquer le score & Variables du relevé & Facteurs signés & Somme des contributions vérifiée à chaque appel\\
+Règle de priorité & Trier les alertes & Score et seuil & Haute ou normale & Présentée comme un tri, non comme une gravité\\
+Calendrier de l'atelier & Chercher un créneau & Horaires, dossiers ouverts & Premier créneau libre & Aucun créneau : planification humaine demandée\\
+GMAO simulée & Enregistrer le dossier & Proposition complète & Dossier en attente & L'agent n'a pas le droit d'approuver (403)\\\bas
+\end{tabularx}
+\end{tableau}

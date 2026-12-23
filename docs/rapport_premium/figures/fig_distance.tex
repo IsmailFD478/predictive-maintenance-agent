@@ -3,7 +3,7 @@
 \begin{document}
 \begin{tikzpicture}\begin{axis}[width=14cm,height=5.4cm,ybar,bar width=0.95cm,bar shift=0pt,ymin=0,ymax=0.88,xmin=0.4,xmax=8.6,
 xtick={1,...,8},xticklabels={0 à 6,6 à 12,12 à 24,24 à 48,48 à 96,96 à 192,plus de 192,sans réparation},xticklabel style={align=center,text width=1.45cm},ylabel={score C1 médian},xlabel={distance à la réparation, en pas anonymisés}]
-\addplot[fill=serA,draw=none] coordinates {(1,0.7327679658658619) (2,0.698760334742887) (3,0.6828860550716502) (4,0.597452577574419)};\addplot[fill=ctx!75,draw=none] coordinates {(5,0.4589797238384675) (6,0.1959656222518686) (7,0.04451785621890862) (8,0.1306035195489049)};
+\addplot[fill=serA,draw=none] coordinates {(1,0.7327679658658619) (2,0.698760334742887) (3,0.6828860550716502) (4,0.597452577574419)};\addplot[fill=ctx,draw=none] coordinates {(5,0.4589797238384675) (6,0.1959656222518686) (7,0.04451785621890862) (8,0.1306035195489049)};
 \draw[slate,dashed] (axis cs:0.4,0.657)--(axis cs:8.6,0.657) node[val,text=slate,anchor=south east] {seuil 0,657};
 \node[val,text=white,anchor=north,yshift=-5pt] at (axis cs:1,0.7327679658658619) {0{,}73};\node[val,text=white,anchor=north,yshift=-5pt] at (axis cs:2,0.698760334742887) {0{,}70};\node[val,text=white,anchor=north,yshift=-5pt] at (axis cs:3,0.6828860550716502) {0{,}68};\node[val,text=white,anchor=north,yshift=-5pt] at (axis cs:4,0.597452577574419) {0{,}60};\node[val,anchor=south] at (axis cs:5,0.4589797238384675) {0{,}46};\node[val,anchor=south] at (axis cs:6,0.1959656222518686) {0{,}20};\node[val,anchor=south] at (axis cs:7,0.04451785621890862) {0{,}04};\node[val,anchor=south] at (axis cs:8,0.1306035195489049) {0{,}13};
 \end{axis}\end{tikzpicture}
