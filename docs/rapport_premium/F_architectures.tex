@@ -1,4 +1,4 @@
-\annexe{Architectures détaillées}{ann:archi}{Huit schémas vectoriels tirés du dossier indépendant Architecture\_SCANIA\_PREMIUM.pdf, qui en réunit dix-sept avec leurs notes de lecture.}
+\annexe{Architectures détaillées}{ann:archi}{Huit schémas vectoriels tirés du dossier d'architecture indépendant, qui en réunit dix-sept avec leurs notes de lecture.}
 \subsection{Architecture technique}
 Les services échangent par TimescaleDB, ce qui permet d'en arrêter un sans perdre le travail des autres (figure~\ref{fig:tech}). Grafana ne lit que cette base. La GMAO simulée n'est accessible que par l'API.
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{02_technique.pdf}\caption{Architecture technique, d'après \code{docker-compose.yml} et le code des services~\cite{depot}}\label{fig:tech}\end{figure}

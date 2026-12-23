@@ -140,7 +140,9 @@ def bpmn():
     b.lane("l5", 756, 128, "Atelier\n(simulé)", WHITE)
     # prédiction
     b.event("s", 84, 52, "relevé reçu", 84, 90, "middle", "startEvent", "message")
-    b.task("score", 150, 22, 210, 60, "Calculer le score C1\net ses facteurs", "card", "serviceTask")
+    b.task(
+        "score", 150, 22, 210, 60, "Calculer le score C1\net ses facteurs", "card", "serviceTask"
+    )
     # agent
     b.gate("g1", 255, 186, "Données\ncomplètes ?", 222, 172, "end")
     b.task("rev", 150, 276, 210, 60, "Demander une revue\ndes relevés", "card", "serviceTask")
@@ -148,12 +150,25 @@ def bpmn():
     b.gate("g2", 480, 186, "Score au moins\négal au seuil ?", 480, 134, "middle")
     b.task("mon", 380, 276, 200, 60, "Recommander\nla surveillance", "card", "serviceTask")
     b.event("e2", 618, 306, "", 0, 0)
-    b.task("prep", 620, 152, 172, 68, "Fixer la priorité,\nchercher un créneau", "card", "serviceTask")
+    b.task(
+        "prep", 620, 152, 172, 68, "Fixer la priorité,\nchercher un créneau", "card", "serviceTask"
+    )
     # GMAO et responsable
     b.task("reg", 620, 546, 172, 62, "Enregistrer\nle dossier en attente", "card", "serviceTask")
-    b.task("exam", 420, 376, 190, 72, "Examiner le motif,\nles facteurs, le créneau", "card", "userTask")
+    b.task(
+        "exam",
+        420,
+        376,
+        190,
+        72,
+        "Examiner le motif,\nles facteurs, le créneau",
+        "card",
+        "userTask",
+    )
     b.event("t1", 480, 448, "créneau\nexpiré", 460, 478, "end", "boundaryEvent", "timer", "exam")
-    b.event("t2", 570, 448, "relevé plus\nrécent", 590, 478, "start", "boundaryEvent", "message", "exam")
+    b.event(
+        "t2", 570, 448, "relevé plus\nrécent", 590, 478, "start", "boundaryEvent", "message", "exam"
+    )
     b.gate("g3", 292, 412, "Décision ?", 292, 376, "middle")
     b.task("clo", 430, 578, 180, 62, "Clore le dossier,\nlibérer le créneau", "card", "serviceTask")
     b.event("e3", 520, 706, "rejeté, expiré ou annulé", 544, 711, "start")
@@ -354,7 +369,16 @@ def sequence():
     bar("G", 646, 844)
     msg(654, "A", "G", "BEGIN IMMEDIATE")
     own(664, "G", "huit contrôles")
-    frame(692, 158, "alt", "[tous réussis]", x=112, w=560, tint=g2, els=[(774, "[un contrôle échoue]")])
+    frame(
+        692,
+        158,
+        "alt",
+        "[tous réussis]",
+        x=112,
+        w=560,
+        tint=g2,
+        els=[(774, "[un contrôle échoue]")],
+    )
     d.back.insert(1, f'<rect x="112" y="774" width="560" height="76" fill="{bad}"/>')
     msg(730, "A", "G", "INSERT, COMMIT", bg=g2)
     msg(760, "A", "U", "200, ordre MOCK-…", True, TEAL, bg=g2)
@@ -405,7 +429,11 @@ def etats():
     for y, a, b in [
         (278, "entrée", "créneau réservé dans le calendrier"),
         (322, "même inspection demandée", "le dossier existant est renvoyé"),
-        (366, "approbation [un contrôle échoue]", "409, le dossier reste en attente, sauf créneau déjà commencé : il expire"),
+        (
+            366,
+            "approbation [un contrôle échoue]",
+            "409, le dossier reste en attente, sauf créneau déjà commencé : il expire",
+        ),
         (430, "agent, toutes les 10 s", "les créneaux passés sont clos"),
         (474, "sortie sans approbation", "créneau libéré"),
     ]:
@@ -424,7 +452,14 @@ def etats():
     d.box("app", 120, 640, 240, 84, "", "", "okfill", r=18)
     d.text(240, 674, "Approuvée", 19, 600, WHITE, "middle")
     d.text(240, 698, "APPROVED", 14, 400, WHITE, "middle", mono=True)
-    d.link((240, 520), "app.t", "approbation [huit contrôles réussis]\n/ un ordre simulé créé", "human", at=(240, 580), size=14.5)
+    d.link(
+        (240, 520),
+        "app.t",
+        "approbation [huit contrôles réussis]\n/ un ordre simulé créé",
+        "human",
+        at=(240, 580),
+        size=14.5,
+    )
     d.raw(
         f'<path d="M360 700 q58 6 54 -18 q-4 -20 -48 -16" fill="none" stroke="{INK}" stroke-width="1.6" marker-end="{k100}"/>'
     )
@@ -444,19 +479,156 @@ def erd():
     d.icon("timescale", 0, 0, 38)
     d.text(48, 18, "TimescaleDB", 17, 600, INK)
     d.text(48, 37, "base opérationnelle, lue par Grafana et par l'API", 14.5)
-    d.table("veh", 0, 60, 234, "scania_vehicles", [("PK", "vehicle_id", "integer"), ("", "source", "text"), ("", "category", "text"), ("", "specifications", "jsonb"), ("", "registered_at", T)])
-    d.table("rea", 0, 270, 234, "scania_readouts", [("PK", "vehicle_id", "integer"), ("PK", "time_step", "double"), ("", "received_at", T), ("", "missing", "integer"), ("", "sensor_values", "jsonb")], note="time_step ≥ 0")
-    d.table("rejt", 0, 474, 234, "ingestion_rejects", [("", "received_at", T), ("", "machine_id", "text"), ("", "topic", "text"), ("", "reason", "text"), ("", "detail", "jsonb")], color=MID, note="journal des refus")
-    d.table("ris", 271, 60, 234, "scania_risk", [("PK", "vehicle_id", "integer"), ("PK", "time_step", "double"), ("PK", "model_name", "text"), ("PK", "model_version", "text"), ("", "risk_score", "double"), ("", "threshold", "double"), ("", "alert", "boolean"), ("", "data_incomplete", "bool"), ("", "readouts_used", "integer"), ("", "model_sha256", "text"), ("", "factors", "jsonb"), ("", "families", "jsonb"), ("", "scored_at", T)], note="un score par relevé et par modèle")
-    d.box("vue", 271, 508, 238, 112, "scania_fleet_status", "vue SQL : dernier score et dernière proposition de chaque véhicule", "grey", mono=True, size=15, r=0)
-    d.table("prop", 542, 60, 234, "scania_proposals", [("PK", "draft_id", "text"), ("", "vehicle_id", "integer"), ("", "time_step", "double"), ("", "action", "text"), ("", "priority", "text"), ("", "risk_score", "double"), ("", "slot_start", T), ("", "slot_end", T), ("", "plan_status", "text"), ("", "status", "text"), ("", "order_id", "text"), ("", "approver", "text"), ("", "approved_at", T), ("", "diagnosis", "jsonb"), ("", "trace", "jsonb"), ("", "created_at", T)], note="copie de suivi des dossiers")
-    d.table("not", 542, 508, 234, "notifications", [("PK", "id", "bigserial"), ("", "created_at", T), ("", "channel", "text"), ("", "subject", "text"), ("", "message", "text"), ("", "ref", "text")])
+    d.table(
+        "veh",
+        0,
+        60,
+        234,
+        "scania_vehicles",
+        [
+            ("PK", "vehicle_id", "integer"),
+            ("", "source", "text"),
+            ("", "category", "text"),
+            ("", "specifications", "jsonb"),
+            ("", "registered_at", T),
+        ],
+    )
+    d.table(
+        "rea",
+        0,
+        270,
+        234,
+        "scania_readouts",
+        [
+            ("PK", "vehicle_id", "integer"),
+            ("PK", "time_step", "double"),
+            ("", "received_at", T),
+            ("", "missing", "integer"),
+            ("", "sensor_values", "jsonb"),
+        ],
+        note="time_step ≥ 0",
+    )
+    d.table(
+        "rejt",
+        0,
+        474,
+        234,
+        "ingestion_rejects",
+        [
+            ("", "received_at", T),
+            ("", "machine_id", "text"),
+            ("", "topic", "text"),
+            ("", "reason", "text"),
+            ("", "detail", "jsonb"),
+        ],
+        color=MID,
+        note="journal des refus",
+    )
+    d.table(
+        "ris",
+        271,
+        60,
+        234,
+        "scania_risk",
+        [
+            ("PK", "vehicle_id", "integer"),
+            ("PK", "time_step", "double"),
+            ("PK", "model_name", "text"),
+            ("PK", "model_version", "text"),
+            ("", "risk_score", "double"),
+            ("", "threshold", "double"),
+            ("", "alert", "boolean"),
+            ("", "data_incomplete", "bool"),
+            ("", "readouts_used", "integer"),
+            ("", "model_sha256", "text"),
+            ("", "factors", "jsonb"),
+            ("", "families", "jsonb"),
+            ("", "scored_at", T),
+        ],
+        note="un score par relevé et par modèle",
+    )
+    d.box(
+        "vue",
+        271,
+        508,
+        238,
+        112,
+        "scania_fleet_status",
+        "vue SQL : dernier score et dernière proposition de chaque véhicule",
+        "grey",
+        mono=True,
+        size=15,
+        r=0,
+    )
+    d.table(
+        "prop",
+        542,
+        60,
+        234,
+        "scania_proposals",
+        [
+            ("PK", "draft_id", "text"),
+            ("", "vehicle_id", "integer"),
+            ("", "time_step", "double"),
+            ("", "action", "text"),
+            ("", "priority", "text"),
+            ("", "risk_score", "double"),
+            ("", "slot_start", T),
+            ("", "slot_end", T),
+            ("", "plan_status", "text"),
+            ("", "status", "text"),
+            ("", "order_id", "text"),
+            ("", "approver", "text"),
+            ("", "approved_at", T),
+            ("", "diagnosis", "jsonb"),
+            ("", "trace", "jsonb"),
+            ("", "created_at", T),
+        ],
+        note="copie de suivi des dossiers",
+    )
+    d.table(
+        "not",
+        542,
+        508,
+        234,
+        "notifications",
+        [
+            ("PK", "id", "bigserial"),
+            ("", "created_at", T),
+            ("", "channel", "text"),
+            ("", "subject", "text"),
+            ("", "message", "text"),
+            ("", "ref", "text"),
+        ],
+    )
     d.raw(f'<path d="M0 700 H800" stroke="{RED}" stroke-width="1.6" stroke-dasharray="9 6"/>')
     d.icon("sqlite", 0, 720, 38)
     d.text(48, 738, "SQLite, GMAO simulée", 17, 600, INK)
     d.text(48, 757, "fait foi pour les décisions, écrite par la seule API", 14.5)
-    d.table("dra", 542, 780, 234, "drafts", [("PK", "id", "text"), ("", "payload", "text, JSON")], note="id = SHA-256 du contenu")
-    d.table("ord", 271, 780, 234, "orders", [("PK", "id", "text"), ("UQ", "draft_id", "text"), ("", "approver", "text"), ("", "approved_at", "text"), ("", "payload", "text, JSON")], note="id = MOCK-…")
+    d.table(
+        "dra",
+        542,
+        780,
+        234,
+        "drafts",
+        [("PK", "id", "text"), ("", "payload", "text, JSON")],
+        note="id = SHA-256 du contenu",
+    )
+    d.table(
+        "ord",
+        271,
+        780,
+        234,
+        "orders",
+        [
+            ("PK", "id", "text"),
+            ("UQ", "draft_id", "text"),
+            ("", "approver", "text"),
+            ("", "approved_at", "text"),
+            ("", "payload", "text, JSON"),
+        ],
+        note="id = MOCK-…",
+    )
 
     def rel(a, b, tail, head, **k):
         d.link(a, b, "", "dep", tail=tail, head=head, **k)
@@ -469,11 +641,33 @@ def erd():
     d.link((776, 92), (776, 792), "", "once", via=[(792, 92), (792, 792)], tail="one", head="one")
     d.text(780, 690, "copie faite par le service agent", 14, 400, INK, "end")
     d.text(0, 806, "Lire les relations", 15, 600, INK)
-    d.text(0, 828, "Relations logiques, portées par des identifiants communs. Aucune clé étrangère n'est déclarée.", 14.5, 400, BODY, w=250)
-    d.text(0, 910, "Seule contrainte entre dossier et ordre : orders.draft_id est unique. Un dossier a donc au plus un ordre.", 14.5, 400, BODY, w=250)
+    d.text(
+        0,
+        828,
+        "Relations logiques, portées par des identifiants communs. Aucune clé étrangère n'est déclarée.",
+        14.5,
+        400,
+        BODY,
+        w=250,
+    )
+    d.text(
+        0,
+        910,
+        "Seule contrainte entre dossier et ordre : orders.draft_id est unique. Un dossier a donc au plus un ordre.",
+        14.5,
+        400,
+        BODY,
+        w=250,
+    )
     b = BODY[1:]
-    for x, m, w, t in [(0, "one", 34, "un"), (90, "zone", 44, "zéro ou un"), (240, "zmany", 44, "zéro ou plusieurs")]:
-        d.raw(f'<path d="M{x} 990 h{w}" stroke="{BODY}" stroke-width="1.5" marker-end="url(#{m}-{b})"/>')
+    for x, m, w, t in [
+        (0, "one", 34, "un"),
+        (90, "zone", 44, "zéro ou un"),
+        (240, "zmany", 44, "zéro ou plusieurs"),
+    ]:
+        d.raw(
+            f'<path d="M{x} 990 h{w}" stroke="{BODY}" stroke-width="1.5" marker-end="url(#{m}-{b})"/>'
+        )
         d.text(x + w + 10, 995, t, 14)
     d.text(800, 995, "PK clé primaire, UQ unicité", 14, 400, BODY, "end")
     return d
@@ -497,7 +691,9 @@ def decision_center():
     d.raw(f'<path d="M206 40 V330 M520 40 V330 M520 186 H800" stroke="{LINE}" stroke-width="1.4"/>')
     d.icon("p_registre", 224, 58, 26)
     d.text(258, 78, "Registre", 16, 600, INK)
-    for i, t in enumerate(["véhicule et action", "priorité et score", "statut", "ordre", "approbateur", "créneau"]):
+    for i, t in enumerate(
+        ["véhicule et action", "priorité et score", "statut", "ordre", "approbateur", "créneau"]
+    ):
         y = 96 + i * 36
         d.raw(
             f'<path d="M224 {y + 26} H502" stroke="{LINE}" stroke-width="1.2"/><rect x="392" y="{y + 7}" width="{[96, 60, 84, 72, 90, 66][i]}" height="9" fill="#E2E5E9"/>'
@@ -505,10 +701,26 @@ def decision_center():
         d.text(224, y + 16, t, 14.5)
     d.icon("p_ordre", 538, 58, 26)
     d.text(572, 78, "Fiche d'un dossier", 16, 600, INK)
-    d.text(538, 104, "score, seuil, facteurs, proposition, ordre, approbateur et date", 14.5, 400, BODY, w=246)
+    d.text(
+        538,
+        104,
+        "score, seuil, facteurs, proposition, ordre, approbateur et date",
+        14.5,
+        400,
+        BODY,
+        w=246,
+    )
     d.icon("p_calendrier", 538, 204, 26)
     d.text(572, 224, "Agenda de l'atelier", 16, 600, INK)
-    d.text(538, 250, "créneaux des dossiers en attente et des dossiers approuvés", 14.5, 400, BODY, w=246)
+    d.text(
+        538,
+        250,
+        "créneaux des dossiers en attente et des dossiers approuvés",
+        14.5,
+        400,
+        BODY,
+        w=246,
+    )
     # accès
     d.link((200, 330), (200, 396), "GET /decision-center/decisions", "api", at=(200, 360))
     d.link((620, 330), (620, 396), "GET /decision-center/decisions/{key}", "api", at=(620, 360))
@@ -556,8 +768,30 @@ def decision_center():
         d.icon(ic, 540, 542 + i * 60, 28)
         d.text(580, 554 + i * 60, t, 14.5, 400, BODY, w=216)
     # sources
-    d.box("dra", 60, 780, 240, 92, "drafts", "contenu du dossier et état", "node", shape="cyl", mono=True)
-    d.box("ord", 400, 780, 240, 92, "orders", "ordre, approbateur, date", "node", shape="cyl", mono=True)
+    d.box(
+        "dra",
+        60,
+        780,
+        240,
+        92,
+        "drafts",
+        "contenu du dossier et état",
+        "node",
+        shape="cyl",
+        mono=True,
+    )
+    d.box(
+        "ord",
+        400,
+        780,
+        240,
+        92,
+        "orders",
+        "ordre, approbateur, date",
+        "node",
+        shape="cyl",
+        mono=True,
+    )
     d.link("dra.t", (180, 720), kind="plain")
     d.link("ord.t", (420, 720), kind="plain", via=[(520, 750), (420, 750)])
     d.link("dra.r", "ord.l", "LEFT JOIN", "once", head=None)

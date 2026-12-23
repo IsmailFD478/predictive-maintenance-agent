@@ -264,7 +264,9 @@ figs["confusion_c"] = (
     .replace("(-1.95,", "(-1.4,")
     .replace("pas de réparation\\\\sous", "aucune\\\\réparation sous")
 )
-figs["operation_c"] = figs["operation"].replace("width=11.5cm,height=5.8cm", "width=8.7cm,height=5.6cm")
+figs["operation_c"] = figs["operation"].replace(
+    "width=11.5cm,height=5.8cm", "width=8.7cm,height=5.6cm"
+)
 
 
 def compile_one(item):

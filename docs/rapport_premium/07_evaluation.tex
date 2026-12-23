@@ -35,8 +35,8 @@ Cox régularisé & 0,687 & 0,0180 & Ordonne mieux, ne prédit pas mieux\\\bas
 La RUL n'atteint pas son objectif (tableau~\ref{tab:rul}). Elle est affichée à titre expérimental et n'annonce aucune durée fiable.
 
 \subsection{Analyse des erreurs}\label{sec:erreurs}
-Le tableau~\ref{tab:erreurs} réunit deux erreurs du modèle et trois défauts du logiciel, tous observés pendant l'évaluation ou la recette.
-\begin{tableau}{Cinq erreurs réelles}{tab:erreurs}
+Le tableau~\ref{tab:erreurs} réunit deux erreurs du modèle et trois défauts du logiciel, tous observés pendant l'évaluation ou la recette. Le véhicule 2745 a servi à l'entraînement. Il illustre un mécanisme et ne mesure pas une performance~\cite{demo}.
+\begin{tableau}[H]{Cinq erreurs réelles}{tab:erreurs}
 \setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}P{0.4cm}P{2.6cm}P{2.5cm}P{2.9cm}YP{3.5cm}@{}}
 \haut\h{Nº} & \h{Entrée} & \h{Attendu} & \h{Obtenu} & \h{Cause probable} & \h{Correction}\\\sous
 1 & Véhicule 2745, 11 relevés, réparé dans les 48 pas & Alerte & Score 0,619 pour un seuil de 0,657 : surveillance & Score 0,038 sous le seuil ; budget limité à 10~\% & Envisagée : choisir le budget avec l'atelier\\\sep
@@ -46,7 +46,6 @@ Le tableau~\ref{tab:erreurs} réunit deux erreurs du modèle et trois défauts d
 5 & Proposition en attente, puis relevé plus récent & Proposition annulée & Toujours en attente & Dépassement contrôlé seulement à l'approbation & Faite : \code{241274f}, test ajouté\\\bas
 \end{tabularx}
 \end{tableau}
-Le véhicule 2745 a servi à l'entraînement. Il illustre un mécanisme et ne mesure pas une performance~\cite{demo}.
 
 \subsection{Limites assumées}\label{sec:limites}
 \begin{itemize}

@@ -18,7 +18,7 @@ Paquet vérifié avant écriture & Archive invalide refusée, fichiers conservé
 \end{tableau}
 \subsection{Preuves de la version livrée}
 Les journaux de la figure~\ref{fig:integration} portent sur le commit \code{f19e95c}. Beaucoup de tests unitaires utilisent un petit modèle d'essai, entraîné en quelques instants. Ils prouvent que le code applique les règles, sans rien dire de la qualité de C1. Un premier lancement, le même jour, avait donné deux échecs : le poste n'avait plus que 312~Mio libres, et les garde-fous de mémoire du code avaient arrêté ces deux tests. La suite a donc été relancée en quatre lots, tous réussis. La figure~\ref{fig:persistance} montre l'ordre du 21 décembre conservé après un redémarrage, et la figure~\ref{fig:ci} l'intégration continue.
-\capture{07_validation/07_06_tests_finaux.png}{Journaux des tests finaux, affichés dans la console Windows : unitaires en quatre lots, intégration et style.}{fig:integration}
+\capture[0.86\textwidth]{07_validation/07_06_tests_finaux.png}{Journaux des tests finaux, affichés dans la console Windows : unitaires en quatre lots, intégration et style.}{fig:integration}
 \capture{07_validation/07_07_persistance.png}{Services, comptages et ordre du 21 décembre conservé après redémarrage, lus dans Docker, TimescaleDB et la GMAO simulée.}{fig:persistance}
 \capture{07_validation/07_08_github_actions.png}{Exécutions de l'intégration continue sur la page publique du dépôt, le 22 décembre 2026. Les quatre premières portent sur \code{f19e95c}.}{fig:ci}
 \subsection{Défauts trouvés et corrigés}

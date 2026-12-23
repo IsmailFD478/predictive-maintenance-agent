@@ -136,7 +136,7 @@
       "statut": "OK",
       "date": "2026-12-22",
       "commit": "1d271fd",
-      "dans_le_rapport": true,
+      "dans_le_rapport": false,
       "sha256": "55c4bd6f66a1d978939da763c75c93419314f4341a08b301b6c26bb842b8bb6d"
     },
     {
@@ -220,7 +220,7 @@
       "fichier": "screenshots/06_deployment/06_13_windows_paquet_c1_rul.png",
       "scenario": "Installateur, paquet C1 et RUL",
       "source": "Installateur réel, Windows 11",
-      "resultat": "Paquet authentifié",
+      "resultat": "Contenu conforme aux empreintes attendues",
       "statut": "OK",
       "date": "2026-12-22",
       "commit": "f19e95c",
@@ -334,7 +334,7 @@
       "statut": "FIGURE",
       "date": "2026-12-22",
       "commit": "données gelées",
-      "dans_le_rapport": true,
+      "dans_le_rapport": false,
       "sha256": "df87c4cbd442f9823c544600981d14313f20931ab31e8344e8fda4f7b9be0666"
     },
     {
@@ -433,7 +433,7 @@
       "statut": "FIGURE",
       "date": "2026-12-22",
       "commit": "données gelées",
-      "dans_le_rapport": true,
+      "dans_le_rapport": false,
       "sha256": "f18ced82ef81f361b22111d1d386c47718141a8d36d121c09adbb17ec1710119"
     },
     {
@@ -602,7 +602,7 @@
     },
     {
       "numero": 21,
-      "capture": "Paquet authentique validé",
+      "capture": "Contenu du paquet vérifié",
       "statut": "PRODUITE",
       "fichier": "screenshots/06_deployment/06_13_windows_paquet_c1_rul.png",
       "remarque": ""

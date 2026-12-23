@@ -37,7 +37,11 @@ EDGES = {  # couleur, tirets, largeur
     "plain": (MID, "", 1.4),
     "dep": (BODY, "6 4", 1.3),
 }
-FILES = {400: "IBMPlexSans-Regular.otf", 500: "IBMPlexSans-Medium.otf", 600: "IBMPlexSans-SemiBold.otf"}
+FILES = {
+    400: "IBMPlexSans-Regular.otf",
+    500: "IBMPlexSans-Medium.otf",
+    600: "IBMPlexSans-SemiBold.otf",
+}
 ITALIC = "IBMPlexSans-Italic.otf"
 MONO = {400: "IBMPlexMono-Regular.otf", 600: "IBMPlexMono-SemiBold.otf"}
 
@@ -45,7 +49,8 @@ MONO = {400: "IBMPlexMono-Regular.otf", 600: "IBMPlexMono-SemiBold.otf"}
 @cache
 def font(size, weight, mono=False):
     return ImageFont.truetype(
-        str(FONTS / (MONO[600 if weight >= 600 else 400] if mono else FILES[weight])), int(size * 10)
+        str(FONTS / (MONO[600 if weight >= 600 else 400] if mono else FILES[weight])),
+        int(size * 10),
     )
 
 
@@ -625,7 +630,9 @@ def truetype():
         font_["loca"] = newTable("loca")
         font_["glyf"] = glyf = newTable("glyf")
         glyf.glyphOrder, glyf.glyphs = order, glyphs
-        for g in glyphs.values():  # xMin requis : sinon l'approche gauche de chaque lettre est perdue
+        for (
+            g
+        ) in glyphs.values():  # xMin requis : sinon l'approche gauche de chaque lettre est perdue
             g.recalcBounds(glyf)
         font_["hmtx"].metrics = {
             n: (a, getattr(glyphs[n], "xMin", 0) or 0)

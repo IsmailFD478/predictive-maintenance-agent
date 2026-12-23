@@ -1,48 +1,43 @@
 # Modifications apportées au rapport
 
-- Version à remettre : `docs/rapport_premium/Rapport_SCANIA_FINAL_PREMIUM.pdf` (80 pages).
-- Dossier d'architecture : `docs/rapport_premium/Architecture_SCANIA_PREMIUM.pdf` (17 schémas, 19 pages).
+- Version à remettre : `docs/rapport_premium/Rapport_SCANIA_FINAL.pdf` (66 pages, références terminées page 17).
+- Dossier d'architecture : `docs/rapport_premium/Architecture_SCANIA_PREMIUM.pdf` (17 schémas, 25 pages).
 - Rapport d'origine conservé : `docs/rapport_premium/original/Rapport_SCANIA_final.pdf` (19 pages).
-- La version précédente (`Rapport_SCANIA_FINAL_SOUTENANCE`, 52 pages) reste dans l'historique Git, au commit `788b7ea`.
+- Versions précédentes dans l'historique Git : 80 pages au commit `9152405`, 52 pages au commit `788b7ea`.
 
-## Refonte du 23 décembre
+## Passage au modèle du professeur
 
-### Structure
+- Le corps suit les dix sections demandées et tient en 17 pages, références comprises.
+- Les captures, les résultats détaillés, les preuves, huit schémas et les contributions sont en annexe.
+- Ajouts : cahier des charges avec statut et preuve, alternatives écartées, parcours d'une requête, extraits de code, cinq erreurs réelles, semaines prévues et réalisées, difficultés, réponses réelles de l'API.
+- Remerciements, abstract et listes de figures et de tableaux retirés : le modèle ne les demande pas.
 
-- Huit chapitres, une introduction, une conclusion et quatre annexes. Chaque chapitre commence sur une nouvelle page avec une courte présentation.
-- Remerciements, résumé, abstract, table des matières, liste des figures et liste des tableaux : une page propre à chacun.
-- Résultats scientifiques, tests logiciels, recette et limites dans des sections distinctes du chapitre 7.
-- Bibliographie de 24 références, avec citations cliquables.
+## Présentation
 
-### Schémas
+- Titres anthracite, texte gris foncé, fond blanc, filets fins. Le rouge, le bleu marine et le vert servent à quelques repères.
+- Polices IBM Plex Sans, IBM Plex Mono et Linux Libertine, sous licence libre et incluses.
+- Une page de séparation ouvre chaque annexe et chaque partie du dossier. Le corps n'en a pas, à cause de la limite de 20 pages.
 
-- Dix-huit schémas redessinés à partir du code : fonctionnel, technique, données, C1, RUL, LangGraph, BPMN 2.0, quatre vues UML ou de données, Decision Center, transactions, Docker, installateur, MLOps, CI et contributions.
-- Pour chacun, un PDF vectoriel, un SVG et une source `.drawio`. S'y ajoutent un `.bpmn` et quatre `.puml`.
-- Sources : `docs/rapport_premium/architectures`. Régénération par `build.py`.
+## Schémas
 
-### Graphiques
+- Les dix-sept schémas ont été redessinés et agrandis. S'y ajoutent une vue générale, un graphe d'agent compact, une couverture et les contributions, soit 21 fichiers `.drawio`, `.svg` et `.pdf`, un `.bpmn` et quatre `.puml`.
+- LangGraph est un graphe orienté. La séquence UML distingue succès et échec. Le modèle de données porte ses cardinalités.
+- Régénération : `docs/rapport_premium/architectures/build.py`.
 
-- Douze graphiques, tracés depuis les résultats enregistrés. Cinq sont nouveaux : valeurs manquantes, écarts entre modèles, développement et jeu réservé, facteurs SHAP, délai entre relevé et score.
-- Une seule palette, contrôlée pour les daltonismes courants.
+## Corrections de fond
 
-### Texte
-
-- Rédaction reprise en entier : phrases plus directes, vocabulaire constant, transitions entre chapitres, abstract réécrit.
-- Sept fiches pour les contributions de Hind HILAL : problème, difficulté, solution, composants, preuves, résultat, valeur ajoutée. Les apports d'Asmaa EL RHERARI et d'Ismail FAIDA ont leur propre section.
-
-### Correction de fond
-
-- La capture `04_03_droit_refuse.png` était mal légendée. Elle montre un jeton **d'approbateur** refusé pour **proposer**, et non le jeton de l'agent refusé pour approuver. Les deux refus ont été contrôlés dans le même parcours. La légende, le texte et le manifeste des captures sont corrigés.
+- « Paquet authentique » est devenu « contenu conforme aux empreintes attendues » : une empreinte SHA-256 ne prouve pas l'identité de l'expéditeur.
+- La lecture dans TimescaleDB est décrite avant la transaction SQLite, et non dedans.
 
 ## Inchangé
 
-Code de l'application, modèle C1, seuil, métriques, jeu réservé et résultats RUL. Aucun entraînement, aucune évaluation et aucune campagne de tests n'ont été relancés pour cette refonte.
+Code de l'application, modèle C1, seuil, métriques, jeu réservé et résultats RUL. Aucun entraînement, aucune évaluation et aucune campagne de tests n'ont été relancés.
 
 ## Écarts avec la demande
 
-- La courbe ROC, la courbe précision-rappel complète et la distribution des scores exigent des données par véhicule absentes du dépôt. Le rapport montre les points d'opération, les déciles et les médianes publiés.
-- Trois captures demandées n'ont pas de fichier dédié : idempotence, filtrage, pagination et export. Ces points ont été vérifiés par test ou dans le navigateur (`docs/report_assets/SCREENSHOTS_MANIFEST.json`).
+- La courbe ROC, la courbe précision-rappel complète et la distribution des scores exigent des données par véhicule absentes du dépôt.
+- Les éléments attendus de l'équipe sont listés dans `docs/CONFORMITE_TEMPLATE_PROFESSEUR.md`.
 
 ## Compilation
 
-`sh docs/rapport_premium/build.sh` (TeX Live ou MiKTeX avec LuaLaTeX, biber et latexmk). Polices Inter, JetBrains Mono et Linux Libertine sous licence OFL, incluses. Pictogrammes simple-icons sous licence CC0.
+`sh docs/rapport_premium/build.sh` (TeX Live ou MiKTeX avec LuaLaTeX, biber et latexmk).

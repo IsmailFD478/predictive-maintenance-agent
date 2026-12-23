@@ -18,17 +18,17 @@ Le lanceur génère les mots de passe et les jetons sur le poste, dans un dossie
 Le paquet privé contient un modèle sérialisé, dangereux à charger s'il est altéré. Le lanceur contrôle donc la liste des fichiers, leur taille et leur empreinte SHA-256 avant toute copie. Ce contrôle prouve que le \textbf{contenu est celui attendu} par le dépôt. Il n'authentifie pas l'expéditeur, ce qui demanderait une signature numérique.
 
 \subsection{Déploiement}
-La pile s'exécute avec Docker Compose. Huit services restent actifs (tableau~\ref{tab:services}). Deux tâches ponctuelles s'y ajoutent : la création du schéma et le replay. Les ports ne sont ouverts que sur \code{127.0.0.1}.
+La pile s'exécute avec Docker Compose. Huit services restent actifs (tableau~\ref{tab:services}). Deux tâches ponctuelles s'y ajoutent : la création du schéma et le replay. Les ports, notés poste → conteneur, ne sont ouverts que sur \code{127.0.0.1}.
 \begin{tableau}[H]{Services déployés, ports et vérifications de santé}{tab:services}
-\begin{tabularx}{\linewidth}{@{}P{2.4cm}P{4.4cm}P{2.6cm}YP{2.4cm}@{}}
-\haut\h{Service} & \h{Image ou Dockerfile} & \h{Port, poste → conteneur} & \h{Vérification de santé} & \h{Volume}\\\sous
+\begin{tabularx}{\linewidth}{@{}P{2.5cm}P{3.9cm}P{2.6cm}YP{2.3cm}@{}}
+\haut\h{Service} & \h{Image ou Dockerfile} & \h{Port} & \h{Vérification de santé} & \h{Volume}\\\sous
 API et interface & Dockerfile du projet & 18002 → 8000 & \code{GET /health} & \code{scania-orders}\\
 Grafana & \code{grafana/grafana:11.6.0} & 13000 → 3000 & \code{GET /api/health} & \code{grafana-data}\\
 MLflow & Dockerfile du projet & 15001 → 5000 & \code{GET /health} & \code{mlflow-data}\\
 TimescaleDB & \code{timescaledb:latest-pg17} & 15433 → 5432 & \code{pg\_isready} & \code{timescale-data}\\
-Mosquitto & \code{eclipse-mosquitto:2} & 11883 → 1883 & Lecture de \code{\$SYS/broker/uptime} & \code{mosquitto-data}\\
-Ingestion & Dockerfile du projet & Aucun & Fichier témoin, moins de 30~s & Aucun\\
-Scoreur, agent & Dockerfile du projet & Aucun & Fichier témoin, moins de 120~s & Aucun\\\bas
+Mosquitto & \code{eclipse-mosquitto:2} & 11883 → 1883 & \code{\$SYS/broker/uptime} & \code{mosquitto-data}\\
+Ingestion & Dockerfile du projet & Aucun & Fichier témoin, < 30~s & Aucun\\
+Scoreur, agent & Dockerfile du projet & Aucun & Fichier témoin, < 120~s & Aucun\\\bas
 \end{tabularx}
 \end{tableau}
 Un lanceur unique vérifie le paquet, crée les secrets, importe C1, démarre les services et ne publie que les relevés absents. La même commande installe, reprend et redémarre~\cite{deploiement}. L'installateur Windows en donne une version graphique. Un arrêt ou une réinstallation conserve les cinq volumes. L'annexe~\ref{ann:installation} détaille la procédure.
