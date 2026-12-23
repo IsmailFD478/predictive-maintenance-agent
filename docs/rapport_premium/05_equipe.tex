@@ -11,12 +11,13 @@ Le tableau~\ref{tab:jalons} reconstitue le déroulement à partir des dates du d
 18 & Parcours métier & Refonte de l'interface et \textit{Decision Center}\\
 19 & Fiabilisation & Lanceur, stabilisation, étude RUL et intégration des branches\\
 21 & Installation & Installateur graphique Windows et recette de persistance\\
-22 & Audit final & Vérifications sur la version auditée, correction des créneaux, refonte de l'installateur, présent rapport\\
+22 & Audit et recette finale & Correction des créneaux, refonte de l'installateur, recette Windows avec C1 et la RUL, corrections qui en découlent\\
+23 & Rapport & Mise à jour des preuves et des captures\\
 \end{tabularx}
 \end{tableau}
 
 \subsection{Méthode de travail}
-Le travail a été partagé par domaine, puis réuni par demandes de fusion et contrôles automatiques. Les protocoles d'expérience ont été écrits avant les calculs, et les guides de reprise décrivent ce qui a été vérifié sur chaque poste. La stabilisation est intégrée à la branche principale. La version qui la réunit avec la RUL et l'installateur se trouve encore sur une branche d'intégration~\cite{prs}.
+Le travail a été partagé par domaine, puis réuni par demandes de fusion et contrôles automatiques. Les protocoles d'expérience ont été écrits avant les calculs, et les guides de reprise décrivent ce qui a été vérifié sur chaque poste. La stabilisation est intégrée à la branche principale. La version qui la réunit avec la RUL et l'installateur est proposée dans la demande de fusion n\textsuperscript{o}~14, sans conflit avec la branche principale. La fusion attend l'accord de l'équipe~\cite{prs}.
 
 \subsection{Difficultés rencontrées et solutions}
 \begin{tableau}{Difficultés et réponses apportées}{Difficultés et réponses apportées}{tab:difficultes}
@@ -25,7 +26,8 @@ Le travail a été partagé par domaine, puis réuni par demandes de fusion et c
 Suivi incomplet & Une partie des historiques s'arrête trop tôt pour connaître l'issue & Cible à trois valeurs et découpage par véhicule\\
 Versions incompatibles & Avec une version plus récente de pandas, 34 tests échouaient lors de la fusion & Environnement unique, aligné sur l'entraînement de C1\\
 Reprise après interruption & Un second lancement répétait des relevés ou gardait une ancienne image & Comparaison avec le jeu attendu, image renouvelée à chaque révision\\
-Mémoire limitée & Une première recette s'est arrêtée au contrôle de mémoire & Seuil conservé, recette reprise avec une mémoire suffisante\\
+Mémoire limitée & Plusieurs installations se sont arrêtées au contrôle de mémoire & Seuil conservé, installation reprise avec une mémoire suffisante\\
+Défauts invisibles aux tests & La RUL et le refus d'une proposition n'étaient pas utilisables dans l'interface & Parcours rejoué dans un navigateur avec les vrais modèles, puis tests ajoutés\\
 \end{tabularx}
 \end{tableau}
 
@@ -53,7 +55,7 @@ Le travail de Hind HILAL part d'une chaîne qui savait calculer un score et pré
 \etape{Problème initial}{Une proposition pouvait être approuvée après l'arrivée d'un nouveau relevé ou l'expiration de son créneau, et deux dossiers pouvaient viser la même inspection.}
 \etape{Solution apportée}{Refus des propositions obsolètes ou expirées, rejet et annulation, déduplication, contrôle de capacité.}
 \etape{Implémentation}{Contrôles et création de l'ordre dans une même transaction SQLite \code{BEGIN IMMEDIATE} ; répétition d'une approbation renvoyant l'ordre existant.}
-\etape{Validation}{Tests de concurrence, de capacité et de transitions ; recette isolée avec huit approbations simultanées et un seul ordre (figures~\ref{fig:securite} et~\ref{fig:metier}).}
+\etape{Validation}{Tests de concurrence, de capacité et de transitions ; recette isolée avec huit approbations simultanées et un seul ordre (figure~\ref{fig:securite} et tableau~\ref{tab:tests}).}
 \etape{Valeur ajoutée}{Une erreur de manipulation ou un double clic ne produit pas d'intervention en double.}
 \end{contrib}
 \begin{contrib}{Réconciliation et parc réel}{79c9cc9}
@@ -70,11 +72,11 @@ Le travail de Hind HILAL part d'une chaîne qui savait calculer un score et pré
 \etape{Validation}{Tests de reprise et de renouvellement d'image ; recette Docker avec huit services, 46 relevés et 46 scores (figure~\ref{fig:deploiement}, tableau~\ref{tab:campagnes}).}
 \etape{Valeur ajoutée}{La même version peut être installée sur un autre poste et reprise après une coupure.}
 \end{contrib}
-\begin{contrib}{Installateur Windows}{f897417, 7fab40f}
+\begin{contrib}{Installateur Windows}{f897417, 7fab40f, 15a892f}
 \etape{Problème initial}{Le lanceur restait réservé à une personne à l'aise avec la ligne de commande.}
 \etape{Solution apportée}{Une application graphique qui vérifie, installe, arrête et redémarre. Hind HILAL en a ensuite défini la refonte : parcours par étapes, progression réelle, messages en français et état des services.}
 \etape{Implémentation}{Interface tkinter séparée des contrôles, étapes annoncées par le lanceur, exécutable produit par la CI, aucune donnée privée embarquée. Le code de la refonte a été écrit avec l'assistance de Claude Code.}
-\etape{Validation}{Première version : recette du 21 décembre sous Windows~11, avec conservation des relevés, des scores et de l'ordre approuvé. Refonte : 21 tests et exécution sous Linux ; installation complète sous Windows à rejouer (figures~\ref{fig:refus}, \ref{fig:installateur}, \ref{fig:instservices} et~\ref{fig:insterreur}).}
+\etape{Validation}{Première version : recette du 21 décembre sous Windows~11, avec conservation des relevés, des scores et de l'ordre approuvé. Refonte : 22 tests, puis installation complète sous Windows le 22 décembre avec C1 et la RUL (figures~\ref{fig:refus}, \ref{fig:paquet}, \ref{fig:installateur} et~\ref{fig:instservices}).}
 \etape{Valeur ajoutée}{Une démonstration peut être préparée sans connaître Docker en détail.}
 \end{contrib}
 \begin{contrib}{Consolidation et transfert}{7fa152e, b150bf2}
@@ -83,6 +85,13 @@ Le travail de Hind HILAL part d'une chaîne qui savait calculer un score et pré
 \etape{Implémentation}{Fusion des travaux, journal d'acceptation qui sépare les résultats historiques des résultats actuels.}
 \etape{Validation}{CI réussie sur l'intégration, 291 tests réussis localement le 19 décembre (figure~\ref{fig:ci}).}
 \etape{Valeur ajoutée}{L'équipe sait ce qui est prouvé, ce qui manque et qui peut le fournir.}
+\end{contrib}
+\begin{contrib}{Recette finale et corrections}{72ce18a à f19e95c}
+\etape{Problème initial}{La version réunie n'avait jamais été exécutée en entier avec les deux modèles authentiques.}
+\etape{Solution apportée}{Une recette complète sous Windows, puis la correction de chaque défaut constaté.}
+\etape{Implémentation}{Vue du parc, courbe du score, refus confirmé, agenda de l'atelier, affichage de la RUL, clôture des propositions dépassées. Le code et les tests ont été écrits avec l'assistance de Claude Code, sous la direction de Hind HILAL.}
+\etape{Validation}{322 tests unitaires, 9 tests d'intégration, 19 contrôles dans le navigateur et 13 contrôles métier réussis (tableaux~\ref{tab:defauts} et~\ref{tab:audit}).}
+\etape{Valeur ajoutée}{La version remise est celle qui a été installée, essayée et photographiée.}
 \end{contrib}
 
 \subsection{Contributions d'Asmaa EL RHERARI : données, modèles et validation scientifique}
@@ -97,7 +106,7 @@ Ismail FAIDA a posé l'infrastructure (Mosquitto, TimescaleDB, Grafana, MLflow),
 \caption{Synthèse des contributions vérifiées}\label{tab:contrib}
 \begin{tabularx}{\textwidth}{P{1.65cm}P{2.35cm}YP{2.9cm}P{3.0cm}P{2.15cm}}
 \tete\h{Membre} & \h{Responsabilité} & \h{Contributions techniques} & \h{Livrables} & \h{Preuves} & \h{Impact}\\
-\textbf{Hind HILAL} & Industrialisation, expérience utilisateur, fiabilité opérationnelle & Refonte web, \textit{Decision Center}, transitions métier, déduplication, réconciliation, lanceur, installateur Windows, consolidation & Interface \code{/ui}, registre, \code{scania\_deploy.py}, \code{scania\_installer.py}, guides de déploiement et de transfert & PR 4, 7, 10, 11 et 13 ; commits \code{013a423}, \code{07d1297}, \code{317bedf}, \code{7bdab00}, \code{f897417}, \code{7fab40f} ; tests du registre, des transitions et de l'installateur & Décisions retrouvables, ordres uniques, installation reproductible\\
+\textbf{Hind HILAL} & Industrialisation, expérience utilisateur, fiabilité opérationnelle & Refonte web, \textit{Decision Center}, transitions métier, déduplication, réconciliation, lanceur, installateur Windows, consolidation & Interface \code{/ui}, registre, \code{scania\_deploy.py}, \code{scania\_installer.py}, guides de déploiement et de transfert & PR 4, 7, 10, 11, 13 et 14 ; commits \code{013a423}, \code{07d1297}, \code{317bedf}, \code{7bdab00}, \code{f897417}, \code{b6182c2}, \code{241274f} ; tests du registre, des transitions et de l'installateur & Décisions retrouvables, ordres uniques, installation reproductible\\
 \textbf{Asmaa EL~RHERARI} & Données, modèles, validation scientifique & Audit des données, cible, protocoles, comparaison des modèles, C1, évaluation unique, première API avec agent et GMAO, étude RUL & Modèle C1 gelé, rapports de qualité et d'évaluation, protocoles, module RUL & PR 3, 8 et 12 ; gel \code{621ee14} ; rapport d'évaluation finale & Résultat scientifique traçable et limites connues\\
 \textbf{Ismail FAIDA} & Infrastructure, ingestion, chaîne commune & Compose, MQTT, schéma SQL, ingestion, chaîne synthétique, scoreur, SHAP, service agent, replay, Grafana, CI & Chaîne Docker complète, tableau Grafana, calendrier de l'atelier & Commits \code{da3b72b}, \code{6ddb98c}, \code{5a0084d} ; replay de 922 relevés & Une chaîne unique, du relevé à la proposition\\
 \end{tabularx}
@@ -109,7 +118,7 @@ L'intérêt du projet ne tient pas au seul modèle. Il réunit dans un même par
 
 La figure~\ref{fig:valeur} part des besoins du responsable de maintenance et indique, pour chacun, la réponse apportée, les domaines mobilisés et ce qui a été constaté.
 
-\schema{arch9_valeur.pdf}{Des besoins du responsable aux preuves du projet}{Des besoins du responsable aux preuves du projet. Résultats issus des recettes du 17 au 21 décembre et de l'évaluation unique~\cite{depot}.}{fig:valeur}
+\schema{arch9_valeur.pdf}{Des besoins du responsable aux preuves du projet}{Des besoins du responsable aux preuves du projet. Résultats issus des recettes du 17 au 22 décembre et de l'évaluation unique~\cite{depot}.}{fig:valeur}
 
 \subsection{Ce qui est démontré, ce qui reste à mesurer}
 Le tableau~\ref{tab:valeur} sépare les résultats obtenus des bénéfices espérés.
@@ -133,11 +142,11 @@ Le passage à un atelier demanderait quatre conditions : une source de relevés 
 \section{Conclusion et perspectives}
 Le projet cherchait à savoir si les relevés d'un véhicule peuvent aider à choisir ceux à examiner d'abord. La réponse est positive, avec une portée limitée. Sur 3\,710 véhicules réservés, C1 obtient une AP de 0,129, contre 0,029 au hasard, et signale 44 réparations sur 108 au prix de 403 alertes. Ce résultat justifie une aide à la priorisation, mais pas une décision automatique.
 
-L'application traduit cette limite dans son fonctionnement. Elle montre le score et ses facteurs, distingue la surveillance de l'inspection et réserve la création d'un ordre à une personne habilitée. Le registre conserve ensuite ce qui a été décidé, par qui et pourquoi. Sur le profil de six véhicules, les 46 relevés ont produit 46 scores, et l'ordre approuvé a été retrouvé après redémarrage.
+L'application traduit cette limite dans son fonctionnement. Elle montre le score et ses facteurs, distingue la surveillance de l'inspection et réserve la création d'un ordre à une personne habilitée. Le registre conserve ensuite ce qui a été décidé, par qui et pourquoi. Sur le profil de six véhicules, les 46 relevés ont produit 46 scores, et l'ordre approuvé a été retrouvé après redémarrage. La version remise réunit C1, la RUL et la gestion des décisions ; elle a été installée et recettée en entier sous Windows.
 
 Quatre suites paraissent prioritaires :
 \begin{enumerate}
-\item \textbf{Recetter la version réunie}, avec C1, la RUL et la stabilisation, à partir des paquets authentiques sur la révision remise et avec le nouvel installateur sous Windows.
+\item \textbf{Installer sur un poste vierge}, sans image Docker en cache, et mesurer la tenue du système avec davantage de véhicules.
 \item \textbf{Évaluer C1 en suivi continu} sur une population nouvelle, afin de mesurer les alertes répétées et le délai utile, puis choisir un seuil avec l'atelier.
 \item \textbf{Étudier le rôle de l'âge} et calibrer le score, pour distinguer l'usure générale d'un signal propre au composant.
 \item \textbf{Préparer le raccordement à une GMAO réelle}, en définissant les rôles, la révocation des accès et la conservation des décisions.

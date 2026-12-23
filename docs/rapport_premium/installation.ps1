@@ -1,7 +1,7 @@
 $depot = 'https://github.com/IsmailFD478/predictive-maintenance-agent.git'
 $zip = 'C:\chemin\SCANIA_DEPLOYMENT_INPUTS.zip'
 $projet = 'scania-deployment-final-integrated'
-git clone --branch userhilal/scania-final-integration $depot
+git clone --branch claude/elegant-volta-la23x7 $depot
 cd predictive-maintenance-agent
 Get-FileHash $zip -Algorithm SHA256
 uv sync --frozen

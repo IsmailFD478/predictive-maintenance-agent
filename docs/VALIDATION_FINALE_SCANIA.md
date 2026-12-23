@@ -1,6 +1,18 @@
 # Validation finale SCANIA
 
-**État : incomplète.** La recette C1 + RUL + stabilisation et l'installation Windows avec la nouvelle interface n'ont pas été exécutées.
+**État : recette Windows réalisée avec C1 et la RUL authentiques, commit `f19e95c`.** Les sections plus bas décrivent l'audit antérieur, sans paquet privé : leurs mentions « Non exécutée » et « Non » sont remplacées par ce tableau.
+
+| Contrôle (Windows 11, 22 décembre 2026) | Résultat |
+|---|---|
+| Tests unitaires | 322 réussis, 0 échec, 0 ignoré (quatre lots) |
+| Tests d'intégration | 9 réussis, 1 ignoré : modèle synthétique historique absent |
+| Parcours dans le navigateur | 19 sur 19 |
+| Règles métier par l'API | 13 sur 13, pile isolée |
+| RUL, API comparée au calcul direct | 6 véhicules sur 6 |
+| Installation graphique, paquet C1 + RUL | 9 étapes sur 9, 8 services, 6 / 46 / 46 |
+| Persistance | Ordre du 21 décembre conservé |
+
+Limites : un seul poste, image Docker déjà en cache, quatre essais d'installation arrêtés auparavant par le garde-fou mémoire. GMAO simulée, relevés rejoués, RUL expérimentale.
 
 Chaque campagne vaut pour son commit et son environnement. Les totaux ne s'additionnent pas.
 

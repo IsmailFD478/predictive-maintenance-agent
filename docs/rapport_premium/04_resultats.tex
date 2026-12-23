@@ -2,23 +2,24 @@
 \subsection{Stratégie}
 Les vérifications logicielles répondent à deux questions. Le score enregistré est-il identique à celui du modèle chargé directement ? Le parcours métier résiste-t-il aux requêtes répétées, aux droits insuffisants et aux interruptions ? Les tests unitaires examinent les règles une par une ; les recettes Docker observent les services et les bases en fonctionnement. Aucune de ces vérifications ne mesure la qualité prédictive de C1, traitée à la section~\ref{sec:resultats}.
 
-\subsection{Campagne du 22 décembre sur la version auditée}
-L'audit final a porté sur le commit \code{1d271fd}, puis sur \code{7fab40f}, qui n'ajoute que le nouvel installateur. Il s'est déroulé dans un environnement Linux sans le paquet privé (modèle C1 et relevés de démonstration). Cette contrainte délimite ce qui a pu être vérifié (tableau~\ref{tab:audit} et figure~\ref{fig:integration}).
+\subsection{Recette finale du 22 décembre}
+La version livrée, au commit \code{f19e95c}, a été vérifiée sous Windows~11 avec les paquets authentiques de C1 et de la RUL (tableau~\ref{tab:audit}). Les scénarios qui créent ou annulent des dossiers ont été joués dans une pile Docker séparée, avec ses propres volumes, afin de préserver les décisions déjà enregistrées. Les commits suivants ne modifient que la documentation.
 
-\begin{tableau}{Vérifications exécutées le 22 décembre 2026}{Vérifications exécutées le 22 décembre 2026. Tests unitaires et installateur : \code{7fab40f}. Autres lignes : \code{1d271fd}}{tab:audit}
-\begin{tabularx}{\textwidth}{P{4.4cm}P{3.5cm}Y}
+\begin{tableau}{Recette finale, Windows~11, commit \code{f19e95c}}{Recette finale du 22 décembre 2026, Windows~11, commit \code{f19e95c}}{tab:audit}
+\begin{tabularx}{\textwidth}{P{3.9cm}P{3.7cm}Y}
 \tete\h{Vérification} & \h{Résultat} & \h{Précision}\\
-Tests unitaires & 312 réussis, 2 ignorés, 1 en échec & L'échec vient de la bibliothèque PyTorch, non installable dans cet environnement. Il concerne la chaîne synthétique historique\\
-Tests d'intégration & 8 réussis, 2 ignorés & Mosquitto, TimescaleDB, MLflow et ingestion réels. Les 2 tests ignorés exigent un modèle ou le jeu de démonstration\\
-Tests ciblés & 33 réussis & Registre, transitions, reprise, créneaux, installateur (sous-ensemble des tests unitaires)\\
-Installateur & 21 tests réussis, quatre écrans exécutés & Prérequis, refus d'une archive étrangère, état de trois services réels, erreur expliquée. Exécutable construit et ouvert sous Linux\\
-Services Docker sans modèle & 5 services sains, initialisation terminée & Image construite sans PyTorch\\
-API sans modèle C1 & Démarrage refusé & Comportement attendu : aucun modèle de secours\\
+Tests unitaires & 322 réussis, aucun échec, aucun ignoré & Suite complète exécutée en quatre lots, PyTorch compris\\
+Tests d'intégration & 9 réussis, 1 ignoré & Services réels. Le test ignoré demande le modèle synthétique historique, hors du périmètre SCANIA\\
+Parcours dans le navigateur & 19 contrôles sur 19 & Du choix du véhicule à l'export, écrans mobile et tablette compris\\
+Règles métier par l'API & 13 contrôles sur 13 & Dont huit approbations simultanées pour un seul ordre, créneau déjà pris refusé, redémarrage sans perte\\
+RUL authentique & 6 véhicules sur 6 & Réponse de l'API identique au calcul direct\\
+Installation graphique & Neuf étapes sur neuf & Paquet C1 et RUL, 8 services sains, 6 véhicules, 46 relevés, 46 scores\\
+Persistance & Ordre du 21 décembre conservé & Après réinstallation, changement d'image et redémarrage (figure~\ref{fig:persistance})\\
 Style et format & Réussi & Ruff sur l'ensemble du dépôt\\
 \end{tabularx}
 \end{tableau}
 
-\capture[0.95\textwidth]{07_validation/07_02_tests_integration.png}{Tests d'intégration exécutés contre les services Docker démarrés}{Tests d'intégration exécutés contre les services Docker démarrés, capture du 22 décembre 2026.}{fig:integration}
+\capture[0.92\textwidth]{07_validation/07_06_tests_finaux.png}{Journaux des tests finaux affichés dans la console Windows}{Journaux des tests finaux, affichés dans la console Windows : unitaires en quatre lots, intégration et style.}{fig:integration}
 
 \subsection{Recettes antérieures avec le modèle C1}
 Le projet a évolué pendant les essais, et chaque campagne ne vaut que pour la version testée. Les chiffres du tableau~\ref{tab:campagnes} ne doivent donc pas être additionnés.
@@ -33,15 +34,16 @@ Recette GMAO isolée, 19~déc. & 10 contrôles réussis. Huit approbations simul
 Finalisation RUL \code{dad70a0}, Windows, 19~déc. & 278 tests réussis, 9 désélectionnés. Couverture de 51~\% des lignes. 8 services sains, RUL disponible & Sans la stabilisation\\
 Intégration \code{f897417}, CI, 21~déc. & 295 tests réussis, 2 ignorés, 9 désélectionnés & Couverture non mesurée\\
 Installateur \code{f897417}, Windows~11, 21~déc. & 8 services, 46 relevés, 46 scores. Ordre conservé après arrêt, redémarrage et réinstallation & Paquet C1 seul, sans RUL\\
+Audit \code{1d271fd} et \code{7fab40f}, Linux, 22~déc. & 312 tests unitaires réussis, 2 ignorés, 1 en échec faute de PyTorch. 8 tests d'intégration réussis, 2 ignorés & Sans modèle C1\\
 \end{tabularx}
 \end{tableau}
 
-\begin{retenir}[Ce qui n'est pas encore vérifié]
-La version qui réunit C1, la RUL et la stabilisation est couverte par les tests automatisés, mais son déploiement complet avec le paquet RUL authentique n'a pas été recetté. La correction du 22 décembre n'a pas non plus été rejouée avec le modèle C1, et le nouvel installateur n'a pas encore réalisé d'installation complète sous Windows.
+\begin{retenir}[Portée de ces vérifications]
+Elles montrent que le système complet fonctionne sur un poste, avec six véhicules et des relevés rejoués. Elles ne mesurent ni la qualité prédictive de C1, établie séparément, ni la tenue en charge, ni le comportement dans un atelier réel. L'installation finale a été faite sur un poste où Docker disposait déjà des couches de l'image.
 \end{retenir}
 
 \subsection{Intégration continue}
-À chaque envoi de code, GitHub Actions installe les dépendances verrouillées, contrôle le style, exécute pytest, vérifie que l'interface est servie depuis le paquet Python installé et construit l'image Docker. Un second processus fabrique l'installateur Windows et ouvre brièvement son interface. Les deux ont réussi sur \code{f897417}~\cite{ci}. La CI ne démarre pas l'ensemble des services, d'où l'intérêt des recettes locales.
+À chaque envoi de code, GitHub Actions installe les dépendances verrouillées, contrôle le style, exécute pytest, vérifie que l'interface est servie depuis le paquet Python installé et construit l'image Docker. Un second processus fabrique l'installateur Windows et ouvre brièvement son interface. Les deux ont réussi sur \code{f19e95c}, la version recettée (figure~\ref{fig:ci})~\cite{ci}. La CI ne démarre pas l'ensemble des services, d'où l'intérêt des recettes locales.
 
 \section{Résultats scientifiques}\label{sec:resultats}
 \subsection{Protocole d'évaluation}
@@ -112,5 +114,6 @@ Dans le décile le plus élevé du jeu réservé, le score moyen atteint 0,765 a
 \item Le replay republie des données enregistrées. Aucune collecte en direct sur un camion n'a été réalisée.
 \item La GMAO est simulée par une base SQLite locale. Aucun atelier réel ne reçoit les ordres.
 \item L'application a été recettée sur un poste, avec six véhicules. Ni la charge, ni la haute disponibilité, ni un accès réseau chiffré n'ont été étudiés.
+\item L'installation demande plus de 1\,536~Mio de mémoire libre. Sur un poste chargé, le lanceur s'arrête et explique pourquoi.
 \item La capacité de l'atelier est définie à deux endroits, le calendrier de l'agent et une variable de l'API. Les deux valent 1 par défaut, mais devraient être unifiées avant d'ajouter une baie.
 \end{itemize}

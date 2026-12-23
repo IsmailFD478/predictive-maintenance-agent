@@ -16,7 +16,7 @@
 
 \paragraph{En ligne de commande (PowerShell).} Remplacer le chemin du paquet, puis comparer l'empreinte affichée à celle communiquée par l'équipe avant de poursuivre.
 \lstinputlisting{installation.ps1}
-Le message \code{SCANIA\_DEPLOYMENT\_READY} indique que les services répondent et que les comptages sont complets. La branche indiquée correspond à la révision \code{f897417} ; la correction des créneaux (\code{1d271fd}) et le nouvel installateur (\code{7fab40f}) s'y ajouteront après fusion.
+Le message \code{SCANIA\_DEPLOYMENT\_READY} indique que les services répondent et que les comptages sont complets. La version recettée est le commit \code{f19e95c} de la branche \code{claude/elegant-volta-la23x7}, proposée dans la demande de fusion n\textsuperscript{o}~14.
 
 \section{Services et ports}
 \begin{tableau}[H]{Services permanents et ports ouverts sur le poste (\code{127.0.0.1})}{Services permanents et ports ouverts sur le poste (\code{127.0.0.1})}{tab:ports}
@@ -39,7 +39,7 @@ L'initialisation de la base et le replay sont des tâches ponctuelles. Un lancem
 \item \textbf{Choisir un véhicule.} La liste provient du parc enregistré dans TimescaleDB ou, à défaut, du jeu de démonstration. La source est indiquée.
 \item \textbf{Lire l'analyse.} Comparer le score au seuil, vérifier la qualité des données, puis consulter les facteurs SHAP. Une valeur élevée ne désigne pas une panne.
 \item \textbf{Préparer une proposition.} Choisir un créneau et saisir le jeton de l'agent. Le dossier passe en attente ; aucun ordre n'existe encore.
-\item \textbf{Décider.} L'approbateur saisit son jeton personnel et approuve. L'ordre simulé porte un identifiant commençant par \code{MOCK-}.
+\item \textbf{Décider.} L'approbateur saisit son jeton personnel, puis approuve ou refuse. Un refus demande une confirmation et libère le créneau. L'ordre simulé porte un identifiant commençant par \code{MOCK-}.
 \item \textbf{Retrouver une décision.} Ouvrir \enquote{Décisions \& historique}, saisir le jeton d'approbateur, filtrer par véhicule ou par statut, ouvrir la fiche ou exporter la page.
 \end{enumerate}
 Un message d'erreur 409 signifie que l'état du dossier a changé : relevé plus récent, créneau expiré, dossier déjà clos ou atelier complet. Il faut alors préparer une nouvelle proposition.
@@ -52,7 +52,7 @@ Un message d'erreur 409 signifie que l'état du dossier a changé : relevé plus
 \code{GET /demo/vehicles[/\{id\}]} & Aucun & Jeu de démonstration vérifié\\
 \code{GET /fleet/vehicles[/\{id\}]} & Aucun & Parc et dernier score\\
 \code{POST /predict} & Aucun & Score C1 et SHAP, sans écriture\\
-\code{POST /rul} & Aucun & Estimation expérimentale\\
+\code{POST /rul} & Aucun & Estimation expérimentale, sans écriture\\
 \code{POST /agent/proposals} & Agent & Enregistrer une proposition\\
 \code{GET /gmao-mock/drafts} & Agent & Relire tous les dossiers\\
 \code{GET /gmao-mock/drafts/\{key\}} & Agent ou approbateur & Relire un dossier\\
@@ -88,13 +88,13 @@ Les jetons sont saisis hors de l'écran partagé. Un guide plus détaillé accom
 F1 Collecte & \code{ingestion/}, \code{replay.py} & Test d'intégration de l'ingestion, replay de 922 relevés & Réalisé\\
 F2 Profil sain & Sans objet & Aucune période saine dans les données & Non réalisé\\
 F3 Dérives & \code{scorer.py} & 46 scores pour 46 relevés & Partiel\\
-F4 RUL & \code{rul.py} & Tests du module, validation de développement & Expérimental\\
+F4 RUL & \code{rul.py} & Validation de développement, six véhicules contrôlés dans l'application & Expérimental\\
 F5 Explication & \code{explain.py} & Contrôle d'additivité à chaque appel & Réalisé\\
 F6 Planification & \code{workflow.py}, \code{workshop.yaml} & Tests des créneaux et de la capacité & Prototype\\
 F7 Ordre & \code{workflow.py} & Recette isolée, huit approbations simultanées & Prototype\\
 F8 Interface & \code{static/}, Grafana & Tests d'interface, captures & Réalisé\\
 Droits distincts & \code{api.py} & Refus 403 testé et recetté & Vérifié\\
-Reprise & \code{scania\_deploy.py} & Tests de reprise, recette du 21 décembre & Vérifié (C1)\\
+Reprise & \code{scania\_deploy.py} & Tests de reprise, recettes des 21 et 22 décembre & Vérifié\\
 Intégrité & \code{scania\_deploy\_bundle.py} & Paquet invalide refusé & Vérifié\\
 \end{tabularx}
 \end{tableau}
@@ -109,19 +109,27 @@ Proposition obsolète ou expirée & Approbation refusée & \code{test\_scania\_d
 Inspection unique & Propositions simultanées regroupées & \code{test\_scania\_inspection\_identity.py}\\
 Capacité de l'atelier & Approbations qui se chevauchent limitées & \code{test\_scania\_slot\_capacity.py}\\
 Créneau libéré & Dossiers clos exclus des créneaux occupés & \code{test\_scania\_slot\_release.py}\\
+Proposition dépassée & Annulée par un relevé plus récent, décision humaine intacte & \code{test\_scania\_inspection\_identity.py}\\
+Refus d'une proposition & Auteur et date conservés, ordre non refusable & \code{test\_scania\_refusal.py}\\
 Reprise du replay & Seuls les relevés absents sont publiés & \code{test\_scania\_replay\_resume.py}\\
 Paquet vérifié avant écriture & Archive invalide refusée, fichiers conservés & \code{test\_scania\_installer.py}\\
 \end{tabularx}
 \end{tableau}
 
-\capture[0.95\textwidth]{07_validation/07_03_tests_stabilisation.png}{Tests métier exécutés sur le commit \code{1d271fd}}{Tests métier exécutés sur le commit \code{1d271fd}, capture du 22 décembre 2026.}{fig:metier}
-\capture[0.95\textwidth]{07_validation/07_01_tests_unitaires.png}{Suite complète des tests unitaires}{Suite complète des tests unitaires sur \code{7fab40f}. L'unique échec vient de l'absence de PyTorch.}{fig:pytest}
 
 \section{Captures complémentaires}
-\capture[0.84\textwidth]{06_deployment/06_06_installateur_services_partiels.png}{Installateur : état des services lu dans Docker}{Installateur : état des services lu dans Docker. Trois services seulement avaient été démarrés pour cet essai, sans modèle C1, le 22 décembre 2026.}{fig:instservices}
-\capture[0.84\textwidth]{06_deployment/06_07_installateur_erreur_expliquee.png}{Installateur : interruption réelle et message d'erreur}{Installateur : interruption réelle à la deuxième étape, faute du modèle C1, le 22 décembre 2026.}{fig:insterreur}
-\capture[0.86\textwidth]{06_deployment/06_04_services_docker.png}{Services Docker démarrés sans le modèle C1, 22 décembre 2026}{Services Docker démarrés sans le modèle C1, 22 décembre 2026. L'API s'est arrêtée volontairement, faute de sélection de modèle.}{fig:docker}
-\capture[0.86\textwidth]{07_validation/07_04_github_actions.png}{Dernières exécutions de l'intégration continue, lues par l'API de GitHub le 22 décembre 2026}{Dernières exécutions de l'intégration continue, lues par l'API de GitHub le 22 décembre 2026.}{fig:ci}
+\capture[0.78\textwidth]{06_deployment/06_16_windows_huit_services.png}{Installateur : huit services opérationnels}{Installateur : huit services opérationnels, état lu dans Docker. Windows~11, 22 décembre 2026.}{fig:instservices}
+\capture[0.78\textwidth]{06_deployment/06_18_windows_memoire_insuffisante.png}{Installateur : arrêt expliqué faute de mémoire}{Installateur : arrêt réel et expliqué, faute de mémoire libre. Essai du 22 décembre 2026, avant l'installation réussie.}{fig:insterreur}
+\capture[0.90\textwidth]{07_validation/07_07_persistance.png}{Services, comptages et ordre conservé après redémarrage}{Services, comptages et ordre du 21 décembre conservé après redémarrage, lus dans Docker, TimescaleDB et la GMAO simulée.}{fig:persistance}
+\capture[0.80\textwidth]{01_interface/01_05_analyse_2745_surveillance.png}{Véhicule 2745 : score sous le seuil}{Véhicule 2745 : score sous le seuil, surveillance sans créneau ni ordre. L'interface rappelle qu'aucun risque n'est exclu.}{fig:surveillance}
+\capture[0.80\textwidth]{04_decision_center/04_02_proposition.png}{Proposition d'inspection en attente}{Proposition d'inspection en attente, avec son créneau. Recette isolée.}{fig:proposition}
+\capture[0.80\textwidth]{04_decision_center/04_04_confirmation_refus.png}{Refus d'une proposition, avant confirmation}{Refus d'une proposition, avant confirmation. L'état \enquote{Erreur} vient de l'essai précédent avec le jeton de l'agent, refusé comme prévu. Recette isolée.}{fig:refusprop}
+\capture[0.80\textwidth]{04_decision_center/04_05_ordre_cree.png}{Ordre simulé créé après approbation}{Ordre simulé créé après approbation. Recette isolée.}{fig:ordre}
+\capture[0.80\textwidth]{04_decision_center/04_07_detail_ordre_21dec.png}{Fiche de l'ordre approuvé le 21 décembre}{Fiche de l'ordre approuvé le 21 décembre, relue après la réinstallation du 22 décembre.}{fig:fiche}
+\capture[0.27\textwidth]{01_interface/01_06_mobile_analyse.png}{Analyse sur un écran de téléphone}{Analyse sur un écran de 390 pixels de large.}{fig:mobile}
+\capture[0.84\textwidth]{05_monitoring/05_04_mlflow_c1.png}{Modèle C1 dans le registre MLflow}{Modèle C1 dans le registre MLflow : copie vérifiée du modèle gelé, sans réentraînement.}{fig:mlflow}
+\capture[0.55\textwidth]{05_monitoring/05_05_swagger.png}{Documentation interactive de l'API}{Documentation interactive de l'API (\code{/docs}).}{fig:swagger}
+\capture[0.86\textwidth]{07_validation/07_08_github_actions.png}{Exécutions de l'intégration continue sur GitHub}{Exécutions de l'intégration continue sur la page publique du dépôt, le 22 décembre 2026. Les quatre premières portent sur \code{f19e95c}.}{fig:ci}
 
 \clearpage\section{Versions et commits de référence}
 \begin{tableau}[H]{Révisions citées dans le rapport}{Révisions citées dans le rapport}{tab:commits}
@@ -139,6 +147,10 @@ Paquet vérifié avant écriture & Archive invalide refusée, fichiers conservé
 \code{9a2b52b} & 19 & Branche principale\\
 \code{1d271fd} & 22 & Version auditée : intégration, branche principale et correction des créneaux\\
 \code{7fab40f} & 22 & Nouvel installateur : étapes, progression réelle, état des services\\
+\code{b6182c2} & 22 & Refus dans l'interface, vue du parc, courbe du score, agenda\\
+\code{9f81f3a} & 22 & Affichage de la RUL, import du modèle sous Windows\\
+\code{241274f} & 22 & Clôture des propositions dépassées\\
+\code{f19e95c} & 22 & Version recettée sous Windows avec C1 et la RUL\\
 \end{tabularx}
 \end{tableau}
 

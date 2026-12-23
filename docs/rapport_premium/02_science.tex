@@ -78,3 +78,7 @@ Cox régularisé & 0,6869 & 0,00001063 & 0,006067 & 0,047903 & 0,017993\\
 
 \subsection{Conséquence pour l'application}
 Ces résultats ne justifient pas d'annoncer une durée pour un véhicule donné. L'interface présente la RUL comme un résultat de recherche, sans effet sur C1 ni sur les ordres. Le module est facultatif : si son modèle est absent ou si son empreinte diffère, l'API répond \enquote{indisponible} et le reste du système continue de fonctionner.
+
+\schema[0.97\textwidth]{arch11_rul.pdf}{De l'étude de survie à l'affichage de la RUL}{De l'étude de survie à l'affichage de la RUL. D'après \code{scania/rul\_train.py} et \code{scania/rul.py}~\cite{depot,rul}.}{fig:rulpipe}
+
+Lors de la recette finale, l'API a rendu pour les six véhicules exactement les valeurs calculées directement avec le modèle authentique. Pour le véhicule 29151, la probabilité de rester sans réparation est de 99,92~\% à 48 pas, 98,21~\% à 96 pas et 87,35~\% à 192 pas, comptés depuis son deuxième relevé (figure~\ref{fig:analyse}). Aucun quantile n'est atteint sur les 192 pas, et l'interface l'indique au lieu d'annoncer une durée. Ces valeurs ne contredisent pas l'alerte de C1 : les deux modèles ne partent pas du même relevé et ne répondent pas à la même question.

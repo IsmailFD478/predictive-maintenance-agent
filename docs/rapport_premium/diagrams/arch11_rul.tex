@@ -1,0 +1,16 @@
+\documentclass[border=4pt]{standalone}\input{style.tex}
+\begin{document}\begin{tikzpicture}[b/.style={card,minimum width=3.75cm,minimum height=1.5cm,text width=3.5cm}]
+\begin{scope}[on background layer]
+\draw[zone] (-2.15,1.25) rectangle (15.35,-1.1);\draw[zone,fill=tealbg!70] (-2.15,-1.75) rectangle (15.35,-4.1);
+\end{scope}
+\node[ztitle] at (-2.05,1.2) {1. Étude, une seule fois};\node[ztitle] at (-2.05,-1.8) {2. Utilisation dans l'application};
+\node[b] (a) at (0,-0.1) {\textbf{Développement}\\\sub{19 840 véhicules, jeu réservé exclu}};
+\node[b] (c) at (4.4,-0.1) {\textbf{Deuxième relevé}\\\sub{âge et 105 mesures, suivis censurés conservés}};
+\node[b] (d) at (8.8,-0.1) {\textbf{Cox régularisé}\\\sub{15 872 véhicules, 1 528 réparations}};
+\node[b] (e) at (13.2,-0.1) {\textbf{Validation}\\\sub{3 968 véhicules, comparé à Kaplan-Meier}};
+\node[b,fill=navy,draw=navy,text=white] (f) at (13.2,-3.1) {\textbf{Paquet vérifié}\\\subw{empreintes des métadonnées et du modèle}};
+\node[b] (g) at (8.8,-3.1) {\textbf{Route /rul}\\\sub{deux premiers relevés du véhicule}};
+\node[b] (h) at (4.4,-3.1) {\textbf{Courbe de survie}\\\sub{probabilité à 48, 96 et 192 pas}};
+\node[b] (i) at (0,-3.1) {\textbf{Interface}\\\sub{RESEARCH\_ONLY, sans effet sur C1 ni sur les ordres}};
+\foreach \u/\v in {a/c,c/d,d/e,e/f,f/g,g/h,h/i}\draw[flow] (\u)--(\v);
+\end{tikzpicture}\end{document}

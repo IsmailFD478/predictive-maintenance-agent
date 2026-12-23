@@ -11,6 +11,8 @@
 \usepackage[table]{xcolor}
 \usepackage{caption,fancyhdr,titlesec,tocloft,listings,tikz,xurl}
 \usepackage[most]{tcolorbox}
+% colortbl récent avec une extension array plus ancienne (MiKTeX) : même rôle, ancien nom.
+\makeatletter\ifdefined\insert@pcolumn\else\let\insert@pcolumn\insert@column\fi\makeatother
 \usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,maxbibnames=5,url=true]{biblatex}
 \addbibresource{references.bib}
 \usepackage[hidelinks,unicode]{hyperref}
