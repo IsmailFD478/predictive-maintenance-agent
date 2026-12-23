@@ -15,7 +15,7 @@ Le modèle prévoit un binôme ; notre équipe compte trois membres, une colonne
 | Nom | EL RHERARI | FAIDA | HILAL |
 | Prénom | Asmaa | Ismail | Hind |
 | Adresse courriel | asmaa.elrherari@emsi-edu.ma | ismail.faida@emsi-edu.ma | hind.hilal@emsi-edu.ma |
-| Groupe / Section | Équipe 21, section *(à compléter)* | Équipe 21, section *(à compléter)* | Équipe 21, section *(à compléter)* |
+| Groupe / Section | Équipe 21 | Équipe 21 | Équipe 21 |
 
 **Établissement** : École Marocaine des Sciences de l'Ingénieur (EMSI), Intelligence artificielle et Data Science
 **Encadrant** : A. Larhlimi
@@ -317,7 +317,7 @@ Lors de la recette du 22 décembre sur la version finale (commit `f19e95c`), 322
 ## 9. Liste de vérification avant de remettre
 
 - [x] Le fichier est nommé selon la convention `NomBinome_ProjetXX.md`
-- [ ] Les informations des membres et le groupe sont renseignés *(section à compléter)*
+- [x] Les informations des membres et le groupe sont renseignés
 - [ ] Le numéro et l'intitulé du projet correspondent exactement à la liste officielle *(à comparer avec `projets-agents-ia.md`)*
 - [x] Le descriptif fait entre 150 et 300 mots et précise le périmètre
 - [x] Le dataset est joint (CSV) ou le lien est fonctionnel, avec description des colonnes
