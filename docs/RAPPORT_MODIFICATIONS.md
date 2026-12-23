@@ -1,44 +1,48 @@
 # Modifications apportées au rapport
 
-Rapport d'origine conservé : `docs/rapport_premium/original/Rapport_SCANIA_final.pdf` (19 pages). Nouvelle version : `docs/rapport_premium/Rapport_SCANIA_FINAL_SOUTENANCE.pdf`.
+- Version à remettre : `docs/rapport_premium/Rapport_SCANIA_FINAL_PREMIUM.pdf` (80 pages).
+- Dossier d'architecture : `docs/rapport_premium/Architecture_SCANIA_PREMIUM.pdf` (17 schémas, 19 pages).
+- Rapport d'origine conservé : `docs/rapport_premium/original/Rapport_SCANIA_final.pdf` (19 pages).
+- La version précédente (`Rapport_SCANIA_FINAL_SOUTENANCE`, 52 pages) reste dans l'historique Git, au commit `788b7ea`.
 
-## Mise à jour du 23 décembre
+## Refonte du 23 décembre
 
-- Recette Windows avec C1 et RUL authentiques : chiffres, tableaux, limites et conclusion actualisés.
-- 26 captures authentiques ajoutées, 13 captures dépassées retirées.
-- Deux schémas ajoutés : états d'un dossier et pipeline RUL. Le dossier d'architecture compte dix planches.
-- Tableau des défauts trouvés et corrigés pendant la recette, fiche de contribution associée.
-- Filière : Intelligence artificielle et Data Science.
+### Structure
 
-## Version de soutenance (22 décembre, avant la recette Windows)
+- Huit chapitres, une introduction, une conclusion et quatre annexes. Chaque chapitre commence sur une nouvelle page avec une courte présentation.
+- Remerciements, résumé, abstract, table des matières, liste des figures et liste des tableaux : une page propre à chacun.
+- Résultats scientifiques, tests logiciels, recette et limites dans des sections distinctes du chapitre 7.
+- Bibliographie de 24 références, avec citations cliquables.
 
-- Capture de l'ancienne interface (17 décembre) retirée du rapport.
-- Section installateur réécrite autour de la nouvelle interface. Le refus d'une archive étrangère passe dans la section sécurité.
-- Preuve avant et après de la correction des créneaux, tests actualisés, synthèse visuelle de la valeur.
+### Schémas
 
-## Structure
+- Dix-huit schémas redessinés à partir du code : fonctionnel, technique, données, C1, RUL, LangGraph, BPMN 2.0, quatre vues UML ou de données, Decision Center, transactions, Docker, installateur, MLOps, CI et contributions.
+- Pour chacun, un PDF vectoriel, un SVG et une source `.drawio`. S'y ajoutent un `.bpmn` et quatre `.puml`.
+- Sources : `docs/rapport_premium/architectures`. Régénération par `build.py`.
 
-- Ordre des membres : Hind HILAL, Asmaa EL RHERARI, Ismail FAIDA, sur la page de garde, dans les contributions et dans les métadonnées.
-- Parties ajoutées : remerciements, abstract, listes des figures et des tableaux, étude des solutions, monitoring et MLOps, analyse critique, valeur ajoutée, dix annexes.
-- Sous-section « Contributions de Hind HILAL : industrialisation, expérience utilisateur et fiabilité opérationnelle », avec sept fiches problème, solution, implémentation, validation, valeur.
+### Graphiques
 
-## Contenu
+- Douze graphiques, tracés depuis les résultats enregistrés. Cinq sont nouveaux : valeurs manquantes, écarts entre modèles, développement et jeu réservé, facteurs SHAP, délai entre relevé et score.
+- Une seule palette, contrôlée pour les daltonismes courants.
 
-- Huit schémas vectoriels redessinés à partir du code. Sept figures scientifiques générées depuis les JSON gelés par `figures/build_charts.py`.
-- Captures du 22 décembre. Toutes ont été refaites sous Windows, sauf les tables TimescaleDB, le refus de l'API sans modèle et le test des créneaux.
-- Nouvelle campagne de tests, séparée des campagnes antérieures.
-- Défaut des créneaux, sa correction, et la règle d'une proposition par épisode.
-- Tableau qui distingue valeur démontrée et bénéfices potentiels, sans gain chiffré.
+### Texte
+
+- Rédaction reprise en entier : phrases plus directes, vocabulaire constant, transitions entre chapitres, abstract réécrit.
+- Sept fiches pour les contributions de Hind HILAL : problème, difficulté, solution, composants, preuves, résultat, valeur ajoutée. Les apports d'Asmaa EL RHERARI et d'Ismail FAIDA ont leur propre section.
+
+### Correction de fond
+
+- La capture `04_03_droit_refuse.png` était mal légendée. Elle montre un jeton **d'approbateur** refusé pour **proposer**, et non le jeton de l'agent refusé pour approuver. Les deux refus ont été contrôlés dans le même parcours. La légende, le texte et le manifeste des captures sont corrigés.
 
 ## Inchangé
 
-Modèle C1, seuil, métriques, jeu réservé et résultats RUL. Aucun entraînement ni évaluation n'a été relancé.
+Code de l'application, modèle C1, seuil, métriques, jeu réservé et résultats RUL. Aucun entraînement, aucune évaluation et aucune campagne de tests n'ont été relancés pour cette refonte.
 
 ## Écarts avec la demande
 
-- La courbe ROC, la courbe précision-rappel complète et la distribution des scores exigent des données par véhicule absentes du dépôt. Elles sont remplacées par des points d'opération, des déciles et des médianes, publiés dans les rapports gelés.
-- Trois captures demandées n'ont pas de fichier dédié (idempotence, filtrage, pagination et export) ; ces points ont été vérifiés par test ou dans le navigateur. La liste complète figure dans `docs/report_assets/SCREENSHOTS_MANIFEST.json`.
+- La courbe ROC, la courbe précision-rappel complète et la distribution des scores exigent des données par véhicule absentes du dépôt. Le rapport montre les points d'opération, les déciles et les médianes publiés.
+- Trois captures demandées n'ont pas de fichier dédié : idempotence, filtrage, pagination et export. Ces points ont été vérifiés par test ou dans le navigateur (`docs/report_assets/SCREENSHOTS_MANIFEST.json`).
 
 ## Compilation
 
-`sh docs/rapport_premium/build.sh` (TeX Live avec LuaLaTeX, biber et latexmk). Polices Inter, JetBrains Mono et Linux Libertine sous licence OFL, incluses. Pictogrammes simple-icons sous licence CC0.
+`sh docs/rapport_premium/build.sh` (TeX Live ou MiKTeX avec LuaLaTeX, biber et latexmk). Polices Inter, JetBrains Mono et Linux Libertine sous licence OFL, incluses. Pictogrammes simple-icons sous licence CC0.

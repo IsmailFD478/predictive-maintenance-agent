@@ -1,0 +1,113 @@
+{
+ "source": "TimescaleDB de l'installation Windows du 22 décembre 2026, table scania_risk, dernier score de chaque véhicule",
+ "vehicules": {
+  "29151": {
+   "time_step": 69.8,
+   "risk_score": 0.7914320994720752,
+   "threshold": 0.657407128264385,
+   "factors": [
+    {
+     "label": "âge du véhicule (pas de temps anonymisés)",
+     "feature": "age",
+     "contribution": 0.673878
+    },
+    {
+     "label": "histogramme 459, classe 9 (459_9) : moyenne des 5 derniers relevés",
+     "feature": "459_9__mean5",
+     "contribution": 0.300855
+    },
+    {
+     "label": "compteur 837 (837_0) : dernière valeur",
+     "feature": "837_0__last",
+     "contribution": 0.213254
+    },
+    {
+     "label": "compteur 666 (666_0) : moyenne des 5 derniers relevés",
+     "feature": "666_0__mean5",
+     "contribution": 0.175284
+    },
+    {
+     "label": "histogramme 459, classe 5 (459_5) : pente sur les 5 derniers relevés",
+     "feature": "459_5__slope5",
+     "contribution": 0.147665
+    }
+   ],
+   "families": [
+    {
+     "family": "397",
+     "contribution": 1.108518
+    },
+    {
+     "family": "459",
+     "contribution": 0.893195
+    },
+    {
+     "family": "age",
+     "contribution": 0.673878
+    },
+    {
+     "family": "158",
+     "contribution": 0.330335
+    },
+    {
+     "family": "837",
+     "contribution": 0.320659
+    }
+   ]
+  },
+  "2745": {
+   "time_step": 85.4,
+   "risk_score": 0.6191593898913478,
+   "threshold": 0.657407128264385,
+   "factors": [
+    {
+     "label": "âge du véhicule (pas de temps anonymisés)",
+     "feature": "age",
+     "contribution": 0.668165
+    },
+    {
+     "label": "histogramme 459, classe 9 (459_9) : moyenne des 5 derniers relevés",
+     "feature": "459_9__mean5",
+     "contribution": 0.249573
+    },
+    {
+     "label": "histogramme 167, classe 5 (167_5) : dernière valeur",
+     "feature": "167_5__last",
+     "contribution": 0.153774
+    },
+    {
+     "label": "histogramme 459, classe 14 (459_14) : pente sur les 5 derniers relevés",
+     "feature": "459_14__slope5",
+     "contribution": 0.119819
+    },
+    {
+     "label": "histogramme 397, classe 25 (397_25) : dernière valeur",
+     "feature": "397_25__last",
+     "contribution": 0.115746
+    }
+   ],
+   "families": [
+    {
+     "family": "459",
+     "contribution": 0.686194
+    },
+    {
+     "family": "age",
+     "contribution": 0.668165
+    },
+    {
+     "family": "397",
+     "contribution": 0.66044
+    },
+    {
+     "family": "158",
+     "contribution": 0.407179
+    },
+    {
+     "family": "167",
+     "contribution": 0.290046
+    }
+   ]
+  }
+ }
+}

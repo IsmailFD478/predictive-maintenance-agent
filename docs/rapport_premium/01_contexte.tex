@@ -1,0 +1,86 @@
+\chapitre{Contexte industriel et cadrage}{Ce chapitre situe le projet dans les pratiques de maintenance, présente le cas SCANIA et fixe ce que le système doit faire. Il se termine par le périmètre réellement couvert.}\label{ch:contexte}
+
+\section{La maintenance industrielle}
+Entretenir un parc revient à arbitrer entre deux coûts. Intervenir trop tard immobilise un véhicule chargé, parfois loin de l'atelier. Intervenir trop tôt consomme du temps et remplace des pièces qui fonctionnaient encore. Trois pratiques répondent différemment à cet arbitrage (tableau~\ref{tab:pratiques}).
+
+\begin{tableau}{Trois pratiques de maintenance}{Trois pratiques de maintenance et leur principal inconvénient}{tab:pratiques}
+\begin{tabularx}{\textwidth}{P{2.4cm}YY}
+\tete\h{Pratique} & \h{Ce qui déclenche l'intervention} & \h{Principal inconvénient}\\
+Corrective & La panne elle-même & Arrêt subi, réparation dans l'urgence\\
+Préventive & Un calendrier ou un kilométrage, quel que soit l'état réel & Interventions inutiles, pannes possibles entre deux échéances\\
+Prédictive & Une estimation tirée des mesures du véhicule & Dépend de la qualité des données et d'un modèle qui se trompe parfois\\
+\end{tabularx}
+\end{tableau}
+
+La maintenance prédictive prolonge la maintenance conditionnelle, qui s'appuie sur des mesures pour estimer l'état d'un équipement et anticiper le besoin d'intervention~\cite{jardine}. Elle se heurte à deux difficultés pratiques. Les défaillances sont rares, donc un modèle voit peu d'exemples utiles. Et l'absence de panne dans un historique ne prouve pas le bon état du véhicule, car le suivi a pu s'arrêter trop tôt.
+
+\section{Le cas SCANIA Component X}
+Les données publiées par SCANIA permettent d'étudier ces difficultés sur un cas réel~\cite{scaniadata,scaniaarticle}. Elles contiennent des relevés d'utilisation de camions et l'historique de réparation d'un composant moteur anonymisé, le Component~X. L'industriel a masqué le nom des capteurs et l'unité de temps. Ce choix protège son savoir-faire, mais il limite l'interprétation mécanique des résultats : un facteur explicatif porte un code, jamais une grandeur physique.
+
+\section{Problématique et utilisateur visé}
+\begin{retenir}[Question posée]
+À partir des relevés déjà disponibles, peut-on désigner les véhicules à examiner en priorité, expliquer ce choix et préparer une intervention, tout en laissant la décision à une personne ?
+\end{retenir}
+
+L'application s'adresse au responsable de maintenance d'un parc. Pour un véhicule donné, trois situations se présentent :
+\begin{itemize}
+\item les données sont incomplètes, et l'agent demande une revue des relevés ;
+\item le score reste sous le seuil, et l'agent recommande la surveillance ;
+\item le score atteint le seuil, et l'agent prépare une inspection avec un créneau libre.
+\end{itemize}
+Dans ce dernier cas seulement, un approbateur examine le motif et le créneau, puis accepte ou refuse~\cite{depot,registre}.
+
+\section{Objectifs mesurables}
+Les trois objectifs du projet ne se vérifient pas de la même façon. Le classement des véhicules relève de l'évaluation scientifique, la circulation des données d'une recette technique, et la maîtrise des ordres de travail de tests métier.
+
+\begin{tableau}{Objectifs du projet et résultats obtenus}{Objectifs du projet et résultats obtenus}{tab:objectifs}
+\begin{tabularx}{\textwidth}{P{4.0cm}YY}
+\tete\h{Objectif} & \h{Critère} & \h{Résultat}\\
+Établir des priorités entre les véhicules & Environ 10~\% d'alertes, budget fixé sur le développement & 10,86~\% d'alertes sur le jeu réservé (section~\ref{sec:resc1})\\
+Faire circuler les relevés jusqu'au score & Un score par relevé pour les six véhicules de démonstration & 46 relevés, 46 scores (section~\ref{sec:recettewin})\\
+Encadrer la création des ordres & Aucun ordre avant approbation, un seul ordre par dossier approuvé & Respecté, y compris avec huit approbations simultanées (section~\ref{sec:testsmetier})\\
+\end{tabularx}
+\end{tableau}
+
+\section{Cahier des charges}
+\subsection{Exigences fonctionnelles}
+Le brief initial comptait huit fonctions, de la collecte des mesures au tableau de bord. Le tableau~\ref{tab:fonctions} donne leur état dans la version SCANIA. L'annexe~\ref{an:trace} relie chacune au code et aux preuves.
+
+\begin{tableau}{Couverture des exigences fonctionnelles}{Couverture des exigences fonctionnelles}{tab:fonctions}
+\begin{tabularx}{\textwidth}{P{4.8cm}P{2.4cm}Y}
+\tete\h{Exigence} & \h{État} & \h{Constat}\\
+F1. Collecte et stockage & Réalisé & Relevés réels rejoués par MQTT, contrôlés puis enregistrés\\
+F2. Profil de fonctionnement sain & Non réalisé & Le jeu ne signale aucune période saine de référence\\
+F3. Anomalies et dérives & Partiel & Remplacé par le score supervisé C1, calculé à chaque relevé\\
+F4. Temps avant réparation & Expérimental & Modèle de survie étudié à part (section~\ref{sec:rul})\\
+F5. Explication du score & Réalisé & Contributions SHAP dans l'interface et dans Grafana\\
+F6. Planification & Prototype & Créneaux et délai issus d'un calendrier saisi par l'atelier\\
+F7. Ordre de travail & Prototype & GMAO simulée, ordre créé après approbation\\
+F8. Interface et supervision & Réalisé & Parcours web, registre des décisions et tableau Grafana\\
+\end{tabularx}
+\end{tableau}
+
+\subsection{Exigences non fonctionnelles}
+Une aide à la décision doit aussi pouvoir être réinstallée, supporter une interruption et empêcher une validation non autorisée. Le tableau~\ref{tab:nonfonct} associe chaque attente à sa vérification.
+
+\begin{tableau}{Exigences non fonctionnelles et vérifications}{Exigences non fonctionnelles et vérifications}{tab:nonfonct}
+\begin{tabularx}{\textwidth}{P{2.8cm}YY}
+\tete\h{Dimension} & \h{Attente} & \h{Vérification}\\
+Reproductibilité & Mêmes dépendances et même modèle sur chaque poste & Versions verrouillées par \code{uv.lock}, empreinte SHA-256 de C1 contrôlée au chargement\\
+Fiabilité & Reprise sans doublon ni perte d'ordre & Arrêt, redémarrage et réinstallation sans changement des comptages\\
+Contrôle d'accès & Droits distincts pour proposer et pour approuver & Jeton de l'agent refusé à l'approbation (HTTP~403)\\
+Traçabilité & Décision retrouvable avec son motif et son auteur & Registre lu depuis la GMAO simulée, ordre conservé après redémarrage\\
+Délai de traitement & Aucune cible fixée & Délai mesuré de la publication au score (section~\ref{sec:recettewin})\\
+\end{tabularx}
+\end{tableau}
+
+\section{Périmètre réel}
+Le projet a commencé avec un parc de machines synthétiques. Comme les défauts y étaient injectés, leur position était connue, ce qui a permis de mettre au point l'ingestion et la détection. L'usage de données réelles, demandé pour le projet, a ensuite modifié la question elle-même. Un camion dont le suivi s'arrête sans réparation n'est pas nécessairement sain. L'équipe a donc abandonné l'idée d'un profil sain et défini une cible observable : la réparation dans les 48 pas suivants~\cite{depot,protocole}.
+
+Le système livré s'arrête à des frontières précises, qu'il faut connaître avant de lire les chapitres suivants :
+\begin{itemize}
+\item les relevés sont \textbf{rejoués} depuis des données enregistrées, sans collecte en direct sur un camion ;
+\item la GMAO est \textbf{simulée} par une base locale, et aucun atelier ne reçoit les ordres ;
+\item la démonstration porte sur \textbf{six véhicules}, ce qui ne vaut pas validation à l'échelle d'un parc ;
+\item l'estimation du temps avant réparation reste \textbf{expérimentale} et n'agit sur aucune décision.
+\end{itemize}

@@ -1,0 +1,95 @@
+@startuml
+' Source éditable (PlantUML) du schéma 11. Relations logiques en tirets : aucune clé étrangère déclarée.
+hide circle
+skinparam linetype ortho
+package "TimescaleDB, base opérationnelle" {
+  entity scania_vehicles {
+    * vehicle_id : integer <<PK>>
+    --
+    source : text
+    category : text
+    specifications : jsonb
+    registered_at : timestamptz
+  }
+  entity scania_readouts {
+    * vehicle_id : integer <<PK>>
+    * time_step : double <<PK>>
+    --
+    received_at : timestamptz
+    missing : integer
+    sensor_values : jsonb
+  }
+  entity scania_risk {
+    * vehicle_id : integer <<PK>>
+    * time_step : double <<PK>>
+    * model_name : text <<PK>>
+    * model_version : text <<PK>>
+    --
+    risk_score : double
+    threshold : double
+    alert : boolean
+    data_incomplete : boolean
+    readouts_used : integer
+    model_sha256 : text
+    factors : jsonb
+    families : jsonb
+    scored_at : timestamptz
+  }
+  entity scania_proposals {
+    * draft_id : text <<PK>>
+    --
+    vehicle_id : integer
+    time_step : double
+    action : text
+    priority : text
+    risk_score : double
+    slot_start : timestamptz
+    slot_end : timestamptz
+    plan_status : text
+    status : text
+    order_id : text
+    approver : text
+    approved_at : timestamptz
+    diagnosis : jsonb
+    trace : jsonb
+    created_at : timestamptz
+  }
+  entity notifications {
+    * id : bigserial <<PK>>
+    --
+    created_at : timestamptz
+    channel : text
+    subject : text
+    message : text
+    ref : text
+  }
+  entity ingestion_rejects {
+    received_at : timestamptz
+    machine_id : text
+    topic : text
+    reason : text
+    detail : jsonb
+  }
+}
+package "SQLite, GMAO simulée" {
+  entity drafts {
+    * id : text <<PK>>
+    --
+    payload : text (JSON)
+  }
+  entity orders {
+    * id : text <<PK>>
+    --
+    * draft_id : text <<UNIQUE>>
+    approver : text
+    approved_at : text
+    payload : text (JSON)
+  }
+}
+scania_vehicles ||..o{ scania_readouts : décrit
+scania_readouts ||..o{ scania_risk
+scania_risk ||..o{ scania_proposals
+scania_proposals ||..o{ notifications : ref
+scania_proposals ||..|| drafts : draft_id, copie de suivi
+drafts ||..o| orders : draft_id
+@enduml

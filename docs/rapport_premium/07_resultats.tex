@@ -1,0 +1,196 @@
+\chapitre{Résultats, tests et validation}{Deux questions différentes sont traitées ici, et ne doivent pas être confondues. Le modèle classe-t-il bien les véhicules ? Le logiciel fait-il ce qu'il doit ? Un test réussi ne dit rien de la première, et une bonne précision moyenne ne dit rien de la seconde.}\label{ch:resultats}
+
+\section{Résultats scientifiques de C1}\label{sec:resc1}
+\subsection{Protocole d'évaluation}
+Le modèle, le seuil, les métriques et la règle de tirage ont été enregistrés avant la première lecture du jeu réservé. Un instant évaluable a ensuite été tiré pour chacun des 3\,710 véhicules, dont 108 connaissent une réparation dans les 48 pas. L'évaluation a été exécutée une seule fois, le 13 décembre 2026. L'intervalle de confiance provient de 2\,000 rééchantillonnages des véhicules~\cite{protocole,evaluation}.
+
+La précision moyenne est la mesure principale. Lorsque les positifs sont rares, elle renseigne mieux que la courbe ROC sur le coût des fausses alertes~\cite{saito}.
+
+\subsection{Mesures principales}
+\begin{tableau}{Résultats de C1 sur les 3\,710 véhicules réservés}{Résultats de C1 sur les 3\,710 véhicules réservés, évaluation unique~\cite{evaluation}}{tab:resultats}
+\begin{tabularx}{\textwidth}{P{3.9cm}YP{5.4cm}}
+\tete\h{Mesure} & \h{Lecture} & \h{Résultat}\\
+Précision moyenne (AP) & Référence aléatoire : 0,029 & 0,129, IC à 95~\% [0,094 ; 0,189]\\
+ROC AUC & Référence aléatoire : 0,5 & 0,826\\
+Part d'alertes & Budget visé en développement : 10~\% & 403 / 3\,710 = 10,86~\%\\
+Précision au seuil & Alertes suivies d'une réparation à 48 pas & 44 / 403 = 10,9~\%\\
+Rappel au seuil & Réparations signalées & 44 / 108 = 40,7~\%\\
+\end{tabularx}
+\end{tableau}
+
+C1 classe les véhicules nettement mieux que le hasard, et l'intervalle de confiance reste entièrement au-dessus de la référence (tableau~\ref{tab:resultats}). L'apport pratique est plus modeste. Environ une alerte sur neuf précède une réparation à l'horizon, et 64 réparations passent sous le seuil (figure~\ref{fig:confusion}).
+
+\schema[0.66\textwidth]{fig_confusion.pdf}{Matrice de confusion au seuil figé, jeu réservé interne}{Matrice de confusion au seuil figé, jeu réservé interne~\cite{evaluation}.}{fig:confusion}
+
+\subsection{Du développement au jeu réservé}
+La figure~\ref{fig:generalisation} compare les deux jeux à volume d'examen égal. Précision et rappel sont un peu plus faibles sur les véhicules réservés, sauf la précision à 20~\%. Cette baisse est attendue, mais l'écart n'a pas fait l'objet d'un test statistique. L'AP de 0,152 obtenue en développement concerne d'autres véhicules et des modèles de validation croisée. Seule la valeur de 0,129 estime de façon indépendante le modèle final.
+
+\schema[0.97\textwidth]{fig_generalisation.pdf}{Précision et rappel en développement et sur le jeu réservé}{Précision et rappel de C1 en développement (prédictions hors pli) et sur le jeu réservé, selon la part du parc examinée~\cite{protocole,evaluation}.}{fig:generalisation}
+
+\subsection{Quel volume d'alertes accepter ?}
+Le seuil n'est pas une propriété du modèle. Il traduit la charge que l'atelier accepte. La figure~\ref{fig:operation} montre ce compromis sur les données de développement. Examiner 5~\% du parc permet de retrouver 33~\% des réparations avec une précision de 17~\%. À 20~\%, on en retrouve 68~\%, avec une précision de 9~\%. Le tableau~\ref{tab:budgets} donne les seuils correspondants.
+
+\schema[0.84\textwidth]{fig_operation.pdf}{Précision et rappel selon la part de véhicules signalés}{Précision et rappel selon la part de véhicules signalés (étiquettes de C1), prédictions hors pli de développement. Seuls les points marqués ont été calculés ; les pointillés les relient pour la lecture~\cite{protocole}.}{fig:operation}
+
+\begin{tableau}{Budgets d'alerte de C1 en développement}{Budgets d'alerte de C1 en développement, prédictions hors pli~\cite{protocole}}{tab:budgets}
+\begin{tabular}{lccccccc}
+\tete\h{Part du parc examinée} & \h{1~\%} & \h{2~\%} & \h{5~\%} & \h{10~\%} & \h{15~\%} & \h{20~\%} & \h{30~\%}\\
+Seuil de score & 0,841 & 0,813 & 0,748 & 0,658 & 0,580 & 0,507 & 0,367\\
+Précision & 0,27 & 0,23 & 0,17 & 0,13 & 0,11 & 0,09 & 0,07\\
+Rappel & 0,10 & 0,17 & 0,33 & 0,50 & 0,59 & 0,68 & 0,81\\
+\end{tabular}
+\end{tableau}
+
+\subsection{Le score suit-il l'approche de la réparation ?}
+En développement, le score médian augmente à mesure que la réparation approche (figure~\ref{fig:distance}). Il est déjà élevé entre 48 et 96 pas, alors que ces véhicules comptent comme négatifs. Une partie des fausses alertes est donc une alerte précoce au regard de la définition choisie.
+
+\schema[0.94\textwidth]{fig_distance.pdf}{Score médian selon la distance à la réparation}{Score médian selon la distance entre le relevé noté et la réparation, 19\,839 véhicules de développement. En bleu, les cas positifs à 48 pas. En gris, les cas négatifs~\cite{protocole}.}{fig:distance}
+
+Sur le jeu réservé, la relation est moins régulière (figure~\ref{fig:fenetres}). Avec 16 à 47 réparations par fenêtre, ces écarts restent descriptifs. Ils montrent surtout que la proximité de la réparation ne garantit pas l'alerte.
+
+\schema[0.76\textwidth]{fig_fenetres.pdf}{Réparations signalées selon leur distance, jeu réservé}{Réparations signalées selon leur distance, jeu réservé~\cite{evaluation}.}{fig:fenetres}
+
+\subsection{Le score n'est pas une probabilité}
+La figure~\ref{fig:fiab} compare le score moyen à la fréquence réelle des réparations. Dans le décile le plus élevé du jeu réservé, le score moyen atteint 0,765 alors que 11,1~\% des véhicules sont réparés à l'horizon.
+\schema[0.8\textwidth]{fig_fiabilite.pdf}{Score moyen et fréquence de réparation observée par décile}{Score moyen et fréquence de réparation observée par décile. Un score calibré suivrait la diagonale~\cite{evaluation,protocole}.}{fig:fiab}
+
+Le score de Brier le confirme. Lu comme une probabilité, C1 obtient 0,126 sur le jeu réservé, contre 0,028 pour une prévision constante égale au taux de réparation. L'ordre est donc utile, mais la valeur ne l'est pas prise isolément. C'est pourquoi l'interface parle toujours d'un score et jamais d'une probabilité.
+
+\section{Résultats expérimentaux de la RUL}\label{sec:resrul}
+Le modèle de Cox ordonne mieux les véhicules que la référence : son indice C de Uno~\cite{uno} atteint 0,687 à 192 pas, contre 0,5 (tableau~\ref{tab:rul}). L'erreur de prédiction ne suit pas. Le score de Brier moyen de Cox reste légèrement supérieur à celui de Kaplan--Meier.
+
+\begin{tableau}{Modèles de survie, validation de développement au deuxième relevé}{Modèles de survie, validation de développement au deuxième relevé~\cite{rul}}{tab:rul}
+\begin{tabular}{lccccc}
+\tete\h{Modèle} & \h{C de Uno, 192 pas} & \h{Brier 48} & \h{Brier 96} & \h{Brier 192} & \h{Brier moyen}\\
+Kaplan--Meier & 0,5000 & 0,00000014 & 0,005563 & 0,047984 & 0,017849\\
+Cox régularisé & 0,6869 & 0,00001063 & 0,006067 & 0,047903 & 0,017993\\
+\end{tabular}
+\end{tableau}
+
+\schema[0.78\textwidth]{fig_rul.pdf}{Score de Brier pondéré par horizon}{Score de Brier pondéré par horizon. Les deux modèles sont pratiquement à égalité~\cite{rul}.}{fig:rul}
+
+Ces résultats ne justifient pas d'annoncer une durée pour un véhicule donné. Lors de la recette finale, l'API a rendu pour les six véhicules exactement les valeurs calculées directement avec le modèle authentique. Pour le véhicule 29151, la probabilité de rester sans réparation est de 99,92~\% à 48 pas, 98,21~\% à 96 pas et 87,35~\% à 192 pas, comptés depuis son deuxième relevé. Ces valeurs ne contredisent pas l'alerte de C1. Les deux modèles ne partent pas du même relevé et ne répondent pas à la même question.
+
+\section{Tests unitaires}\label{sec:tests}
+Les sections suivantes portent sur le logiciel. La version livrée, au commit \code{f19e95c}, a été vérifiée sous Windows~11 (tableau~\ref{tab:audit}). Les commits suivants ne modifient que la documentation.
+
+\begin{tableau}{Synthèse des vérifications logicielles, commit \code{f19e95c}}{Synthèse des vérifications logicielles du 22 décembre 2026, Windows~11, commit \code{f19e95c}}{tab:audit}
+\begin{tabularx}{\textwidth}{P{3.5cm}P{3.6cm}Y}
+\tete\h{Vérification} & \h{Résultat} & \h{Précision}\\
+Tests unitaires & 322 réussis, aucun échec & Suite complète exécutée en quatre lots, PyTorch compris\\
+Tests d'intégration & 9 réussis, 1 ignoré & Services réels ; le test ignoré concerne le modèle synthétique historique\\
+Navigateur & 19 contrôles sur 19 & Du choix du véhicule à l'export, mobile et tablette compris\\
+Règles métier & 13 contrôles sur 13 & Par l'API, sur une pile isolée\\
+RUL authentique & 6 véhicules sur 6 & Réponse de l'API identique au calcul direct\\
+Installation graphique & 9 étapes sur 9 & Paquet C1 et RUL, 8 services, 46 relevés, 46 scores\\
+Style et format & Réussi & Ruff sur l'ensemble du dépôt\\
+\end{tabularx}
+\end{tableau}
+
+Les 322 tests unitaires examinent les règles une par une : construction de la cible, contrôle des messages, transitions d'un dossier, capacité de l'atelier, vérification du paquet. Beaucoup utilisent un petit modèle d'essai, entraîné en quelques instants. Ils prouvent que le code applique les règles, sans rien dire de la qualité de C1 (figure~\ref{fig:integration}).
+
+\capture{07_validation/07_06_tests_finaux.png}{Journaux des tests finaux dans la console Windows}{Journaux des tests finaux, affichés dans la console Windows : unitaires en quatre lots, intégration et style.}{fig:integration}
+
+\section{Tests d'intégration}
+Les tests d'intégration utilisent les services réels : courtier MQTT, base TimescaleDB, ingestion et scoreur. Neuf ont réussi. Le dixième demande le modèle synthétique historique, hors du périmètre SCANIA, et reste ignoré. Ces tests vérifient notamment qu'un relevé invalide est journalisé et qu'une reprise ne crée pas de doublon.
+
+\section{Tests dans le navigateur}
+Dix-neuf contrôles automatisés rejouent le parcours complet dans un navigateur, avec les modèles authentiques. Ils couvrent le choix du véhicule, l'analyse, la proposition, le refus, l'approbation, le registre et l'export, ainsi que des écrans de téléphone et de tablette. Cette campagne a révélé des défauts qu'aucun test unitaire ne voyait (section~\ref{sec:erreurslog}).
+
+\section{Tests métier}\label{sec:testsmetier}
+Treize contrôles passent par l'API, dans une pile Docker séparée qui possède ses propres volumes. Les décisions déjà enregistrées sont ainsi restées intactes. Les contrôles les plus instructifs portent sur les cas limites :
+\begin{itemize}
+\item le jeton de l'agent est refusé à l'approbation ;
+\item huit approbations simultanées du même dossier ne créent qu'un ordre ;
+\item un créneau déjà pris est refusé ;
+\item un redémarrage ne fait perdre ni dossier ni ordre.
+\end{itemize}
+L'annexe~\ref{an:tests} associe chaque règle à son fichier de test.
+
+\section{Recette Windows authentique}\label{sec:recettewin}
+Le 22 décembre, le nouvel installateur a mis en place le système complet, avec C1 et la RUL : neuf étapes sur neuf, huit services sains, 6 véhicules, 46 relevés et 46 scores. L'image Docker étant déjà en cache, l'opération a duré 54 secondes. Une première installation est nettement plus longue. L'ordre approuvé la veille était toujours présent (figure~\ref{fig:persistance}).
+
+\capture{07_validation/07_07_persistance.png}{Services, comptages et ordre conservé après redémarrage}{Services, comptages et ordre du 21 décembre conservé après redémarrage, lus dans Docker, TimescaleDB et la GMAO simulée.}{fig:persistance}
+
+Quatre essais précédents avaient été arrêtés par le contrôle de mémoire, d'autres applications occupant le poste. Le seuil n'a pas été abaissé pour obtenir un résultat.
+
+\subsection{Délai entre un relevé et son score}
+Une recette antérieure, menée par Asmaa EL RHERARI le 17 décembre, a mesuré le délai entre la publication d'un relevé et l'enregistrement de son score. La médiane est de 7,6~s et le 95\textsuperscript{e} centile de 11,4~s (figure~\ref{fig:latence}). Ce délai comprend l'attente du scoreur, qui consulte la base toutes les cinq secondes. Il ne renseigne pas sur la tenue en charge, qui n'a pas été étudiée.
+
+\schema{fig_latence.pdf}{Délai entre la publication d'un relevé et son score}{Délai entre la publication d'un relevé et son score, 46 relevés, un seul passage, 17 décembre 2026~\cite{recettewin}.}{fig:latence}
+
+\section{Validation Docker et historique des campagnes}
+Le projet a évolué pendant les essais, et chaque campagne ne vaut que pour la version testée. Les chiffres du tableau~\ref{tab:campagnes} ne doivent donc pas être additionnés.
+
+\begin{tableau}{Historique des campagnes par version}{Historique des campagnes par version}{tab:campagnes}
+\begin{tabularx}{\textwidth}{P{4.1cm}YP{3.3cm}}
+\tete\h{Version et date} & \h{Résultat} & \h{Portée}\\
+Chaîne commune \code{5a0084d}, macOS, 17~déc. & 243 tests unitaires et 9 d'intégration réussis, 1 ignoré. Replay de 26 véhicules : 922 relevés, 922 scores & Avant la stabilisation\\
+Recette Windows, base \code{5a0084d}, 17~déc. & 244 tests unitaires et 7 d'intégration réussis. 46 relevés, 46 scores & Six véhicules, un passage\\
+Stabilisation \code{7bdab00}, Docker, 19~déc. & 8 services sains, 46 relevés, 46 scores. Accord entre interface, GMAO et TimescaleDB pour le véhicule 29151 & Six véhicules, tests ciblés\\
+Recette GMAO isolée, 19~déc. & 10 contrôles réussis, dont huit approbations simultanées pour un seul ordre & Base SQLite séparée\\
+RUL \code{dad70a0}, Windows, 19~déc. & 278 tests réussis, 9 désélectionnés. 8 services sains, RUL disponible & Sans la stabilisation\\
+Intégration \code{f897417}, CI, 21~déc. & 295 tests réussis, 2 ignorés, 9 désélectionnés & Sans services démarrés\\
+Installateur \code{f897417}, Windows~11, 21~déc. & 8 services, 46 relevés, 46 scores. Ordre conservé après arrêt, redémarrage et réinstallation & Paquet C1 seul, sans RUL\\
+Audit \code{1d271fd} et \code{7fab40f}, Linux, 22~déc. & 312 tests unitaires réussis, 2 ignorés, 1 en échec faute de PyTorch. 8 tests d'intégration réussis, 2 ignorés & Sans modèle C1\\
+\end{tabularx}
+\end{tableau}
+
+L'intégration continue a réussi sur \code{f19e95c}, la version recettée (figure~\ref{fig:ci})~\cite{ci}.
+\capture{07_validation/07_08_github_actions.png}{Exécutions de l'intégration continue sur GitHub}{Exécutions de l'intégration continue sur la page publique du dépôt, le 22 décembre 2026. Les quatre premières portent sur \code{f19e95c}.}{fig:ci}
+
+\section{Analyse des erreurs}
+\subsection{Erreurs du modèle}
+\paragraph{Fausses alertes.} Parmi 819 fausses alertes très bien classées en développement, 98 concernent des véhicules réparés plus tard, dont 68 entre 48 et 96 pas. Les autres n'ont pas été réparés pendant le suivi. L'ensemble est nettement plus âgé que les vrais négatifs, avec un âge médian de 196 pas contre 78. Le score étant fortement lié à l'âge (corrélation de 0,81), une partie du signal pourrait refléter l'ancienneté plus que l'état du composant~\cite{protocole}.
+
+\paragraph{Réparations manquées.} Les réparations les plus mal classées concernent des véhicules plus jeunes et moins observés. Le modèle dispose alors de peu d'historique.
+
+\paragraph{Un cas concret.} Deux véhicules de démonstration ont tous deux été réparés dans les 48 pas (tableau~\ref{tab:cas}). Le véhicule 2745 se trouve 0,038 sous le seuil : l'agent recommande la surveillance, et la réparation est manquée. Ces véhicules ont servi à l'entraînement. Ils illustrent un mécanisme, pas une performance.
+
+\begin{tableau}{Deux véhicules réparés dans les 48 pas, traités différemment}{Deux véhicules réparés dans les 48 pas, traités différemment~\cite{demo,recettewin}}{tab:cas}
+\begin{tabularx}{\textwidth}{lccccY}
+\tete\h{Véhicule} & \h{Relevés} & \h{Dernier pas} & \h{Score} & \h{Seuil} & \h{Conséquence}\\
+2745 & 11 & 85,4 & 0,619 & 0,657 & Surveillance : réparation manquée\\
+29151 & 12 & 69,8 & 0,791 & 0,657 & Inspection proposée\\
+\end{tabularx}
+\end{tableau}
+
+\subsection{Défauts du logiciel}\label{sec:erreurslog}
+La recette sous Windows avec les modèles authentiques a fait apparaître des défauts que les tests précédents ne voyaient pas. Chacun a été corrigé, puis couvert par un test ou par un contrôle rejoué dans l'interface (tableau~\ref{tab:defauts}).
+
+\begin{tableau}{Principaux défauts trouvés et corrigés}{Principaux défauts trouvés et corrigés pendant l'audit et la recette finale}{tab:defauts}
+\begin{tabularx}{\textwidth}{YYP{1.9cm}}
+\tete\h{Constat} & \h{Correction} & \h{Commit}\\
+Le créneau d'une proposition close restait compté comme occupé & Seuls les dossiers en attente ou approuvés occupent un créneau & \code{1d271fd}\\
+Une proposition dépassée par un nouveau relevé restait en attente & Elle est annulée dès le relevé suivant, sans jamais modifier une décision humaine & \code{241274f}\\
+La RUL ne s'affichait pas pour un véhicule du parc, à cause d'un champ refusé par l'API & Seuls le véhicule et ses relevés sont envoyés & \code{9f81f3a}\\
+L'interface ne permettait pas de refuser une proposition & Bouton de refus avec confirmation, auteur et date conservés & \code{b6182c2}\\
+L'import du modèle s'interrompait sur un caractère que la console Windows n'acceptait pas & Sortie rendue tolérante & \code{9f81f3a}\\
+La fenêtre de l'installateur pouvait rester bloquée si Windows refusait une image & Lecture des événements maintenue après une erreur d'affichage & \code{15a892f}\\
+\end{tabularx}
+\end{tableau}
+
+Le premier défaut a été reproduit sur une base TimescaleDB réelle. Pour cinq propositions placées sur cinq créneaux, tous restaient bloqués. Après correction, seuls les créneaux du dossier en attente et du dossier approuvé le sont (figure~\ref{fig:creneaux}).
+\capture{07_validation/07_05_creneaux_avant_apres.png}{Libération des créneaux : même test avant et après la correction}{Libération des créneaux : même test sur TimescaleDB, avant et après la correction. Capture du 22 décembre 2026.}{fig:creneaux}
+
+\section{Limites et interprétation}\label{sec:limites}
+\subsection{Limites scientifiques}
+\begin{itemize}
+\item Avec 108 réparations, l'intervalle de confiance reste large et les analyses par sous-groupe sont descriptives.
+\item Le protocole retient un seul instant par véhicule. Il ne mesure ni les alertes répétées, ni le délai laissé à l'atelier. Lors du replay de 26 véhicules avec tout leur historique, 11 se trouvaient au-dessus du seuil à leur dernier relevé : le budget de 10~\% ne se transpose pas à une surveillance continue.
+\item Le jeu réservé ayant été consulté, il ne peut plus servir à régler une nouvelle version. Les jeux de validation et de test officiels de SCANIA, consultés lors des premiers essais, ne fournissent pas non plus d'estimation neuve.
+\item Les prédictions individuelles de la validation croisée n'ont pas été conservées avec la livraison. Le rapport donne donc les points calculés et les déciles, sans tracer une courbe précision-rappel continue.
+\end{itemize}
+
+\subsection{Limites techniques}
+\begin{itemize}
+\item Le replay republie des données enregistrées. Aucune collecte en direct sur un camion n'a été réalisée.
+\item La GMAO est simulée par une base SQLite locale. Aucun atelier réel ne reçoit les ordres.
+\item L'application a été recettée sur un poste, avec six véhicules. Ni la charge, ni la haute disponibilité, ni un accès réseau chiffré n'ont été étudiés.
+\item L'installation finale a été faite sur un poste où Docker disposait déjà des couches de l'image. Elle demande plus de 1\,536~Mio de mémoire libre.
+\item La capacité de l'atelier est définie à deux endroits, le calendrier de l'agent et une variable de l'API. Les deux valent 1 par défaut, mais devraient être unifiées avant d'ajouter une baie.
+\end{itemize}
+
+\begin{retenir}[Comment lire ces résultats ensemble]
+Les tests montrent que le système complet fonctionne sur un poste, avec six véhicules et des relevés rejoués. L'évaluation montre que C1 classe mieux que le hasard sur 3\,710 véhicules. Aucun des deux ne mesure ce que l'application changerait dans un atelier réel.
+\end{retenir}

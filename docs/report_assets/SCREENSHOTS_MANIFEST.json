@@ -75,13 +75,13 @@
     },
     {
       "fichier": "screenshots/04_decision_center/04_03_droit_refuse.png",
-      "scenario": "Approbation avec le jeton de l'agent",
+      "scenario": "Proposition avec un jeton d'approbateur",
       "source": "Pile Docker isolée, Windows 11, modèle authentique",
       "resultat": "Refus 403",
       "statut": "OK",
       "date": "2026-12-22",
       "commit": "f19e95c",
-      "dans_le_rapport": false,
+      "dans_le_rapport": true,
       "sha256": "169f21286e1404375dd344b73ba2f3d3a26f928206d1bce34d49d67bbf6ec21e"
     },
     {
@@ -136,7 +136,7 @@
       "statut": "OK",
       "date": "2026-12-22",
       "commit": "1d271fd",
-      "dans_le_rapport": false,
+      "dans_le_rapport": true,
       "sha256": "55c4bd6f66a1d978939da763c75c93419314f4341a08b301b6c26bb842b8bb6d"
     },
     {
@@ -180,7 +180,7 @@
       "statut": "OK",
       "date": "2026-12-22",
       "commit": "1d271fd",
-      "dans_le_rapport": false,
+      "dans_le_rapport": true,
       "sha256": "2b894fe3f98e153166b4dd94786a5f44b8116fcf48a9eb2ce9a27d4e8ee3ef4e"
     },
     {
@@ -191,7 +191,7 @@
       "statut": "OK",
       "date": "2026-12-22",
       "commit": "f19e95c",
-      "dans_le_rapport": false,
+      "dans_le_rapport": true,
       "sha256": "16ebfd9c94695855e49f3d4bad0cb42ad9812317d0ece98fd3ae770201b47cf0"
     },
     {
@@ -202,7 +202,7 @@
       "statut": "OK",
       "date": "2026-12-22",
       "commit": "f19e95c",
-      "dans_le_rapport": false,
+      "dans_le_rapport": true,
       "sha256": "1e28aed8988b72a20b9f0cf2c069bf8d49b57056c3558fc454483c0d16286106"
     },
     {
@@ -246,7 +246,7 @@
       "statut": "OK",
       "date": "2026-12-22",
       "commit": "f19e95c",
-      "dans_le_rapport": false,
+      "dans_le_rapport": true,
       "sha256": "2269b68d2db7146a7068395440482fc20162a5b2a65a6778e79537331dd44486"
     },
     {
@@ -335,7 +335,7 @@
       "date": "2026-12-22",
       "commit": "données gelées",
       "dans_le_rapport": true,
-      "sha256": "0ddd81a0ab9e04124895fa3ec7ed2acdcd0d328825d2ebd09756c08b0f65a953"
+      "sha256": "df87c4cbd442f9823c544600981d14313f20931ab31e8344e8fda4f7b9be0666"
     },
     {
       "fichier": "screenshots/08_scientific_results/08_distance.png",
@@ -346,7 +346,18 @@
       "date": "2026-12-22",
       "commit": "données gelées",
       "dans_le_rapport": true,
-      "sha256": "592df6db1a98383918dd05459206d99b29be4adc0c5957ab3baa9027b7a8ef4c"
+      "sha256": "8b4877cd121403f473596d3d021a73b7c744a73729e6344f8cdcd4aa893745a8"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_ecarts.png",
+      "scenario": "ecarts",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "2f86effebc790e546e0329da34f656f57400ce17186dccaf5eecdbd15978d126"
     },
     {
       "fichier": "screenshots/08_scientific_results/08_fenetres.png",
@@ -357,7 +368,7 @@
       "date": "2026-12-22",
       "commit": "données gelées",
       "dans_le_rapport": true,
-      "sha256": "e478e8ce1ee65d36437e4cfff9b91d0d59865322d2a13912e4700ac629a4ef48"
+      "sha256": "a4349935af132f73d7a3b95e75f621eb115451fe4cac44fdc22eefb9c3f950fd"
     },
     {
       "fichier": "screenshots/08_scientific_results/08_fiabilite.png",
@@ -368,7 +379,40 @@
       "date": "2026-12-22",
       "commit": "données gelées",
       "dans_le_rapport": true,
-      "sha256": "1ad6adbbfeb0ca231598a216e43db60e12fddee1d165e977da6855e9c8d18041"
+      "sha256": "390ebc0b20269b4dd78b43418a23cda477e162c49917eea82eba12fd8c56e38d"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_generalisation.png",
+      "scenario": "generalisation",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "60146f1000a8d3af51cab0c9c6134eec2fca3d1a9ce616ebc2cb51a512b00bbb"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_latence.png",
+      "scenario": "latence",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "3818140ed3459d89445ab6d650b0362bf36ed1f085ff3933bafe67c162bd9dee"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_manquants.png",
+      "scenario": "manquants",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "2bb199d1f41220e3851359a034fc12e00c0ae5cd3d62a0cdabf628b583692f42"
     },
     {
       "fichier": "screenshots/08_scientific_results/08_modeles.png",
@@ -379,7 +423,7 @@
       "date": "2026-12-22",
       "commit": "données gelées",
       "dans_le_rapport": true,
-      "sha256": "649864dab74b97d9fa19b72c474236e300bc9a677dd3190e975aa97b847a4b17"
+      "sha256": "cc456f21bb516e0ec8cbc5a543c3c508d868487beb37f7cc235344475150dc0c"
     },
     {
       "fichier": "screenshots/08_scientific_results/08_operation.png",
@@ -390,7 +434,7 @@
       "date": "2026-12-22",
       "commit": "données gelées",
       "dans_le_rapport": true,
-      "sha256": "6eb6a5b19dc07fbfc77537724c5fc18e3f7be43d4a3ebcb47487a57a324085d7"
+      "sha256": "f18ced82ef81f361b22111d1d386c47718141a8d36d121c09adbb17ec1710119"
     },
     {
       "fichier": "screenshots/08_scientific_results/08_rul.png",
@@ -401,7 +445,18 @@
       "date": "2026-12-22",
       "commit": "données gelées",
       "dans_le_rapport": true,
-      "sha256": "7964c4e464def4fd57d2f3f4bc2ad98f5746687dc7ca56e3d724d8f02e3b5d45"
+      "sha256": "d061acb73c925980b5a27a560d15830e097e1ff95534103fa4ce2922a305d6bf"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_shap.png",
+      "scenario": "shap",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "e2c6bd6e4aff2b4dc647d15cdca8121df2fdca04eab02a46450311c7dc2d1e55"
     }
   ],
   "captures_demandees": [

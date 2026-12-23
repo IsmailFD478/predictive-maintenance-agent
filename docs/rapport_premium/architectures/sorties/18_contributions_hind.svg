@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="800" viewBox="0 0 920 800"><defs><marker id="full-0F766E" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#0F766E"/></marker><marker id="open-0F766E" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#0F766E" stroke-width="1.5"/></marker><marker id="many-0F766E" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#0F766E" stroke-width="1.4"/></marker><marker id="zmany-0F766E" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#0F766E" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#0F766E" stroke-width="1.4"/></marker><marker id="one-0F766E" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#0F766E" stroke-width="1.4"/></marker><marker id="zone-0F766E" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#0F766E" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#0F766E" stroke-width="1.4"/></marker><marker id="full-102A43" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#102A43"/></marker><marker id="open-102A43" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#102A43" stroke-width="1.5"/></marker><marker id="many-102A43" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#102A43" stroke-width="1.4"/></marker><marker id="zmany-102A43" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#102A43" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#102A43" stroke-width="1.4"/></marker><marker id="one-102A43" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#102A43" stroke-width="1.4"/></marker><marker id="zone-102A43" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#102A43" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#102A43" stroke-width="1.4"/></marker><marker id="full-2563A6" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#2563A6"/></marker><marker id="open-2563A6" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#2563A6" stroke-width="1.5"/></marker><marker id="many-2563A6" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#2563A6" stroke-width="1.4"/></marker><marker id="zmany-2563A6" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#2563A6" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#2563A6" stroke-width="1.4"/></marker><marker id="one-2563A6" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#2563A6" stroke-width="1.4"/></marker><marker id="zone-2563A6" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#2563A6" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#2563A6" stroke-width="1.4"/></marker><marker id="full-475569" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#475569"/></marker><marker id="open-475569" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#475569" stroke-width="1.5"/></marker><marker id="many-475569" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#475569" stroke-width="1.4"/></marker><marker id="zmany-475569" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#475569" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#475569" stroke-width="1.4"/></marker><marker id="one-475569" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#475569" stroke-width="1.4"/></marker><marker id="zone-475569" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#475569" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#475569" stroke-width="1.4"/></marker><marker id="full-C8102E" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#C8102E"/></marker><marker id="open-C8102E" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#C8102E" stroke-width="1.5"/></marker><marker id="many-C8102E" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#C8102E" stroke-width="1.4"/></marker><marker id="zmany-C8102E" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#C8102E" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#C8102E" stroke-width="1.4"/></marker><marker id="one-C8102E" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#C8102E" stroke-width="1.4"/></marker><marker id="zone-C8102E" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#C8102E" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#C8102E" stroke-width="1.4"/></marker></defs><rect width="100%" height="100%" fill="#fff"/><rect x="14" y="42" width="210" height="90" rx="4" fill="#F1F5F9" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="42" width="270" height="90" rx="4" fill="#FFFFFF" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="42" width="6" height="90" rx="2" fill="#2563A6"/>
+<rect x="546" y="42" width="190" height="90" rx="4" fill="#E8F0F9" stroke="#2563A6" stroke-width="1.4"/>
+<rect x="762" y="42" width="144" height="90" rx="4" fill="#E3F2F0" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="14" y="148" width="210" height="90" rx="4" fill="#F1F5F9" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="148" width="270" height="90" rx="4" fill="#FFFFFF" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="148" width="6" height="90" rx="2" fill="#0F766E"/>
+<rect x="546" y="148" width="190" height="90" rx="4" fill="#E8F0F9" stroke="#2563A6" stroke-width="1.4"/>
+<rect x="762" y="148" width="144" height="90" rx="4" fill="#E3F2F0" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="14" y="254" width="210" height="90" rx="4" fill="#F1F5F9" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="254" width="270" height="90" rx="4" fill="#FFFFFF" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="254" width="6" height="90" rx="2" fill="#0F766E"/>
+<rect x="546" y="254" width="190" height="90" rx="4" fill="#E8F0F9" stroke="#2563A6" stroke-width="1.4"/>
+<rect x="762" y="254" width="144" height="90" rx="4" fill="#E3F2F0" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="14" y="360" width="210" height="90" rx="4" fill="#F1F5F9" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="360" width="270" height="90" rx="4" fill="#FFFFFF" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="360" width="6" height="90" rx="2" fill="#0F766E"/>
+<rect x="546" y="360" width="190" height="90" rx="4" fill="#E8F0F9" stroke="#2563A6" stroke-width="1.4"/>
+<rect x="762" y="360" width="144" height="90" rx="4" fill="#E3F2F0" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="14" y="466" width="210" height="90" rx="4" fill="#F1F5F9" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="466" width="270" height="90" rx="4" fill="#FFFFFF" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="466" width="6" height="90" rx="2" fill="#2563A6"/>
+<rect x="546" y="466" width="190" height="90" rx="4" fill="#E8F0F9" stroke="#2563A6" stroke-width="1.4"/>
+<rect x="762" y="466" width="144" height="90" rx="4" fill="#E3F2F0" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="14" y="572" width="210" height="90" rx="4" fill="#F1F5F9" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="572" width="270" height="90" rx="4" fill="#FFFFFF" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="572" width="6" height="90" rx="2" fill="#2563A6"/>
+<rect x="546" y="572" width="190" height="90" rx="4" fill="#E8F0F9" stroke="#2563A6" stroke-width="1.4"/>
+<rect x="762" y="572" width="144" height="90" rx="4" fill="#E3F2F0" stroke="#0F766E" stroke-width="1.4"/>
+<rect x="14" y="678" width="210" height="90" rx="4" fill="#F1F5F9" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="678" width="270" height="90" rx="4" fill="#FFFFFF" stroke="#B8C4D2" stroke-width="1.4"/>
+<rect x="250" y="678" width="6" height="90" rx="2" fill="#102A43"/>
+<rect x="546" y="678" width="190" height="90" rx="4" fill="#E8F0F9" stroke="#2563A6" stroke-width="1.4"/>
+<rect x="762" y="678" width="144" height="90" rx="4" fill="#E3F2F0" stroke="#0F766E" stroke-width="1.4"/>
+<path d="M224.0 87.0 L250.0 87.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M520.0 87.0 L546.0 87.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M736.0 87.0 L762.0 87.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M224.0 193.0 L250.0 193.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M520.0 193.0 L546.0 193.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M736.0 193.0 L762.0 193.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M224.0 299.0 L250.0 299.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M520.0 299.0 L546.0 299.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M736.0 299.0 L762.0 299.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M224.0 405.0 L250.0 405.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M520.0 405.0 L546.0 405.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M736.0 405.0 L762.0 405.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M224.0 511.0 L250.0 511.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M520.0 511.0 L546.0 511.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M736.0 511.0 L762.0 511.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M224.0 617.0 L250.0 617.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M520.0 617.0 L546.0 617.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M736.0 617.0 L762.0 617.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M224.0 723.0 L250.0 723.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M520.0 723.0 L546.0 723.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<path d="M736.0 723.0 L762.0 723.0" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#full-475569)"/>
+<text x="119.0" y="26.0" font-family="Inter" font-size="15" font-weight="600" fill="#102A43" text-anchor="middle">Ce qui manquait</text>
+<text x="385.0" y="26.0" font-family="Inter" font-size="15" font-weight="600" fill="#102A43" text-anchor="middle">Ce qui a été construit</text>
+<text x="641.0" y="26.0" font-family="Inter" font-size="15" font-weight="600" fill="#102A43" text-anchor="middle">Preuve principale</text>
+<text x="834.0" y="26.0" font-family="Inter" font-size="15" font-weight="600" fill="#102A43" text-anchor="middle">Pour l&#x27;atelier</text>
+<text x="119.0" y="82.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">Des pages techniques</text>
+<text x="119.0" y="100.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">séparées</text>
+<text x="385.0" y="73.4" font-family="Inter" font-size="15.5" font-weight="600" fill="#102A43" text-anchor="middle">Parcours unifié</text>
+<text x="385.0" y="93.9" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">véhicule, analyse, proposition,</text>
+<text x="385.0" y="111.3" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">approbation, historique</text>
+<text x="641.0" y="82.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">19 contrôles sur 19 dans</text>
+<text x="641.0" y="100.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">le navigateur</text>
+<text x="834.0" y="73.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">suivre un cas</text>
+<text x="834.0" y="91.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">sans changer</text>
+<text x="834.0" y="109.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">d&#x27;outil</text>
+<text x="119.0" y="188.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">Une décision introuvable</text>
+<text x="119.0" y="206.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">après la session</text>
+<text x="385.0" y="179.4" font-family="Inter" font-size="15.5" font-weight="600" fill="#102A43" text-anchor="middle">Decision Center</text>
+<text x="385.0" y="199.9" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">registre, sept statuts, fiche, agenda,</text>
+<text x="385.0" y="217.3" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">export</text>
+<text x="641.0" y="197.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">14 tests du registre</text>
+<text x="834.0" y="179.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">savoir qui a</text>
+<text x="834.0" y="197.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">décidé, et</text>
+<text x="834.0" y="215.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">pourquoi</text>
+<text x="119.0" y="294.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">Des approbations tardives</text>
+<text x="119.0" y="312.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">ou répétées</text>
+<text x="385.0" y="285.4" font-family="Inter" font-size="15.5" font-weight="600" fill="#102A43" text-anchor="middle">Transitions sûres</text>
+<text x="385.0" y="305.9" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">contrôles et ordre dans une</text>
+<text x="385.0" y="323.3" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">transaction, déduplication</text>
+<text x="641.0" y="294.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">8 approbations</text>
+<text x="641.0" y="312.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">simultanées, 1 ordre</text>
+<text x="834.0" y="294.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">pas d&#x27;intervention</text>
+<text x="834.0" y="312.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">en double</text>
+<text x="119.0" y="400.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">Deux bases pouvant</text>
+<text x="119.0" y="418.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">diverger</text>
+<text x="385.0" y="391.4" font-family="Inter" font-size="15.5" font-weight="600" fill="#102A43" text-anchor="middle">Réconciliation</text>
+<text x="385.0" y="411.9" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">décisions reportées dans</text>
+<text x="385.0" y="429.3" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">TimescaleDB, parc réel lu</text>
+<text x="641.0" y="400.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">accord vérifié pour le</text>
+<text x="641.0" y="418.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">véhicule 29151</text>
+<text x="834.0" y="400.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">le même état</text>
+<text x="834.0" y="418.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">partout</text>
+<text x="119.0" y="506.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">Une installation longue et</text>
+<text x="119.0" y="524.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">fragile</text>
+<text x="385.0" y="497.4" font-family="Inter" font-size="15.5" font-weight="600" fill="#102A43" text-anchor="middle">Lanceur de déploiement</text>
+<text x="385.0" y="517.9" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">secrets locaux, garde mémoire,</text>
+<text x="385.0" y="535.3" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">reprise sans doublon</text>
+<text x="641.0" y="506.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">8 services, 46 relevés,</text>
+<text x="641.0" y="524.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">46 scores</text>
+<text x="834.0" y="506.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">reprendre après</text>
+<text x="834.0" y="524.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">une coupure</text>
+<text x="119.0" y="612.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">Un outil réservé aux</text>
+<text x="119.0" y="630.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">développeurs</text>
+<text x="385.0" y="603.4" font-family="Inter" font-size="15.5" font-weight="600" fill="#102A43" text-anchor="middle">Installateur Windows</text>
+<text x="385.0" y="623.9" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">six écrans, paquet vérifié, erreurs</text>
+<text x="385.0" y="641.3" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">expliquées</text>
+<text x="641.0" y="612.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">9 étapes sur 9, ordre</text>
+<text x="641.0" y="630.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">conservé</text>
+<text x="834.0" y="612.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">installer sans</text>
+<text x="834.0" y="630.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">connaître Docker</text>
+<text x="119.0" y="718.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">Une version réunie jamais</text>
+<text x="119.0" y="736.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">essayée</text>
+<text x="385.0" y="709.4" font-family="Inter" font-size="15.5" font-weight="600" fill="#102A43" text-anchor="middle">Recette et corrections</text>
+<text x="385.0" y="729.9" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">modèles authentiques, défauts</text>
+<text x="385.0" y="747.3" font-family="Inter" font-size="14" font-weight="400" fill="#475569" text-anchor="middle">corrigés puis testés</text>
+<text x="641.0" y="718.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">322 tests unitaires, 13</text>
+<text x="641.0" y="736.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">contrôles métier</text>
+<text x="834.0" y="718.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">la version remise</text>
+<text x="834.0" y="736.8" font-family="Inter" font-size="14.5" font-weight="400" fill="#475569" text-anchor="middle">est celle essayée</text></svg>

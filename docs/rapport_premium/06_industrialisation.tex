@@ -1,0 +1,63 @@
+\chapitre{Industrialisation, déploiement et MLOps}{Un prototype qui ne tourne que sur le poste de son auteur ne peut pas être évalué. Ce chapitre montre comment la chaîne est emballée, installée, reprise après une coupure et contrôlée à chaque envoi de code.}\label{ch:indus}
+
+\section{Conteneurs et services}
+La chaîne s'exécute avec Docker Compose. Huit services restent actifs en permanence, et deux tâches ponctuelles préparent la base et publient les relevés (figure~\ref{fig:docker}). Les ports ne sont ouverts que sur l'adresse locale \code{127.0.0.1}.
+\planche{14_deploiement_docker.pdf}{Diagramme de déploiement Docker}{Diagramme de déploiement Docker de la version installée, d'après \code{docker-compose.yml} et la configuration du lanceur. Les ports sont notés poste~$\rightarrow$~conteneur~\cite{depot}.}{fig:docker}
+
+Quatre choix expliquent ce découpage :
+\begin{itemize}
+\item \textbf{Mosquitto et ingestion.} Le courtier MQTT conserve la session de l'ingestion. Un arrêt bref de celle-ci ne fait pas perdre les messages déjà publiés.
+\item \textbf{TimescaleDB.} La base PostgreSQL reçoit les relevés, les scores et les rejets. Elle sert de point d'échange entre les services.
+\item \textbf{MLflow.} Le registre fournit C1 au démarrage. Il n'est plus nécessaire ensuite pour noter un véhicule.
+\item \textbf{Une image commune.} L'API, le scoreur, l'agent et l'ingestion partagent la même image, étiquetée par le commit. Les bibliothèques sont donc identiques partout.
+\end{itemize}
+
+
+\section{Persistance et reprise}
+Cinq volumes nommés conservent les ordres, la base, le registre des modèles, la configuration de Grafana et l'état du courtier. Un arrêt, un changement d'image ou une réinstallation ne les supprime pas. L'installation manuelle comportait de nombreuses étapes, et une reprise pouvait publier deux fois les mêmes relevés ou conserver une ancienne image.
+
+Hind HILAL a regroupé ces opérations dans un lanceur unique. Il vérifie les fichiers fournis, crée les secrets, importe C1, démarre les services, publie seulement les relevés absents et contrôle les comptages. Il s'arrête si la mémoire disponible est insuffisante ou si l'empreinte du modèle diffère. La même commande sert à installer, à reprendre et à redémarrer~\cite{deploiement,acceptation}.
+
+\section{Installateur Windows}
+Pour une personne peu familière de la ligne de commande, Hind HILAL a ajouté un installateur Windows, puis en a défini la refonte. Six écrans se succèdent : accueil, prérequis, paquet, installation, services et fin. Le passage au suivant reste bloqué tant que le contrôle en cours n'a pas réussi. L'annexe~\ref{an:schemas} en donne le schéma complet.
+
+\subsection{Vérifier l'authenticité avant d'installer}
+Le paquet privé contient un modèle sérialisé, qu'il serait dangereux de charger sans l'identifier. L'installateur contrôle donc la liste exacte des fichiers, leur taille et leur empreinte SHA-256 avant toute écriture (figure~\ref{fig:paquet}). Une archive différente est refusée (figure~\ref{fig:refus}), et un fichier déjà présent mais différent n'est jamais remplacé.
+\capture[0.9\textwidth]{06_deployment/06_13_windows_paquet_c1_rul.png}{Installateur : paquet C1 et RUL authentifié}{Installateur : paquet C1 et RUL authentifié par son empreinte. Windows~11, 22 décembre 2026.}{fig:paquet}
+\capture[0.9\textwidth]{06_deployment/06_12_windows_paquet_refuse.png}{Installateur : refus d'une archive étrangère}{Installateur : refus d'une archive étrangère au projet, avant toute copie. Windows~11, 22 décembre 2026.}{fig:refus}
+
+\subsection{Suivre une progression réelle}
+La barre de progression ne repose sur aucune durée estimée. Le lanceur annonce ses neuf étapes, et l'installateur y ajoute les couches Docker construites, les services devenus sains et les scores présents en base. L'écran de réussite exige le message final du lanceur. Une erreur technique est traduite en une cause et une action à mener ; le texte d'origine reste dans le journal.
+
+Une fois l'installation terminée, l'écran des services montre l'état lu dans Docker, et non un état supposé (figure~\ref{fig:instservices}). L'écran de fin rappelle les comptages et ouvre l'application (figure~\ref{fig:installateur}).
+\capture[0.9\textwidth]{06_deployment/06_16_windows_huit_services.png}{Installateur : huit services opérationnels}{Installateur : huit services opérationnels, état lu dans Docker. Windows~11, 22 décembre 2026.}{fig:instservices}
+\capture[0.9\textwidth]{06_deployment/06_17_windows_termine.png}{Installateur : fin d'une installation complète}{Installateur : fin d'une installation complète. Les comptages sont lus dans la base. Windows~11, 22 décembre 2026.}{fig:installateur}
+
+\section{Supervision avec Grafana}
+Le tableau Grafana (figure~\ref{fig:grafana}) répond à trois questions : quels véhicules dépassent le seuil, comment leur score a évolué, et quelles familles de capteurs expliquent le dernier score. Il affiche aussi les propositions, les notifications et les relevés rejetés. Il est généré par un script versionné, ce qui évite les modifications manuelles non tracées.
+\capture{05_monitoring/05_03_grafana_parc.png}{Tableau Grafana du parc de démonstration}{Tableau Grafana du parc de démonstration, installation Windows du 22 décembre 2026. Le véhicule 29151 franchit le seuil lors de ses deux derniers relevés.}{fig:grafana}
+
+\section{Cycle de vie du modèle}
+Chaque élément qui influence un score est identifié et vérifiable (tableau~\ref{tab:mlops}).
+\begin{tableau}{Éléments suivis et outils}{Éléments suivis et outils}{tab:mlops}
+\begin{tabularx}{\textwidth}{P{3.4cm}P{3.8cm}Y}
+\tete\h{Élément} & \h{Outil} & \h{Garantie apportée}\\
+Code et protocoles & Git & Règles d'expérience datées avant les calculs\\
+Données SCANIA & DVC, manifeste & Fichiers sources identifiés par leur empreinte, jamais modifiés\\
+Environnement & \code{uv.lock}, image Docker & Versions identiques à celles de l'entraînement\\
+Modèle C1 & MLflow, SHA-256 & Version et contenu vérifiés avant tout chargement\\
+Seuil & Métadonnées du modèle & Lu avec le modèle, jamais saisi dans l'interface\\
+Contrôles & GitHub Actions & Style, tests, paquet Python et image à chaque envoi\\
+\end{tabularx}
+\end{tableau}
+
+\capture{05_monitoring/05_04_mlflow_c1.png}{Modèle C1 dans le registre MLflow}{Modèle C1 dans le registre MLflow : copie vérifiée du modèle gelé, sans réentraînement.}{fig:mlflow}
+
+La boucle n'est pas refermée pour autant. La surveillance de la dérive des données et le réentraînement ne sont pas automatisés. Ils demanderaient de nouvelles données étiquetées, que le projet ne possède pas. L'annexe~\ref{an:schemas} situe ces maillons absents.
+
+\section{Intégration continue}
+À chaque envoi de code, GitHub Actions lance deux processus (figure~\ref{fig:cicd}). Le premier installe les dépendances verrouillées, contrôle le style, exécute pytest, vérifie que l'interface est servie depuis le paquet Python installé et construit l'image Docker. Le second fabrique l'installateur Windows et ouvre brièvement son interface.
+
+\schema{17_ci_cd.pdf}{Intégration continue, fusion et déploiement}{Intégration continue, fusion et déploiement. Seule la zone bleue est automatique ; la fusion, le déploiement et la recette restent des décisions humaines.}{fig:cicd}
+
+La CI ne démarre pas les huit services et ne dispose ni des données SCANIA ni des modèles, qui sont livrés hors de Git. Les tests qui en ont besoin y sont ignorés et listés. C'est pourquoi une recette locale avec les modèles authentiques reste nécessaire avant chaque livraison.

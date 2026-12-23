@@ -1,0 +1,8 @@
+\documentclass[border=3pt]{standalone}
+\input{style_charts.tex}
+\begin{document}
+\begin{tikzpicture}\begin{axis}[width=11.5cm,height=3.7cm,xmin=-0.03,xmax=0.1,ymin=0.4,ymax=2.6,ytick={1,2},yticklabels={Variante régularisée moins C1,C1 moins régression logistique},
+ymajorgrids=false,xmajorgrids,xtick={-0.02,0,0.02,0.04,0.06},scaled x ticks=false,xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},xlabel={écart de précision moyenne},clip=false]
+\draw[navy,dashed] (axis cs:0,0.4)--(axis cs:0,2.6) node[val,anchor=south] {aucun écart};
+\draw[serA,line width=1.6pt] (axis cs:0.021880629016793614,2)--(axis cs:0.06794327828058504,2);\addplot[only marks,mark=*,mark size=2.6pt,mark options={draw=white,fill=serA}] coordinates {(0.043030412165757065,2)};\node[val,anchor=west] at (axis cs:0.06994327828058504,2) {0{,}043 [0{,}022 ; 0{,}068]};\draw[ctx,line width=1.6pt] (axis cs:-0.020082010540040274,1)--(axis cs:0.0047003567701713565,1);\addplot[only marks,mark=*,mark size=2.6pt,mark options={draw=white,fill=ctx}] coordinates {(-0.0073785173568707285,1)};\node[val,anchor=west] at (axis cs:0.006700356770171357,1) {$-$0{,}007 [$-$0{,}020 ; 0{,}005]};\end{axis}\end{tikzpicture}
+\end{document}

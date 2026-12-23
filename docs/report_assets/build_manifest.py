@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path("screenshots")
-TEX = "".join(p.read_text(encoding="utf-8") for p in Path("../rapport_premium").glob("0*.tex"))
+TEX = "".join(p.read_text(encoding="utf-8") for p in Path("../rapport_premium").glob("[01]*.tex"))
 AUDIT, FINAL = "1d271fd", "f19e95c"
 APP = "Application installée sous Windows 11, modèles authentiques"
 ISO = "Pile Docker isolée, Windows 11, modèle authentique"
@@ -42,7 +42,7 @@ SHOTS = {
     "01_05": ("Analyse, 2745", ISO, "0,619, sous le seuil, surveillance", "OK", FINAL),
     "01_06": ("Analyse sur écran étroit", ISO, "Lisible sans débordement", "OK", FINAL),
     "04_02": ("Proposition en attente", ISO, "Créneau proposé", "OK", FINAL),
-    "04_03": ("Approbation avec le jeton de l'agent", ISO, "Refus 403", "OK", FINAL),
+    "04_03": ("Proposition avec un jeton d'approbateur", ISO, "Refus 403", "OK", FINAL),
     "04_04": ("Refus d'une proposition", ISO, "Confirmation demandée", "OK", FINAL),
     "04_05": ("Ordre simulé créé", ISO, "Un ordre MOCK", "OK", FINAL),
     "04_06": ("Registre et agenda", ISO, "Un refus, une approbation", "OK", FINAL),

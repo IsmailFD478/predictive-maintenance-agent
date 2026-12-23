@@ -1,0 +1,62 @@
+\chapitre{Agent intelligent et workflow métier}{Un score ne dit pas quoi faire. Ce chapitre décrit l'agent qui le transforme en proposition, puis les règles qui encadrent la décision humaine et la création de l'ordre.}\label{ch:agent}
+
+\section{Architecture de l'agent}
+L'agent relie le score à une action possible. Son graphe LangGraph enchaîne cinq étapes fixes : évaluer le score, l'expliquer, fixer une priorité, chercher un créneau et préparer le dossier (figure~\ref{fig:agent}). L'approbation ne fait pas partie du graphe, afin que l'agent ne puisse pas valider sa propre proposition.
+
+\schema{06_agent_langgraph.pdf}{Architecture de l'agent LangGraph}{Architecture de l'agent LangGraph, d'après \code{scania/workflow.py}. Chaque étape ajoute une ligne à la trace conservée avec le dossier~\cite{depot}.}{fig:agent}
+
+Chaque étape s'appuie sur un outil précis : la fonction de score, le calcul SHAP, la règle de priorité, le calendrier de l'atelier et la GMAO simulée. Aucune ne fait appel au hasard ni à un service extérieur. Deux exécutions sur le même historique et le même calendrier donnent la même proposition, ce qui permet de la tester comme n'importe quelle fonction.
+
+\section{Règles de décision}
+\subsection{Choix de l'action}
+La qualité des données est examinée avant le score. Un score élevé calculé sur un relevé trop incomplet, ou sur un seul relevé, ne déclenche pas d'inspection.
+
+\begin{lstlisting}[language=Python]
+action = (
+    "DATA_REVIEW"
+    if p["data_incomplete"]
+    else ("INSPECTION_REVIEW" if risk >= p["threshold"] else "MONITOR")
+)
+\end{lstlisting}
+
+\begin{tableau}{Actions de l'agent et suites données}{Actions de l'agent et suites données}{tab:actions}
+\begin{tabularx}{\textwidth}{P{4.2cm}YY}
+\tete\h{Action} & \h{Condition} & \h{Suite}\\
+\code{DATA\_REVIEW} & Plus de 20~\% de valeurs manquantes, ou un seul relevé & Relevés à vérifier, ni créneau ni ordre\\
+\code{MONITOR} & Score inférieur au seuil & Surveillance, ni créneau ni ordre\\
+\code{INSPECTION\_REVIEW} & Score supérieur ou égal au seuil & Créneau proposé, décision humaine attendue\\
+\end{tabularx}
+\end{tableau}
+
+\subsection{Détection des alertes}
+Le service agent examine la base toutes les dix secondes. Tant qu'un véhicule reste au-dessus du seuil, il ne crée qu'une proposition pour cet épisode, afin de ne pas submerger l'atelier. Cette règle a une contrepartie. Après un refus ou une expiration, aucune nouvelle proposition automatique n'apparaît pour le même épisode. Le véhicule reste visible en alerte, et une personne peut préparer une nouvelle proposition, sur un autre créneau, depuis l'interface.
+
+\planche{07_bpmn_metier.pdf}{Processus métier en notation BPMN}{Processus métier en notation BPMN, de la réception d'un relevé à l'ordre simulé. La GMAO et l'atelier sont simulés.}{fig:bpmn}
+
+\subsection{Priorité}
+La priorité est haute lorsque le score parcourt au moins la moitié de l'intervalle entre le seuil et 1, et normale sinon. Avec un score de 0,791, le véhicule 29151 en parcourt 39~\% : sa priorité est normale. C'est une règle de tri, pas une mesure de gravité.
+
+\section{Planification et capacité de l'atelier}
+Le créneau proposé est le premier libre dans le calendrier de l'atelier. Ce fichier, rempli à la main, fixe les horaires, la durée d'inspection (60 minutes), le nombre de baies (une seule par défaut) et le délai maximal (sept jours). Rien n'y est déduit du modèle, puisque le score ne donne aucune durée. Si aucun créneau ne convient, le dossier indique qu'une planification humaine est requise.
+
+Un créneau est occupé par les dossiers en attente et par les dossiers approuvés. Dès qu'une proposition est refusée, annulée ou expirée, son créneau redevient disponible. La section~\ref{sec:erreurslog} raconte comment cette règle, d'abord incomplète, a été corrigée.
+
+\section{De l'alerte à l'ordre de travail}
+La figure~\ref{fig:bpmn} décrit le processus complet en notation BPMN, avec une ligne par intervenant. Le chemin nominal va du relevé reçu à l'ordre simulé ouvert. Les autres sorties sont tout aussi importantes : revue des données, surveillance, refus, expiration, relevé plus récent et contrôle échoué.
+
+\subsection{La décision humaine}
+L'approbateur lit le motif, les facteurs et le créneau, puis approuve ou refuse. Le refus demande une confirmation, et le dossier conserve l'auteur et la date dans les deux cas. Le nom inscrit est celui que le serveur associe au jeton présenté, et non un nom déclaré dans la page.
+
+\subsection{Le temps entre la proposition et la décision}
+Entre les deux, la situation peut changer. Un nouveau relevé arrive, le créneau commence, ou la même demande est envoyée deux fois. L'approbation refuse donc les propositions dépassées ou expirées et vérifie la capacité de l'atelier dans la même transaction que la création de l'ordre. Les demandes répétées pour une observation sont rattachées au dossier existant~\cite{acceptation,prs}. La figure~\ref{fig:etats} résume les états possibles.
+
+\schema{10_uml_etats.pdf}{États d'un dossier et transitions autorisées}{Diagramme d'états UML d'un dossier, d'après \code{scania/workflow.py}. Un dossier clos ne se rouvre pas~\cite{depot}.}{fig:etats}
+
+\section{Prévention des doublons}
+Trois mécanismes empêchent qu'une même inspection soit planifiée deux fois :
+\begin{itemize}
+\item l'identifiant du dossier est l'empreinte de son contenu, donc une proposition identique retombe sur le même dossier ;
+\item une demande d'inspection pour le même véhicule et le même relevé renvoie le dossier déjà ouvert ;
+\item une approbation répétée renvoie l'ordre existant au lieu d'en créer un second.
+\end{itemize}
+Le troisième point a été éprouvé avec huit approbations simultanées du même dossier : un seul ordre a été créé (section~\ref{sec:testsmetier}).

@@ -1,0 +1,79 @@
+\chapitre{Réalisation de l'application}{Ce chapitre présente l'application telle qu'un responsable de maintenance la rencontre, puis les mécanismes qui protègent ses décisions. Les captures viennent de l'installation Windows du 22 décembre 2026 et d'une pile isolée, avec les modèles authentiques.}\label{ch:app}
+
+\section{Service applicatif}
+L'API FastAPI sert à la fois l'interface et les données. Elle refuse tout champ inconnu, toute valeur non finie et tout historique vide. Le modèle est chargé au démarrage à partir d'une sélection qui fixe son nom, sa version, son exécution d'origine, son empreinte, son seuil et ses colonnes. Si un seul de ces éléments ne correspond pas, le service s'arrête : il n'existe pas de modèle de secours. L'annexe~\ref{an:routes} liste les routes.
+
+L'interface est écrite en HTML, CSS et JavaScript, sans ressource externe ni étape de construction. Elle fonctionne donc sur un poste sans accès à Internet et peut être servie directement par l'API.
+
+\section{Un parcours en cinq étapes}
+Une première page permettait d'analyser un véhicule et de préparer une proposition. Il restait difficile de retrouver une décision une fois la session terminée. Hind HILAL a repris cette base pour en faire un parcours continu (tableau~\ref{tab:etapes}). Les boutons s'activent au fil des étapes, et la réponse d'une analyse est ignorée si un autre véhicule a été choisi entre-temps.
+
+\begin{tableau}{Ce que l'interface montre à chaque étape}{Ce que l'interface montre à chaque étape}{tab:etapes}
+\begin{tabularx}{\textwidth}{P{2.7cm}YY}
+\tete\h{Étape} & \h{Information affichée} & \h{Garde-fou}\\
+1. Véhicule & Parc enregistré ou jeu de démonstration, nombre de relevés & Source des données indiquée\\
+2. Analyse & Score, seuil, qualité des données, facteurs SHAP, RUL si disponible & Score présenté comme non calibré\\
+3. Proposition & Action, priorité, créneau & Jeton de l'agent requis\\
+4. Approbation & Motif, créneau, approbation ou refus confirmé, ordre simulé & Jeton personnel de l'approbateur\\
+5. Historique & Dossiers du véhicule et ordres associés & Lecture seule\\
+\end{tabularx}
+\end{tableau}
+
+\subsection{Voir le parc}
+La première étape montre le parc, trié par score (figure~\ref{fig:ui}). Le responsable repère d'un coup d'œil les véhicules au-dessus du seuil et sait combien de relevés soutiennent chaque score.
+\capture{01_interface/01_02_vue_flotte.png}{Vue du parc, première étape du parcours}{Vue du parc, première étape du parcours. Un véhicule sur six dépasse le seuil. Installation Windows du 22 décembre 2026.}{fig:ui}
+
+\subsection{Suivre un véhicule}
+Le choix d'un véhicule affiche l'évolution de son score, relevé par relevé (figure~\ref{fig:vehicule}). Une hausse progressive n'appelle pas la même lecture qu'un pic isolé.
+\capture{01_interface/01_03_vehicule_29151.png}{Évolution du score du véhicule 29151}{Évolution du score du véhicule 29151 : douze relevés, seuil franchi lors des deux derniers. Les pas de temps sont anonymisés.}{fig:vehicule}
+
+\subsection{Comprendre le score}
+L'analyse réunit le score, ses facteurs et la RUL expérimentale (figure~\ref{fig:analyse}). L'interface rappelle que le score n'est pas une probabilité. Aucun quantile de durée n'est atteint sur les 192 pas pour ce véhicule, et l'écran l'indique au lieu d'annoncer un délai.
+\capture{01_interface/01_04_analyse_c1_shap_rul.png}{Analyse du véhicule 29151 : score, facteurs et RUL}{Analyse du véhicule 29151 : score C1 non calibré, facteurs SHAP et RUL expérimentale, calculés par les modèles authentiques.}{fig:analyse}
+
+\subsection{Proposer, puis décider}
+La figure~\ref{fig:proposition} montre une proposition en attente, avec son motif et son créneau. À ce stade, aucun ordre n'existe.
+\capture{04_decision_center/04_02_proposition.png}{Proposition d'inspection en attente}{Proposition d'inspection en attente. Le créneau affiché est celui du dossier déjà ouvert pour ce relevé, renvoyé au lieu d'un doublon. Pile isolée, modèles authentiques.}{fig:proposition}
+
+L'approbateur saisit ensuite son jeton personnel. S'il refuse, une confirmation est demandée (figure~\ref{fig:refusprop}). S'il approuve, l'ordre simulé apparaît avec son identifiant (figure~\ref{fig:ordre}).
+\capture{04_decision_center/04_04_confirmation_refus.png}{Refus d'une proposition, avant confirmation}{Refus d'une proposition, avant confirmation. L'état \enquote{Erreur} vient de l'essai précédent avec le jeton de l'agent, refusé comme prévu.}{fig:refusprop}
+\capture{04_decision_center/04_05_ordre_cree.png}{Ordre simulé créé après approbation}{Ordre simulé créé après approbation. L'identifiant commence par \code{MOCK-}, car la GMAO est simulée.}{fig:ordre}
+
+\section{Decision Center}
+Le \textit{Decision Center}, également développé par Hind HILAL, répond au besoin de suivi. Il lit les dossiers de la GMAO simulée sans les modifier (figure~\ref{fig:dc}).
+
+
+\begin{itemize}
+\item \textbf{Registre.} Les dossiers sont triés du plus récent au plus ancien et parcourus page par page. Les filtres portent sur le véhicule et sur sept statuts : en attente, approuvée, surveillance, revue des données, rejetée, annulée, expirée.
+\item \textbf{Fiche.} Elle réunit le score enregistré, le seuil, les facteurs, la proposition, l'ordre éventuel, l'approbateur et la date.
+\item \textbf{Calendrier.} Les créneaux des dossiers en attente et approuvés sont affichés jour par jour.
+\item \textbf{Export.} La page affichée est convertie en CSV dans le navigateur. L'export ne couvre donc pas l'ensemble du registre.
+\end{itemize}
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{12_decision_center.pdf}\caption[Architecture du \textit{Decision Center}]{Architecture du \textit{Decision Center} et de ses sources. Toutes les flèches vers la GMAO sont des lectures~\cite{depot,registre}.}\label{fig:dc}\end{figure}
+
+Le statut est calculé en SQL. Si un ordre existe, le dossier est approuvé, même si l'état du brouillon n'a pas encore été mis à jour. La consultation est réservée aux approbateurs, car le registre contient des noms et des décisions~\cite{registre}. La figure~\ref{fig:dcui} montre l'écran après un refus et une approbation : les compteurs, le calendrier et l'historique concordent.
+
+\capture[0.8\textwidth]{04_decision_center/04_06_registre_agenda.png}{Registre des décisions et calendrier de l'atelier}{Registre des décisions et calendrier de l'atelier, après un refus et une approbation. Pile isolée, commit \code{f19e95c}.}{fig:dcui}
+
+La figure~\ref{fig:fiche} montre la fiche d'un ordre approuvé la veille. Elle a été relue après la réinstallation complète du système, ce qui prouve que la décision a survécu à l'opération.
+\capture[0.86\textwidth]{04_decision_center/04_07_detail_ordre_21dec.png}{Fiche de l'ordre approuvé le 21 décembre}{Fiche de l'ordre approuvé le 21 décembre, relue après la réinstallation du 22 décembre.}{fig:fiche}
+
+\FloatBarrier
+\section{Sécurité et contrôle des accès}\label{sec:securite}
+\subsection{Validation des entrées}
+À l'ingestion, chaque message doit respecter la liste exacte des 105 mesures, contenir des valeurs finies et positives ou nulles, et ne pas revenir en arrière dans le temps. Un relevé refusé est journalisé avec son motif, jamais corrigé. Du côté de l'API, une requête mal formée reçoit une réponse HTTP~422.
+
+\subsection{Deux jetons, deux rôles}
+Dès la première version de l'API, écrite par Asmaa EL RHERARI, un jeton permet à l'agent de proposer et un autre, personnel, permet à une personne d'approuver. Le serveur ne connaît que l'empreinte des jetons d'approbateur, et l'interface les garde en mémoire vive sans les enregistrer. Chaque jeton est refusé hors de son rôle. Le parcours enregistré l'a vérifié dans les deux sens : l'agent ne peut pas approuver, et l'approbateur ne peut pas proposer (figure~\ref{fig:droit}).
+\capture{04_decision_center/04_03_droit_refuse.png}{Proposition refusée à un jeton d'approbateur}{Proposition tentée avec un jeton d'approbateur : le serveur répond 403 et aucun dossier n'est enregistré. Pile isolée.}{fig:droit}
+
+\subsection{Secrets et données personnelles}
+Le lanceur génère les mots de passe et les jetons sur le poste d'installation, dans un dossier exclu de Git. Les services n'écoutent que sur l'adresse locale. Les véhicules sont identifiés par des numéros anonymisés. Le registre contient en revanche le nom de l'approbateur et la date de sa décision. Une utilisation réelle demanderait une durée de conservation, une procédure de révocation des accès et un chiffrement des échanges, qui ne sont pas traités ici.
+
+\section{Fiabilité transactionnelle et idempotence}
+Hind HILAL a renforcé les transitions entre la proposition et l'ordre. Huit contrôles s'exécutent dans une seule transaction, ouverte avec un verrou d'écriture (figure~\ref{fig:securite}). Deux approbations concurrentes sont donc traitées l'une après l'autre, et la seconde retrouve l'ordre créé par la première.
+
+\schema{13_securite_transactions.pdf}{Contrôles et transaction avant la création d'un ordre}{Contrôles et transaction avant la création d'un ordre, avec le code HTTP renvoyé en cas d'échec. D'après \code{scania/api.py} et \code{scania/workflow.py}~\cite{depot}.}{fig:securite}
+
+Si un contrôle échoue, rien n'est écrit : ni ordre, ni changement partiel du dossier, à l'exception d'un créneau expiré, qui est alors enregistré comme tel. L'agent reporte ensuite les décisions dans TimescaleDB. Grafana et l'interface affichent ainsi le même état, avec un léger décalage qui correspond au passage suivant de l'agent.

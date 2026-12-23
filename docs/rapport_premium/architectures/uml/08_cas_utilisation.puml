@@ -1,0 +1,43 @@
+@startuml
+' Source éditable (PlantUML) du schéma 8. Contenu identique au schéma du rapport.
+left to right direction
+skinparam shadowing false
+actor "Responsable\nde maintenance" as R
+actor "Approbateur\nhabilité" as A
+actor "Exploitant\ndu poste" as E
+actor "Service agent" as S <<système>>
+A --|> R
+rectangle "Application de maintenance SCANIA" {
+  usecase "Consulter la flotte" as U1
+  usecase "Analyser un véhicule" as U2
+  usecase "Estimer la RUL" as U3
+  usecase "Préparer une proposition" as U4
+  usecase "Suivre le parc dans Grafana" as U5
+  usecase "Suivre l'état des dossiers" as U6
+  usecase "Approuver une proposition" as U7
+  usecase "Refuser une proposition" as U8
+  usecase "Consulter le registre" as U9
+  usecase "Créer l'ordre simulé" as U10
+  usecase "Vérifier le jeton personnel" as U11
+  usecase "Exporter la page en CSV" as U12
+  usecase "Installer et redémarrer" as U13
+  usecase "Vérifier le paquet" as U14
+}
+R -- U1
+R -- U2
+R -- U4
+R -- U5
+A -- U7
+A -- U8
+A -- U9
+E -- U13
+U4 -- S
+U6 -- S
+U3 .> U2 : <<extend>>
+U7 .> U10 : <<include>>
+U7 .> U11 : <<include>>
+U8 .> U11 : <<include>>
+U9 .> U11 : <<include>>
+U12 .> U9 : <<extend>>
+U13 .> U14 : <<include>>
+@enduml

@@ -6,6 +6,7 @@ Aucun modèle n'est chargé, aucune évaluation n'est relancée. Usage : python 
 # ruff: noqa: E501, E731
 import json
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -153,6 +154,108 @@ xtick={{1,2,3}},xticklabels={{48 pas,96 pas,192 pas}},ylabel={{score de Brier (p
 \node[val,anchor=south] at (axis cs:2.82,0.048) {{0,0480}};\node[val,anchor=south] at (axis cs:3.2,0.048) {{0,0479}};
 \end{{axis}}\end{{tikzpicture}}"""
 
+# 8. Latence de bout en bout : 46 relevés, recette Windows du 17 décembre ------------------
+win = load("scania-windows-validation.json")
+lat = [(i + 1, ms / 1000, a) for i, ms, a in win["observations_ms"]]
+med, p95 = win["all"]["median_ms"] / 1000, win["all"]["p95_ms"] / 1000
+figs[
+    "latence"
+] = rf"""\begin{{tikzpicture}}\begin{{axis}}[width=13.6cm,height=5.4cm,ymin=0,ymax=14.5,xmin=0,xmax=56,xtick={{1,10,20,30,40,46}},
+xlabel={{ordre de publication du relevé}},ylabel={{délai jusqu'au score (s)}},legend style={{at={{(0.5,1.03)}},anchor=south,legend columns=2,column sep=6pt}}]
+\addplot[only marks,mark=*,mark size=2pt,mark options={{draw=white,fill=serA}}] coordinates {{{coords([(i, round(s, 2)) for i, s, a in lat if not a])}}};\addlegendentry{{relevé sous le seuil}}
+\addplot[only marks,mark=square*,mark size=2.2pt,mark options={{draw=white,fill=accent}}] coordinates {{{coords([(i, round(s, 2)) for i, s, a in lat if a])}}};\addlegendentry{{relevé en alerte}}
+\draw[navy,line width=0.8pt] (axis cs:0,{med})--(axis cs:47,{med}) node[val,anchor=west] {{médiane {fr(med, 1)}}};
+\draw[slate,dashed] (axis cs:0,{p95})--(axis cs:47,{p95}) node[val,text=slate,anchor=west] {{p95 {fr(p95, 1)}}};
+\end{{axis}}\end{{tikzpicture}}"""
+
+# 9. Facteurs SHAP de deux véhicules de démonstration ---------------------------------------
+demo = json.loads((HERE / "shap_demo.json").read_text(encoding="utf-8"))["vehicules"]
+KIND = {"last": "dernière valeur", "mean5": "moyenne sur 5", "slope5": "pente sur 5"}
+
+
+def factor(name):
+    sensor, _, kind = name.partition("__")
+    return "âge du véhicule" if name == "age" else sensor.replace("_", r"\_") + ", " + KIND[kind]
+
+
+panels = ""
+for k, v in enumerate(("29151", "2745")):
+    f = demo[v]["factors"]
+    pts = [(round(x["contribution"], 3), 5 - i) for i, x in enumerate(f)]
+    ticks = ",".join("{" + factor(x["feature"]) + "}" for x in reversed(f))
+    nodes = "".join(rf"\node[val,anchor=west] at (axis cs:{x},{y}) {{{fr(x, 2)}}};" for x, y in pts)
+    panels += rf"""\begin{{axis}}[at={{({k * 7.9}cm,0)}},anchor=south west,width=5.4cm,height=5cm,xbar,bar width=0.34cm,xmin=0,xmax=0.85,ymin=0.4,ymax=5.6,
+ytick={{1,2,3,4,5}},yticklabels={{{ticks}}},ymajorgrids=false,xmajorgrids,xtick={{0,0.4,0.8}},title={{Véhicule {v}, score {fr(demo[v]["risk_score"])}}},xlabel={{contribution au score brut (log-odds)}}]
+\addplot[fill=serA,draw=none] coordinates {{{coords(pts)}}};{nodes}\end{{axis}}"""
+figs["shap"] = rf"\begin{{tikzpicture}}{panels}\end{{tikzpicture}}"
+
+# 10. Valeurs manquantes par famille de capteurs ----------------------------------------------
+qual = load("scania-windows-quality.json")
+cells = {}
+for col, n in qual["missing_by_column"].items():
+    fam = col.split("_")[0]
+    a, b = cells.get(fam, (0, 0))
+    cells[fam] = (a + n, b + 1)
+rates = sorted(
+    ((100 * a / (b * qual["readouts"]), f, b) for f, (a, b) in cells.items()), reverse=True
+)
+assert len(rates) == 14
+pts = [(i + 1, round(r, 4)) for i, (r, _, _) in enumerate(rates)]
+hist, count = (
+    [p for p, r in zip(pts, rates, strict=True) if r[2] > 1],
+    [p for p, r in zip(pts, rates, strict=True) if r[2] == 1],
+)
+figs[
+    "manquants"
+] = rf"""\begin{{tikzpicture}}\begin{{axis}}[width=14cm,height=5cm,ybar,bar width=0.5cm,bar shift=0pt,ymin=0,ymax=1,xmin=0.4,xmax=14.6,
+xtick={{1,...,14}},xticklabels={{{",".join(r[1] for r in rates)}}},ylabel={{cellules absentes (\%)}},xlabel={{famille de capteurs (code anonymisé)}},legend pos=north east,legend cell align=left,area legend]
+\addplot[fill=serA,draw=none] coordinates {{{coords(hist)}}};\addlegendentry{{histogramme}}
+\addplot[fill=ctx,draw=none] coordinates {{{coords(count)}}};\addlegendentry{{compteur}}
+{"".join(rf"\node[val,anchor=south] at (axis cs:{x},{y}) {{{fr(y, 2)}}};" for x, y in pts[:9])}
+\end{{axis}}\end{{tikzpicture}}"""
+
+# 11. Écarts d'AP et intervalles à 97,5 % (bootstrap apparié par véhicule) ---------------------
+cmpa = summary["comparisons"]
+rows = [
+    ("C1 moins régression logistique", cmpa["C1_minus_LR"], 2, "serA"),
+    ("Variante régularisée moins C1", cmpa["R_minus_C1"], 1, "ctx"),
+]
+body = "".join(
+    rf"\draw[{c},line width=1.6pt] (axis cs:{d['ci'][0]},{y})--(axis cs:{d['ci'][1]},{y});\addplot[only marks,mark=*,mark size=2.6pt,mark options={{draw=white,fill={c}}}] coordinates {{({d['point']},{y})}};"
+    rf"\node[val,anchor=west] at (axis cs:{d['ci'][1] + 0.002},{y}) {{{fr(d['point'])} [{fr(d['ci'][0])} ; {fr(d['ci'][1])}]}};"
+    for _, d, y, c in rows
+).replace("-0{,}", "$-$0{,}")
+figs[
+    "ecarts"
+] = rf"""\begin{{tikzpicture}}\begin{{axis}}[width=11.5cm,height=3.7cm,xmin=-0.03,xmax=0.1,ymin=0.4,ymax=2.6,ytick={{1,2}},yticklabels={{{rows[1][0]},{rows[0][0]}}},
+ymajorgrids=false,xmajorgrids,xtick={{-0.02,0,0.02,0.04,0.06}},scaled x ticks=false,xticklabel style={{/pgf/number format/fixed,/pgf/number format/precision=2}},xlabel={{écart de précision moyenne}},clip=false]
+\draw[navy,dashed] (axis cs:0,0.4)--(axis cs:0,2.6) node[val,anchor=south] {{aucun écart}};
+{body}\end{{axis}}\end{{tikzpicture}}"""
+
+# 12. Précision et rappel en développement et sur le jeu réservé, à budget égal -----------------
+top = {k: (conf["C1"][k], final[k]) for k in ("top5", "top10", "top20")}
+panels = ""
+for k, (m, t_, mx) in enumerate((("precision", "Précision", 0.2), ("recall", "Rappel", 0.8))):
+    d = [(i + 1, round(top[b][0][m], 3)) for i, b in enumerate(top)]
+    h = [(i + 1, round(top[b][1][m], 3)) for i, b in enumerate(top)]
+    lab_ = "".join(
+        rf"\node[val,anchor=south] at (axis cs:{x - 0.19},{y}) {{{fr(y, 2)}}};" for x, y in d
+    ) + "".join(
+        rf"\node[val,anchor=south] at (axis cs:{x + 0.19},{y}) {{{fr(y, 2)}}};" for x, y in h
+    )
+    leg = (
+        "legend style={at={(1.12,1.2)},anchor=south,legend columns=2,column sep=6pt},area legend,"
+        if k == 0
+        else ""
+    )
+    e1, e2 = (
+        (r"\addlegendentry{développement}", r"\addlegendentry{jeu réservé}") if k == 0 else ("", "")
+    )
+    panels += rf"""\begin{{axis}}[at={{({k * 7.2}cm,0)}},anchor=south west,width=7.2cm,height=4.9cm,ybar=2pt,bar width=0.62cm,ymin=0,ymax={mx},xmin=0.45,xmax=3.55,xtick={{1,2,3}},xticklabels={{5\,\%,10\,\%,20\,\%}},
+xlabel={{part du parc examinée}},title={{{t_}}},{leg}scaled y ticks=false,yticklabel style={{/pgf/number format/fixed}}]
+\addplot[fill=ctx,draw=none] coordinates {{{coords(d)}}};{e1}\addplot[fill=serA,draw=none] coordinates {{{coords(h)}}};{e2}{lab_}\end{{axis}}"""
+figs["generalisation"] = rf"\begin{{tikzpicture}}{panels}\end{{tikzpicture}}"
+
 
 def compile_one(item):
     name, tex = item
@@ -182,6 +285,8 @@ def compile_one(item):
 
 
 if __name__ == "__main__":
-    with ThreadPoolExecutor(4) as pool:
+    if sys.argv[1:]:
+        figs = {k: v for k, v in figs.items() if k in sys.argv[1:]}
+    with ThreadPoolExecutor(1) as pool:
         for result in pool.map(compile_one, figs.items()):
             print(*result)

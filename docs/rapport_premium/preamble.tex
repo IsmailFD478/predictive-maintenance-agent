@@ -1,65 +1,99 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt,a4paper,openany]{report}
 \usepackage{fontspec}
 \setmainfont{LinLibertine}[Path=fonts/,Extension=.otf,UprightFont=*_R,ItalicFont=*_RI,BoldFont=*_RB,BoldItalicFont=*_RBI,Numbers=Lining]
 \setsansfont{Inter}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-SemiBold,ItalicFont=*-Italic,BoldItalicFont=*-SemiBoldItalic,Scale=0.88]
-\setmonofont{JetBrainsMono}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,BoldFont=*-Bold,Scale=0.80,RawFeature={-calt,-liga}]
+\setmonofont{JetBrainsMono}[Path=fonts/,Extension=.ttf,UprightFont=*-Regular,ItalicFont=*-Regular,BoldFont=*-Bold,Scale=0.80,RawFeature={-calt,-liga}]
 \usepackage[english,main=french]{babel}
 \usepackage{csquotes}
-\usepackage[a4paper,top=2.5cm,bottom=2.3cm,left=2.4cm,right=2.4cm,headheight=15pt]{geometry}
+\usepackage[a4paper,top=2.6cm,bottom=2.4cm,left=2.4cm,right=2.4cm,headheight=15pt,headsep=16pt,footskip=30pt]{geometry}
 \usepackage{microtype}
-\usepackage{graphicx,booktabs,tabularx,longtable,array,enumitem,float,needspace,pdflscape,amsmath}
+\usepackage{graphicx,booktabs,tabularx,longtable,array,enumitem,float,needspace,pdflscape,afterpage,placeins,flafter,amsmath}
 \usepackage[table]{xcolor}
 \usepackage{caption,fancyhdr,titlesec,tocloft,listings,tikz,xurl}
 \usepackage[most]{tcolorbox}
 % colortbl récent avec une extension array plus ancienne (MiKTeX) : même rôle, ancien nom.
 \makeatletter\ifdefined\insert@pcolumn\else\let\insert@pcolumn\insert@column\fi\makeatother
 \usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,maxbibnames=5,url=true]{biblatex}
-\addbibresource{references.bib}
-\usepackage[hidelinks,unicode]{hyperref}
+\addbibresource{references.bib}\renewcommand*{\multicitedelim}{\addcomma\addnbspace}
+\usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
 \hypersetup{pdftitle={Agent de maintenance prédictive - SCANIA Component X},pdfsubject={Rapport de projet de fin de module, EMSI, équipe nº 21},
   pdfauthor={Hind HILAL, Asmaa EL RHERARI, Ismail FAIDA},pdfkeywords={maintenance prédictive, SCANIA Component X, gradient boosting, SHAP, validation humaine},pdflang={fr}}
-\definecolor{navy}{HTML}{0B2545}\definecolor{indus}{HTML}{1F5FA8}\definecolor{teal}{HTML}{0E8A8F}
-\definecolor{mist}{HTML}{F2F6FA}\definecolor{line}{HTML}{C9D5E1}\definecolor{slate}{HTML}{4A5B6D}
-\graphicspath{{diagrams/}{figures/}{../report_assets/screenshots/}}
+
+% Couleurs
+\definecolor{navy}{HTML}{102A43}\definecolor{indus}{HTML}{2563A6}\definecolor{teal}{HTML}{0F766E}
+\definecolor{mist}{HTML}{F1F5F9}\definecolor{line}{HTML}{CBD5E1}\definecolor{slate}{HTML}{475569}\definecolor{accent}{HTML}{C8102E}
+\graphicspath{{architectures/sorties/}{figures/}{../report_assets/screenshots/}}
+
+% Texte
 \frenchsetup{StandardLists=true,SmallCapsFigTabCaptions=false}
-\setlist{nosep,topsep=3pt,itemsep=2pt}
-\setlength{\parskip}{4pt plus 1pt}\setlength{\parindent}{0pt}
-\setlength{\emergencystretch}{2em}\clubpenalty=10000 \widowpenalty=10000 \raggedbottom
-\captionsetup{font={small,sf},labelfont={bf,color=navy},textfont={color=slate},labelsep=period,skip=6pt,justification=centering}
+\setlist{nosep,topsep=3pt,itemsep=3pt,leftmargin=1.4em}
+\setlength{\parskip}{5pt plus 1.5pt}\setlength{\parindent}{0pt}\linespread{1.06}
+\setlength{\emergencystretch}{2em}\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \raggedbottom
+
+% Légendes et flottants
+\captionsetup{font={small,sf},labelfont={bf,color=navy},textfont={color=slate},labelsep=period,skip=7pt,justification=centering,margin=0.6cm}
 \captionsetup[table]{position=top,skip=5pt}
-\addto\captionsfrench{\def\tablename{Tableau}\def\figurename{Figure}\def\listfigurename{Liste des figures}\def\listtablename{Liste des tableaux}}
-\titleformat{\section}{\sffamily\fontsize{17}{20}\selectfont\bfseries\color{navy}}{\textcolor{teal}{\thesection}}{0.7em}{}[{\vspace{3pt}\color{line}\titlerule[0.8pt]}]
-\titleformat{\subsection}{\sffamily\fontsize{12.5}{15}\selectfont\bfseries\color{indus}}{\thesubsection}{0.6em}{}
+\addto\captionsfrench{\def\tablename{Tableau}\def\figurename{Figure}\def\listfigurename{Liste des figures}\def\listtablename{Liste des tableaux}\def\contentsname{Table des matières}}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\setlength{\textfloatsep}{16pt plus 4pt}\setlength{\intextsep}{14pt plus 4pt}\setlength{\floatsep}{14pt plus 4pt}
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpsep}{18pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+
+% Titres
+\titleformat{\chapter}[display]{\sffamily\color{navy}}{\begin{tikzpicture}[baseline]
+  \fill[navy] (0,0) rectangle (1.75,1.75);\fill[accent] (0,-0.09) rectangle (1.75,0);
+  \node[text=white,font=\sffamily\bfseries\fontsize{30}{30}\selectfont] at (0.875,0.875) {\thechapter};
+  \node[anchor=south west,text=indus,font=\sffamily\bfseries\fontsize{10}{12}\selectfont] at (2.0,-0.02) {\MakeUppercase{\chaptertitlename}};\end{tikzpicture}}{10pt}{\fontsize{23}{28}\selectfont\bfseries\raggedright}[{\vspace{7pt}\color{line}\titlerule[0.8pt]\vspace{4pt}}]
+\titleformat{name=\chapter,numberless}[block]{\sffamily\color{navy}}{}{0pt}{\fontsize{23}{28}\selectfont\bfseries\raggedright}[{\vspace{7pt}\color{line}\titlerule[0.8pt]}]
+\titlespacing*{\chapter}{0pt}{-22pt}{10pt}
+\titleformat{\section}{\sffamily\fontsize{14.5}{18}\selectfont\bfseries\color{navy}}{\textcolor{teal}{\thesection}}{0.7em}{}
+\titleformat{\subsection}{\sffamily\fontsize{11.5}{14}\selectfont\bfseries\color{indus}}{\thesubsection}{0.6em}{}
 \titleformat{\paragraph}[runin]{\sffamily\small\bfseries\color{navy}}{}{0pt}{}
-\titlespacing*{\section}{0pt}{22pt plus 4pt}{9pt}\titlespacing*{\subsection}{0pt}{12pt plus 2pt}{4pt}\titlespacing*{\paragraph}{0pt}{7pt plus 1pt}{0.7em}
+\titlespacing*{\section}{0pt}{20pt plus 4pt minus 2pt}{6pt}\titlespacing*{\subsection}{0pt}{13pt plus 3pt minus 1pt}{3pt}\titlespacing*{\paragraph}{0pt}{7pt plus 1pt}{0.7em}
 \let\oldsection\section\renewcommand{\section}{\needspace{7\baselineskip}\oldsection}
-\setcounter{tocdepth}{2}
-\renewcommand{\cftsecfont}{\sffamily\small\bfseries\color{navy}}\renewcommand{\cftsecpagefont}{\sffamily\small\bfseries\color{navy}}
-\renewcommand{\cftsubsecfont}{\sffamily\footnotesize\color{slate}}\renewcommand{\cftsubsecpagefont}{\sffamily\footnotesize\color{slate}}
+\let\oldsubsection\subsection\renewcommand{\subsection}{\needspace{5\baselineskip}\oldsubsection}
+\newcommand{\chapo}[1]{{\sffamily\fontsize{10.6}{16}\selectfont\color{slate}#1\par}\vspace{6pt}}
+\newcommand{\chapitre}[2]{\chapter{#1}\chapo{#2}}
+\newcommand{\chapitrelibre}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}\markboth{#1}{#1}}
+
+% Tables des matières
+\setcounter{tocdepth}{1}\setcounter{secnumdepth}{2}
+\renewcommand{\cftchapfont}{\sffamily\small\bfseries\color{navy}}\renewcommand{\cftchappagefont}{\sffamily\small\bfseries\color{navy}}
+\renewcommand{\cftsecfont}{\sffamily\footnotesize\color{slate}}\renewcommand{\cftsecpagefont}{\sffamily\footnotesize\color{slate}}
 \renewcommand{\cftfigfont}{\sffamily\footnotesize}\renewcommand{\cfttabfont}{\sffamily\footnotesize}
 \renewcommand{\cftfigpagefont}{\sffamily\footnotesize}\renewcommand{\cfttabpagefont}{\sffamily\footnotesize}
-\setlength{\cftbeforesecskip}{4.4pt}\setlength{\cftbeforesubsecskip}{0.5pt}\setlength{\cftbeforefigskip}{0.6pt}\setlength{\cftbeforetabskip}{0.6pt}
-\setlength{\cftsecnumwidth}{1.9em}\setlength{\cftsubsecnumwidth}{2.6em}\setlength{\cftsubsecindent}{1.9em}
-\setlength{\cftfigindent}{0pt}\setlength{\cfttabindent}{0pt}\setlength{\cftfignumwidth}{2.2em}\setlength{\cfttabnumwidth}{2.2em}
-\renewcommand{\cftdotsep}{2.5}\renewcommand{\cfttoctitlefont}{\sffamily\fontsize{17}{20}\selectfont\bfseries\color{navy}}
+\setlength{\cftbeforechapskip}{4.2pt}\setlength{\cftbeforesecskip}{0pt}\setlength{\cftbeforefigskip}{2pt}\setlength{\cftbeforetabskip}{2pt}
+\setlength{\cftchapnumwidth}{1.7em}\setlength{\cftsecnumwidth}{2.6em}\setlength{\cftsecindent}{1.7em}
+\setlength{\cftfigindent}{0pt}\setlength{\cfttabindent}{0pt}\setlength{\cftfignumwidth}{2.9em}\setlength{\cfttabnumwidth}{2.9em}
+\renewcommand{\cftdotsep}{2.5}\renewcommand{\cfttoctitlefont}{\sffamily\fontsize{23}{28}\selectfont\bfseries\color{navy}}
 \renewcommand{\cftloftitlefont}{\cfttoctitlefont}\renewcommand{\cftlottitlefont}{\cfttoctitlefont}
-\tocloftpagestyle{fancy}
+\setlength{\cftbeforetoctitleskip}{0pt}\setlength{\cftbeforeloftitleskip}{0pt}\setlength{\cftbeforelottitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{10pt}\setlength{\cftafterloftitleskip}{10pt}\setlength{\cftafterlottitleskip}{10pt}
+
+% En-têtes et pieds
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter. #1}{}}
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrule}{{\color{line}\hrule height 0.6pt}}
-\fancyhead[L]{\sffamily\footnotesize\color{slate}Agent de maintenance prédictive · SCANIA Component X}
-\fancyhead[R]{\sffamily\footnotesize\color{slate}EMSI · Équipe n\textsuperscript{o} 21}
-\fancyfoot[C]{\sffamily\footnotesize\color{navy}\thepage}
-\renewcommand{\topfraction}{0.88}\renewcommand{\bottomfraction}{0.7}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.75}
-\setlength{\textfloatsep}{14pt plus 3pt}\setlength{\intextsep}{12pt plus 3pt}
+\fancyhead[L]{\sffamily\footnotesize\color{slate}\nouppercase{\leftmark}}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}EMSI · Équipe 21}
+\fancyfoot[L]{\sffamily\scriptsize\color{slate}Agent de maintenance prédictive, SCANIA Component X}
+\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{navy}\thepage}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrule}{}\fancyfoot[L]{\sffamily\scriptsize\color{slate}Agent de maintenance prédictive, SCANIA Component X}\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{navy}\thepage}}
+\tocloftpagestyle{fancy}
+
+% Tableaux, figures, encadrés
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\tete}{\rowcolor{navy}}\newcommand{\h}[1]{\textcolor{white}{\sffamily\bfseries #1}}
-\newenvironment{tableau}[4][htbp]{\begin{table}[#1]\centering\small\renewcommand{\arraystretch}{1.22}\rowcolors{2}{white}{mist}\caption[#2]{#3}\label{#4}}{\end{table}}
+\newcommand{\tete}{\rowcolor{navy}}\newcommand{\h}[1]{\textcolor{white}{\sffamily\bfseries\footnotesize #1}}
+\newcommand{\interligne}{1.32}
+\newenvironment{tableau}[4][htbp]{\begin{table}[#1]\centering\small\linespread{1.0}\selectfont\renewcommand{\arraystretch}{\interligne}\setlength{\tabcolsep}{7pt}\rowcolors{2}{white}{mist}\caption[#2]{#3}\label{#4}}{\end{table}}
 \newcommand{\schema}[5][\textwidth]{\begin{figure}[htbp]\centering\includegraphics[width=#1]{#2}\caption[#3]{#4}\label{#5}\end{figure}}
-\newcommand{\capture}[5][\textwidth]{\begin{figure}[htbp]\centering{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}\fcolorbox{line}{white}{\includegraphics[width=#1]{#2}}}\caption[#3]{#4}\label{#5}\end{figure}}
-\newtcolorbox{retenir}[1][À retenir]{enhanced,breakable=false,colback=mist,colframe=mist,boxrule=0pt,arc=1.5pt,left=10pt,right=10pt,top=6pt,bottom=6pt,borderline west={2.5pt}{0pt}{teal},before skip=9pt,after skip=9pt,fontupper=\small,title={#1},coltitle=navy,fonttitle=\sffamily\small\bfseries,attach title to upper={\par\vspace{2pt}}}
-\newcommand{\etape}[2]{\par\vspace{2.5pt}{\sffamily\footnotesize\bfseries\color{teal}#1}\hspace{0.6em}#2}
-\newtcolorbox{contrib}[2]{enhanced,breakable=false,colback=white,colframe=line,boxrule=0.6pt,arc=2pt,left=9pt,right=9pt,top=5pt,bottom=7pt,before skip=8pt,after skip=8pt,fontupper=\small,
-  title={#1\hfill{\fontsize{7.5}{9}\selectfont\ttfamily #2}},coltitle=white,colbacktitle=navy,fonttitle=\sffamily\small\bfseries,toptitle=3pt,bottomtitle=3pt}
-\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,upquote=true,showstringspaces=false,frame=single,framesep=5pt,rulecolor=\color{line},backgroundcolor=\color{mist},aboveskip=7pt,belowskip=7pt,breaklines=true,xleftmargin=6pt,xrightmargin=6pt,keywordstyle=\color{indus}\bfseries,stringstyle=\color{teal}}
-
-\makeatletter\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}\makeatother
+\newcommand{\cadre}[2]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.6pt}\fcolorbox{line}{white}{\includegraphics[width=#1]{#2}}}}
+\newcommand{\capture}[5][0.96\textwidth]{\begin{figure}[htbp]\centering\cadre{#1}{#2}\caption[#3]{#4}\label{#5}\end{figure}}
+% Planche en page paysage, placée à la page suivante pour ne pas couper le texte.
+\newcommand{\planche}[4]{\afterpage{\clearpage\begin{landscape}\thispagestyle{plain}\centering\vspace*{\fill}\includegraphics[width=\linewidth,height=\dimexpr\textheight-52pt\relax,keepaspectratio]{#1}\par\captionof{figure}[#2]{#3}\label{#4}\vspace*{\fill}\end{landscape}}}
+\newtcolorbox{retenir}[1][À retenir]{enhanced,breakable=false,colback=mist,colframe=mist,boxrule=0pt,arc=0pt,left=12pt,right=12pt,top=8pt,bottom=8pt,borderline west={3pt}{0pt}{teal},before skip=11pt,after skip=11pt,fontupper=\small,title={#1},coltitle=navy,fonttitle=\sffamily\small\bfseries,attach title to upper={\par\vspace{3pt}}}
+\newcommand{\ligne}[2]{\item[\sffamily\footnotesize\bfseries\color{teal}#1]#2}
+\newtcolorbox{contrib}[1]{enhanced,breakable=false,colback=white,colframe=line,boxrule=0.6pt,arc=1.5pt,left=10pt,right=10pt,top=8pt,bottom=5pt,before skip=12pt,after skip=12pt,fontupper=\small,
+  title={#1},coltitle=white,colbacktitle=navy,fonttitle=\sffamily\bfseries\small,toptitle=4pt,bottomtitle=4pt}
+\newlist{etapes}{description}{1}\setlist[etapes]{labelwidth=2.6cm,leftmargin=2.8cm,labelsep=0.2cm,align=left,itemsep=2.5pt,topsep=0pt,parsep=0pt}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,upquote=true,showstringspaces=false,frame=single,framesep=6pt,rulecolor=\color{line},backgroundcolor=\color{mist},aboveskip=9pt,belowskip=9pt,breaklines=true,xleftmargin=7pt,xrightmargin=7pt,keywordstyle=\color{indus}\bfseries,stringstyle=\color{teal}}

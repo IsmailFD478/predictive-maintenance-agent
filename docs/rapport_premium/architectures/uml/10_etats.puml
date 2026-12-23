@@ -1,0 +1,27 @@
+@startuml
+' Source éditable (PlantUML) du schéma 10, d'après scania/workflow.py.
+hide empty description
+state choix <<choice>>
+state "Surveillance ou revue" as M : statut affiché, sans créneau ni approbation possible
+state "En attente d'une décision" as P
+P : PENDING_HUMAN_APPROVAL
+P : entrée / créneau réservé dans le calendrier
+P : même inspection demandée [créneau futur] / dossier existant renvoyé
+P : approbation [un contrôle échoue] / 409, le dossier reste en attente
+P : sortie sans approbation / créneau libéré
+state "Approuvée" as A : APPROVED
+state "Rejetée" as R : REJECTED
+state "Annulée" as C : CANCELLED
+state "Expirée" as E : EXPIRED
+[*] --> choix : enregistrer
+choix --> M : [pas d'inspection]
+choix --> P : [inspection]
+P --> A : approbation [huit contrôles réussis] / ordre créé
+A --> A : approbation répétée / même ordre
+P --> R : refus confirmé
+P --> C : relevé plus récent
+P --> E : début du créneau
+R --> [*]
+C --> [*]
+E --> [*]
+@enduml
