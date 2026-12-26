@@ -7,8 +7,8 @@ Le projet propose un parcours allant de l’ingestion des relevés jusqu’à la
 ## Membres de l’équipe
 
 - **Asmaa EL RHERARI**
-- **Ismail FAIDA**
 - **Hind HILAL**
+- **Ismail FAIDA**
 
 ## Objectif
 
@@ -200,4 +200,4 @@ Les données de démonstration proviennent du jeu **SCANIA Component X**. Les co
 
 ## Statut
 
-Projet académique de maintenance prédictive. La livraison finale dépend de la validation de la version intégrée, de la revue de l’équipe et des contrôles GitHub applicables.
+Projet académique de maintenance prédictive.
