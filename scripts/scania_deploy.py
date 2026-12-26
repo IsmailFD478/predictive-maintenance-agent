@@ -16,9 +16,17 @@ from pathlib import Path
 import psutil
 import yaml
 
+from scania.import_model import import_model
 from scania.replay import demo_fleet, development_fleet, reserved_ids
 from scania.restore import local_source
-from scripts.scania_deploy_bundle import install_bundle
+from scripts.scania_deploy_bundle import (
+    COUNTS_MARK,
+    RUL_META_SHA256,
+    STAGE_MARK,
+    STAGES,
+    install_bundle,
+    verified_rul,
+)
 from scripts.scania_tokens import set_var
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +46,11 @@ PORTS = {
 def run(*args, capture=False, env=None):
     result = subprocess.run(args, check=True, text=True, capture_output=capture, env=env)
     return result.stdout.strip() if capture else None
+
+
+def stage(label):
+    """Annonce le début d'une étape réelle (lue par l'installateur graphique)."""
+    print(f"{STAGE_MARK} {STAGES.index(label) + 1}/{len(STAGES)} {label}", flush=True)
 
 
 def require(condition, message):
@@ -191,8 +204,17 @@ def prepare():
     (STATE / "override.yaml").write_text("\n".join(lines) + "\n", encoding="utf8")
 
 
+def tolerant_output():
+    """MLflow prints emojis that a redirected Windows output (cp1252) cannot encode."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+
+
 def main():
     global PROJECT, IMAGE
+
+    tolerant_output()
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path)
@@ -209,6 +231,7 @@ def main():
     dirty = bool(run("git", "status", "--porcelain", capture=True))
     IMAGE = f"scania-deployment:{revision}{'-dirty' if dirty else ''}"
 
+    stage("Fichiers du paquet")
     if args.bundle:
         installed = install_bundle(ROOT, args.bundle.resolve())
         print(f"Verified bundle: {installed} files installed")
@@ -224,8 +247,10 @@ def main():
         )
 
     os.chdir(ROOT)
+    stage("Mémoire et entrées")
     memory_check()
     expected_vehicles, expected_readouts = verify_inputs(args.vehicles, args.seed)
+    stage("Configuration locale")
     prepare()
     marker.write_text(PROJECT, encoding="utf-8")
 
@@ -256,22 +281,59 @@ def main():
 
     compose("config", "--quiet")
 
+    # Each registry owns its selection. Preserve selections of other local stacks.
+    services = yaml.safe_load(Path("docker-compose.yml").read_text(encoding="utf8"))["services"]
+    model_override = STATE / "model.yaml"
+    lines = ["services:"]
+    for name in ("scania-api", "scania-scorer"):
+        mounts = [
+            "./artifacts/deployment/c1:/models:ro" if v.endswith(":/models:ro") else v
+            for v in services[name]["volumes"]
+        ]
+        lines.extend([f"  {name}:", "    volumes: !override " + json.dumps(mounts)])
+    model_override.write_text("\n".join(lines) + "\n", encoding="utf8")
+    dc.extend(["-f", str(model_override)])
+
+    # Dedicated override also works when deployment state predates RUL.
+    if verified_rul(ROOT):
+        optional = STATE / "rul.yaml"
+        optional.write_text(
+            yaml.safe_dump(
+                {
+                    "services": {
+                        "scania-api": {
+                            "environment": {
+                                "SCANIA_RUL_DIR": "/rul",
+                                "SCANIA_RUL_META_SHA256": RUL_META_SHA256,
+                            },
+                            "volumes": ["./artifacts/scania-rul:/rul:ro"],
+                        }
+                    }
+                }
+            ),
+            encoding="utf8",
+        )
+        dc.extend(["-f", str(optional)])
+    else:
+        print("Optional RUL unavailable or invalid; C1 remains available.")
+
+    stage("Image Docker")
     run("docker", "build", "-t", IMAGE, ".", env=env)
 
+    stage("Registre MLflow")
     compose("up", "-d", "--no-build", "--wait", "mlflow")
 
     memory_check()
 
-    run(
-        sys.executable,
-        "-m",
-        "scania.restore",
-        "c1",
-        "--tracking-uri",
+    stage("Import du modèle C1")
+    import_model(
+        local_source("c1"),
         "http://127.0.0.1:15001",
-        env=env,
+        STATE / "c1",
+        "http://mlflow:5000",
     )
 
+    stage("Démarrage des services")
     compose("up", "-d", "--no-build", "--wait", "--wait-timeout", "300")
 
     memory_check()
@@ -305,6 +367,7 @@ def main():
         )
         return tuple(map(int, result.split("|")))
 
+    stage("Relevés et scores")
     if counts() != (expected_vehicles, expected_readouts, expected_readouts):
         replay_args = ["--development", str(args.vehicles - 6), "--seed", str(args.seed)]
         compose(
@@ -325,7 +388,9 @@ def main():
     deadline = time.monotonic() + 240
 
     while time.monotonic() < deadline:
-        if counts() == (expected_vehicles, expected_readouts, expected_readouts):
+        measured = counts()
+        print(COUNTS_MARK, *measured, expected_readouts, flush=True)
+        if measured == (expected_vehicles, expected_readouts, expected_readouts):
             break
         time.sleep(5)
 
@@ -334,6 +399,7 @@ def main():
         f"Incomplete pipeline: {counts()}",
     )
 
+    stage("Contrôles finaux")
     with opener.open("http://127.0.0.1:13000/api/health", timeout=15) as response:
         require(json.load(response)["database"] == "ok", "Grafana unavailable")
 

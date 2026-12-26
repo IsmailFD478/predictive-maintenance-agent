@@ -1,0 +1,9 @@
+\documentclass[border=3pt]{standalone}
+\input{style_charts.tex}
+\begin{document}
+\begin{tikzpicture}\begin{axis}[at={(0.0cm,0)},anchor=south west,width=7.2cm,height=4.9cm,ybar=2pt,bar width=0.62cm,ymin=0,ymax=0.2,xmin=0.45,xmax=3.55,xtick={1,2,3},xticklabels={5\,\%,10\,\%,20\,\%},
+xlabel={part du parc examinée},title={Précision},legend style={at={(1.12,1.2)},anchor=south,legend columns=2,column sep=6pt},area legend,scaled y ticks=false,yticklabel style={/pgf/number format/fixed}]
+\addplot[fill=ctx,draw=none] coordinates {(1,0.174) (2,0.133) (3,0.091)};\addlegendentry{développement}\addplot[fill=serA,draw=none] coordinates {(1,0.151) (2,0.111) (3,0.096)};\addlegendentry{jeu réservé}\node[val,anchor=south] at (axis cs:0.81,0.174) {0{,}17};\node[val,anchor=south] at (axis cs:1.81,0.133) {0{,}13};\node[val,anchor=south] at (axis cs:2.81,0.091) {0{,}09};\node[val,anchor=south] at (axis cs:1.19,0.151) {0{,}15};\node[val,anchor=south] at (axis cs:2.19,0.111) {0{,}11};\node[val,anchor=south] at (axis cs:3.19,0.096) {0{,}10};\end{axis}\begin{axis}[at={(7.2cm,0)},anchor=south west,width=7.2cm,height=4.9cm,ybar=2pt,bar width=0.62cm,ymin=0,ymax=0.8,xmin=0.45,xmax=3.55,xtick={1,2,3},xticklabels={5\,\%,10\,\%,20\,\%},
+xlabel={part du parc examinée},title={Rappel},scaled y ticks=false,yticklabel style={/pgf/number format/fixed}]
+\addplot[fill=ctx,draw=none] coordinates {(1,0.326) (2,0.497) (3,0.682)};\addplot[fill=serA,draw=none] coordinates {(1,0.259) (2,0.38) (3,0.657)};\node[val,anchor=south] at (axis cs:0.81,0.326) {0{,}33};\node[val,anchor=south] at (axis cs:1.81,0.497) {0{,}50};\node[val,anchor=south] at (axis cs:2.81,0.682) {0{,}68};\node[val,anchor=south] at (axis cs:1.19,0.259) {0{,}26};\node[val,anchor=south] at (axis cs:2.19,0.38) {0{,}38};\node[val,anchor=south] at (axis cs:3.19,0.657) {0{,}66};\end{axis}\end{tikzpicture}
+\end{document}

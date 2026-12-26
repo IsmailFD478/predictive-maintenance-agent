@@ -1,0 +1,29 @@
+% Rapport final SCANIA, équipe 21. Compilation : latexmk -lualatex Rapport_SCANIA_FINAL.tex
+\input{preamble.tex}
+\input{parametres.tex}
+\begin{document}
+\input{00_couverture.tex}
+\input{00_resume.tex}
+\input{01_introduction.tex}
+\input{02_cahier_des_charges.tex}
+\input{03_architecture.tex}
+\input{04_donnees_modele.tex}
+\input{05_realisation.tex}
+\input{06_tests.tex}
+\input{07_evaluation.tex}
+\input{08_securite_deploiement.tex}
+\input{09_gestion.tex}
+\input{10_conclusion.tex}
+\par\addvspace{18pt}\Needspace{8\baselineskip}\phantomsection\addcontentsline{toc}{section}{\protect\numberline{}Références}\markboth{Références}{}
+{\sffamily\fontsize{17}{20}\selectfont\bfseries\color{ink}Références\strut\par}\vspace{1pt}{\color{line}\hrule height 0.7pt}\vspace{8pt}
+\renewcommand*{\bibfont}{\fontsize{8.6}{10.2}\selectfont}\setlength{\bibitemsep}{1.7pt}\setlength{\biblabelsep}{5pt}
+\printbibliography[heading=none]\label{fin-corps}
+\input{A_installation.tex}
+\input{B_endpoints.tex}
+\input{C_captures.tex}
+\input{D_resultats.tex}
+\input{E_validation.tex}
+\input{F_architectures.tex}
+\input{G_contributions.tex}
+\input{Z_equipe.tex}
+\end{document}

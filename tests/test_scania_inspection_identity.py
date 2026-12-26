@@ -126,3 +126,37 @@ def test_unscheduled_inspection_can_receive_slot(tmp_path):
     scheduled = store.save(proposal(now))
     assert first["draft_id"] != scheduled["draft_id"]
     assert scheduled["plan"]["slot"] is not None
+
+
+def test_newer_readout_closes_the_obsolete_pending_proposal(tmp_path):
+    store = Store(tmp_path / "orders.db")
+    now = datetime.now(UTC)
+    old = store.save(proposal(now, step=64.8))
+    other = store.save({**proposal(now, step=1.0), "vehicle_id": 2745})
+    newer = store.save(proposal(now, offset=2, step=69.8))
+
+    closed = store.get(old["draft_id"])["draft"]
+    assert closed["status"] == "CANCELLED"
+    assert closed["closed_by"] == "Système (relevé plus récent)" and closed["closed_at"]
+    assert store.get(newer["draft_id"])["draft"]["status"] == "PENDING_HUMAN_APPROVAL"
+    assert store.get(other["draft_id"])["draft"]["status"] == "PENDING_HUMAN_APPROVAL"
+
+    # A late proposal on an older readout never closes the current one.
+    store.save(proposal(now, offset=3, step=60.0))
+    assert store.get(newer["draft_id"])["draft"]["status"] == "PENDING_HUMAN_APPROVAL"
+
+
+def test_newer_readout_never_touches_a_human_decision(tmp_path):
+    store = Store(tmp_path / "orders.db")
+    now = datetime.now(UTC)
+    approved = store.save(proposal(now, step=64.8))
+    order = store.approve(approved["draft_id"], "HUMAN", now)
+    refused = store.save({**proposal(now, step=64.8), "vehicle_id": 2745})
+    store.close(refused["draft_id"], "REJECTED", "HUMAN")
+
+    store.save(proposal(now, offset=2, step=69.8))
+    store.save({**proposal(now, step=69.8), "vehicle_id": 2745, "action": "MONITOR"})
+
+    current = store.get(approved["draft_id"])
+    assert current["draft"]["status"] == "APPROVED" and current["work_order"] == order
+    assert store.get(refused["draft_id"])["draft"]["closed_by"] == "HUMAN"

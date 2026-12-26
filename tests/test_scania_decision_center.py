@@ -49,9 +49,10 @@ def case(tmp_path, monkeypatch):
             }
             return store.save(payload)["draft_id"]
 
-        first = add(10, 1, "HIGH")
+        # Newest step first: a newer readout would close the older pending proposal.
+        first = add(10, 3, "HIGH")
         second = add(20, 2, "NORMAL")
-        third = add(10, 3, "NORMAL")
+        third = add(10, 1, "NORMAL")
 
         store.approve(second, "TEST_APPROVER", datetime.now(UTC))
 

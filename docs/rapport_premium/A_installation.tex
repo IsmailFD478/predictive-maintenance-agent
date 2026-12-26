@@ -1,0 +1,75 @@
+\appendix\renewcommand{\place}{H}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\annexe{Guide d'installation et d'exécution}{ann:installation}{Installer le système sous Windows, le vérifier, l'arrêter, le reprendre, l'utiliser et le présenter.}
+\subsection{Prérequis}
+\begin{itemize}
+\item Windows~10 ou 11, Git, Python 3.12 ou plus récent, uv~\cite{uv}, et Docker Desktop démarré avec Compose~v2~\cite{compose}.
+\item Plus de 1\,536~Mio de mémoire libre pendant le lancement.
+\item Ports 11883, 13000, 15001, 15433 et 18002 disponibles.
+\item Le paquet privé \code{SCANIA\_DEPLOYMENT\_INPUTS.zip}, transmis par l'équipe séparément de son empreinte. Il contient C1 et les relevés de démonstration, et ne figure pas dans le dépôt.
+\end{itemize}
+\subsection{Installation en ligne de commande, PowerShell}
+Remplacer le chemin du paquet. Comparer l'empreinte affichée à celle communiquée par l'équipe avant de continuer (code~\ref{code:install}).
+\lstinputlisting[language=PowerShell,caption={Installation et lancement},label={code:install}]{installation.ps1}
+Le lanceur annonce neuf étapes. Le message \code{SCANIA\_DEPLOYMENT\_READY} indique que les huit services répondent et que les comptages sont complets : 6 véhicules, 46 relevés, 46 scores~\cite{deploiement}.
+\subsection{Vérification}
+Le code~\ref{code:verif} contrôle les services, et le tableau~\ref{tab:adresses} donne les adresses.
+\lstinputlisting[language=PowerShell,caption={Contrôle de l'état},label={code:verif}]{verification.ps1}
+\begin{tableau}[H]{Adresses après l'installation}{tab:adresses}
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}P{6cm}Y@{}}
+\haut\h{Écran} & \h{Adresse} & \h{Usage}\\\sous
+Interface & \code{http://127.0.0.1:18002/ui} & Parcours et \textit{Decision Center}\\
+Documentation de l'API & \code{http://127.0.0.1:18002/docs} & Routes et schémas\\
+Grafana & \code{http://127.0.0.1:13000} & Supervision du parc\\
+MLflow & \code{http://127.0.0.1:15001} & Registre des modèles\\\bas
+\end{tabularx}
+\end{tableau}
+\subsection{Installation avec l'assistant graphique}
+\begin{enumerate}
+\item Ouvrir \code{SCANIA-Installer.exe} et choisir le dossier du dépôt.
+\item Attendre que les six contrôles des prérequis soient verts, puis continuer.
+\item Choisir le paquet, cliquer sur \enquote{Vérifier l'authenticité}, puis sur \enquote{Continuer}. Ce bouton compare le contenu du paquet aux empreintes attendues.
+\item Cliquer sur \enquote{Lancer l'installation} et suivre les neuf étapes.
+\item Contrôler les huit services, puis ouvrir l'application depuis l'écran final~\cite{installateur}.
+\end{enumerate}
+\subsection{Arrêt, reprise et incidents}
+La commande du code~\ref{code:arret} conserve les volumes.
+\lstinputlisting[language=PowerShell,caption={Arrêt sans perte de données},label={code:arret}]{arret.ps1}
+\begin{itemize}
+\item \textbf{Redémarrer} : relancer la commande d'installation, ou cliquer sur \enquote{Redémarrer}. Seuls les relevés absents sont publiés.
+\item \textbf{Mémoire insuffisante} : fermer des applications puis relancer. Le seuil ne doit pas être abaissé.
+\item \textbf{Port occupé} : libérer le port signalé. Aucune donnée n'est supprimée.
+\item \textbf{Empreinte différente} : ne pas poursuivre et demander à l'équipe le paquet attendu.
+\item \textbf{À ne pas faire} : supprimer les volumes Docker, qui contiennent les décisions enregistrées.
+\end{itemize}
+\subsection{Tests}
+Les tests d'intégration du code~\ref{code:tests} demandent une pile démarrée.
+\lstinputlisting[language=PowerShell,caption={Contrôles de qualité},label={code:tests}]{tests.ps1}
+\subsection{Utilisation}
+\begin{enumerate}
+\item \textbf{Choisir un véhicule.} La liste provient du parc enregistré dans TimescaleDB ou, à défaut, du jeu de démonstration. La source est indiquée.
+\item \textbf{Lire l'analyse.} Comparer le score au seuil, vérifier la qualité des données, puis consulter les facteurs SHAP. Une valeur élevée ne désigne pas une panne.
+\item \textbf{Préparer une proposition.} Choisir un créneau et saisir le jeton de l'agent. Le dossier passe en attente ; aucun ordre n'existe encore.
+\item \textbf{Décider.} L'approbateur saisit son jeton personnel, puis approuve ou refuse. Un refus demande une confirmation et libère le créneau. L'ordre simulé porte un identifiant commençant par \code{MOCK-}.
+\item \textbf{Retrouver une décision.} Ouvrir \enquote{Décisions \& historique}, saisir le jeton d'approbateur, filtrer par véhicule ou par statut, ouvrir la fiche ou exporter la page.
+\end{enumerate}
+Un message d'erreur 409 signifie que l'état du dossier a changé : relevé plus récent, créneau expiré, dossier déjà clos ou atelier complet. Il faut alors préparer une nouvelle proposition.
+
+
+\subsection{Scénario de démonstration}
+Le tableau~\ref{tab:demo} propose un déroulé en huit minutes.
+\begin{tableau}[H]{Démonstration de huit minutes}{tab:demo}
+\begin{tabularx}{\textwidth}{@{}P{1.5cm}P{4.6cm}Y}
+\haut\h{Temps} & \h{À montrer} & \h{Message}\\\sous
+0:00 & Services sains, \code{/health}, MLflow & Le modèle a été entraîné par l'équipe ; version et empreinte sont vérifiées\\
+1:00 & Grafana, vue du parc & Les relevés sont rejoués, pas collectés en direct\\
+2:00 & Véhicule 2745 & Score de 0,619 sous le seuil : surveillance. Cette réparation est manquée, et nous le disons\\
+3:00 & Véhicule 29151, facteurs SHAP & Score de 0,791 au-dessus du seuil. Les facteurs expliquent le calcul, pas la mécanique\\
+4:00 & Proposition et créneau & Le dossier est en attente, aucun ordre n'existe\\
+5:00 & Approbation avec le jeton de l'agent, puis de l'approbateur & Refus 403, puis création de l'ordre simulé\\
+6:00 & \textit{Decision Center} & Filtre, fiche, export de la page affichée\\
+7:00 & Redémarrage, déjà préparé & Les décisions sont conservées\\
+7:30 & Limites & Score non calibré, GMAO simulée, RUL expérimentale\\\bas
+\end{tabularx}
+\end{tableau}
+Les jetons sont saisis hors de l'écran partagé.

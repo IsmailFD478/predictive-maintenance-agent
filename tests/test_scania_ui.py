@@ -115,12 +115,20 @@ def test_ui_hides_empty_panels_and_keeps_context_apart():
     html = (STATIC / "ui.html").read_text(encoding="utf-8")
     js = (STATIC / "app.js").read_text(encoding="utf-8")
     assert "[hidden] { display: none !important; }" in css
-    for panel in ('id="history" hidden', 'id="score-box" hidden', 'id="context-card" hidden'):
+    for panel in (
+        'id="history" hidden',
+        'id="score-box" hidden',
+        'id="context-card" data-empty="true" hidden',
+    ):
         assert panel in html
     # The known outcome of a demo vehicle is shown only after the analysis.
     assert js.index('$("c-label").textContent') > js.index("async function score()")
     assert "category_label" not in js.split("async function score()")[0]
     assert "Seuil d'alerte non dépassé — aucun risque exclu" in js
+    # Changing step must not bring back a panel that has nothing to show.
+    assert 'id="context-card" data-empty="true" hidden' in html
+    assert '|| panel.dataset.empty === "true"' in js
+    assert "Causes potentielles" not in html  # SHAP factors are not mechanical causes
 
 
 def test_ui_has_no_remote_resource():
@@ -137,6 +145,7 @@ def test_ui_ignores_responses_for_a_previous_vehicle():
         "async function score()",
         "async function propose()",
         "async function approve()",
+        "async function reject()",
         "async function status()",
     ):
         body = js.split(handler)[1].split("\nasync function")[0].split("\nfunction")[0]

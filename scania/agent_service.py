@@ -42,6 +42,7 @@ import yaml
 from psycopg.types.json import Jsonb
 
 from common.settings import get_settings
+from scania.workflow import CLOSED_STATUSES
 
 log = logging.getLogger("scania.agent")
 
@@ -195,9 +196,11 @@ def history(conn: psycopg.Connection, vehicle_id: int, time_step: float) -> list
 
 
 def booked_slots(conn: psycopg.Connection) -> list[datetime]:
+    """Créneaux futurs encore réservés : une proposition close libère le sien."""
     rows = conn.execute(
         "SELECT slot_start FROM scania_proposals WHERE slot_start IS NOT NULL "
-        "AND slot_start > now()"
+        "AND slot_start > now() AND status <> ALL(%s)",
+        (sorted(CLOSED_STATUSES),),
     ).fetchall()
     return [r[0] for r in rows]
 

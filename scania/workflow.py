@@ -18,6 +18,10 @@ from typing import TypedDict
 
 from pydantic import BaseModel, Field, model_validator
 
+# A closed proposal can no longer be approved and releases its workshop slot.
+CLOSED_STATUSES = frozenset({"REJECTED", "CANCELLED", "EXPIRED"})
+SUPERSEDED_BY = "Système (relevé plus récent)"
+
 
 class Slot(BaseModel):
     start: datetime
@@ -244,6 +248,7 @@ class Store:
         key = hashlib.sha256(body.encode()).hexdigest()
         with closing(self.connect()) as c, c:
             c.execute("BEGIN IMMEDIATE")
+            self._supersede_older(c, payload)
             identity = inspection_identity(payload)
             if identity is not None:
                 candidates = []
@@ -269,6 +274,27 @@ class Store:
             stored = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()[0]
         # Replaying an approved proposal returns its current (approved) state.
         return {"draft_id": key, **json.loads(stored)}
+
+    @staticmethod
+    def _supersede_older(c, payload):
+        """Close pending inspections made obsolete by a newer readout of the same vehicle.
+
+        `approve` already refuses them: left pending, they would only hold a workshop slot.
+        """
+        vehicle, step = payload.get("vehicle_id"), payload.get("observation_step")
+        if vehicle is None or step is None:
+            return
+        for key, body in c.execute("SELECT id, payload FROM drafts").fetchall():
+            old = json.loads(body)
+            if (
+                old.get("vehicle_id") == vehicle
+                and old.get("status") == "PENDING_HUMAN_APPROVAL"
+                and old.get("observation_step") is not None
+                and old["observation_step"] < step
+            ):
+                old.update(status="CANCELLED", closed_by=SUPERSEDED_BY)
+                old["closed_at"] = datetime.now(UTC).isoformat()
+                c.execute("UPDATE drafts SET payload=? WHERE id=?", (json.dumps(old), key))
 
     def get(self, key):
         """Current state of a draft and its work order, if one exists (read-only)."""
@@ -326,7 +352,7 @@ class Store:
                 order = json.loads(existing[0])
                 self._mark_approved(c, key, order)
                 return order
-            if p.get("status") in {"REJECTED", "CANCELLED", "EXPIRED"}:
+            if p.get("status") in CLOSED_STATUSES:
                 raise ValueError("Proposal is no longer approvable")
             if latest_step is not None and latest_step > p.get("observation_step", latest_step):
                 raise ValueError("Newer vehicle readouts make this proposal obsolete")
@@ -381,7 +407,8 @@ class Store:
             self._mark_approved(c, key, order)
             return order
 
-    def close(self, key, status):
+    def close(self, key, status, actor=None):
+        """Close a proposal without order; the first decision is kept with its author and date."""
         if status not in {"REJECTED", "CANCELLED"}:
             raise ValueError("Unsupported closing status")
         with closing(self.connect()) as c, c:
@@ -392,10 +419,12 @@ class Store:
             if c.execute("SELECT 1 FROM orders WHERE draft_id=?", (key,)).fetchone():
                 raise ValueError("Approved order cannot be closed")
             draft = json.loads(row[0])
-            if draft.get("status") in {"REJECTED", "CANCELLED", "EXPIRED"}:
+            if draft.get("status") in CLOSED_STATUSES:
                 if draft["status"] != status:
                     raise ValueError("Proposal already closed")
                 return {"draft_id": key, **draft}
             draft["status"] = status
+            draft["closed_by"] = actor
+            draft["closed_at"] = datetime.now(UTC).isoformat()
             c.execute("UPDATE drafts SET payload=? WHERE id=?", (json.dumps(draft), key))
             return {"draft_id": key, **draft}

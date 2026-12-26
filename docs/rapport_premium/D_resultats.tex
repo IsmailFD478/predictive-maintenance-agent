@@ -1,0 +1,71 @@
+\annexe{Résultats scientifiques détaillés}{ann:resultats}{Données, comparaison des modèles, évaluation de C1, explications et étude de survie. Tous les graphiques sont tracés depuis les résultats enregistrés du dépôt.}
+\subsection{Qualité des données et variables}
+\begin{tableau}{Qualité des données sur les 19\,840 véhicules de développement~\cite{qualite}}{tab:audit}
+\begin{tabularx}{\textwidth}{@{}P{4.4cm}Y}
+\haut\h{Aspect} & \h{Mesure}\\\sous
+Volume & 945\,957 relevés et 105 colonnes de mesure (8 compteurs, 97 classes d'histogrammes)\\
+Valeurs manquantes & 293\,746 cellules sur 99\,325\,485, soit 0,296~\% ; les familles 459 et 291 en regroupent 76,95~\%\\
+Rythme des relevés & Écart médian de 4,4 pas, maximum de 387,8 pas\\
+Suivi trop court à 48 pas & 170\,701 instants sans cible déterminable, soit 18,05~\%\\
+Cohérence & Aucun doublon ; 7 baisses de compteur sur 7\,387\,185 comparaisons, laissées telles quelles\\\bas
+\end{tabularx}
+\end{tableau}
+Les valeurs manquantes sont rares, mais concentrées dans quelques familles de capteurs (tableau~\ref{tab:audit}, figure~\ref{fig:manquants}). Supprimer les lignes concernées aurait fait perdre des véhicules entiers. Ces relevés ont donc été conservés, et la part de valeurs manquantes est transmise au modèle.
+\schema{fig_manquants.pdf}{Part de cellules absentes par famille de capteurs, 945\,957 relevés de développement. Les cinq familles sans étiquette restent sous 0,01~\%~\cite{qualite}.}{fig:manquants}
+\begin{tableau}{Construction des 422 variables}{tab:variables}
+\begin{tabularx}{\textwidth}{@{}P{4.6cm}YP{2.2cm}}
+\haut\h{Résumé} & \h{Ce qu'il apporte} & \h{Nombre}\\\sous
+Dernière valeur & Niveau actuel de la mesure & 105\\
+Moyenne sur cinq relevés & Niveau récent, moins sensible à une valeur isolée & 105\\
+Pente sur cinq relevés & Sens et vitesse d'évolution & 105\\
+Part de valeurs manquantes & Confiance à accorder à la mesure & 105\\
+Âge et nombre de relevés & Ancienneté, en pas anonymisés, et longueur de l'historique & 2\\\bas
+\end{tabularx}
+\end{tableau}
+Les 422 variables du tableau~\ref{tab:variables} décrivent le niveau récent et la tendance sans exiger un long historique. La figure~\ref{fig:pipec1} situe chaque étape, du développement au service.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{04_pipeline_c1.pdf}\caption{Pipeline du modèle C1. Le jeu réservé n'est ouvert qu'après le gel et ne renvoie aucune information vers le modèle~\cite{protocole,evaluation}}\label{fig:pipec1}\end{figure}
+\subsection{Comparaison des modèles}
+La figure~\ref{fig:modeles} donne la précision moyenne des trois candidats et leur dispersion entre plis. La figure~\ref{fig:ecarts} répond à la question du choix : l'intervalle de l'écart entre C1 et la régression logistique ne contient pas zéro, celui de la variante régularisée le contient.
+\schema[0.9\textwidth]{fig_modeles.pdf}{Précision moyenne des trois modèles en développement. Points : cinq plis. Traits verticaux : ensemble des prédictions hors pli~\cite{protocole}.}{fig:modeles}
+\schema[0.92\textwidth]{fig_ecarts.pdf}{Écarts de précision moyenne et intervalles à 97,5~\%, sur 2\,000 rééchantillonnages appariés par véhicule~\cite{protocole}.}{fig:ecarts}
+\begin{retenir}[Un chemin moins direct qu'il n'y paraît]
+C1 n'est pas le premier modèle essayé. Une première version, évaluée sur les jeux officiels de SCANIA, n'atteignait qu'une AP de 0,072 en validation et de 0,055 en test, et une deuxième ne faisait pas mieux. Ces valeurs portent sur une autre cible et une autre population : elles ne se comparent pas à celles de C1. Elles expliquent la reprise complète du protocole et la mise à l'écart d'un jeu réservé.
+\end{retenir}
+\subsection{Du développement au jeu réservé}
+À volume d'examen égal, précision et rappel sont un peu plus faibles sur les véhicules réservés, sauf la précision à 20~\% (figure~\ref{fig:generalisation}). L'écart n'a pas fait l'objet d'un test statistique. Seule l'AP de 0,129 estime de façon indépendante le modèle final.
+\schema[0.97\textwidth]{fig_generalisation.pdf}{Précision et rappel de C1 en développement (prédictions hors pli) et sur le jeu réservé, selon la part du parc examinée~\cite{protocole,evaluation}.}{fig:generalisation}
+\begin{tableau}{Budgets d'alerte de C1 en développement, prédictions hors pli~\cite{protocole}}{tab:budgets}
+\begin{tabular}{lccccccc}
+\haut\h{Part du parc examinée} & \h{1~\%} & \h{2~\%} & \h{5~\%} & \h{10~\%} & \h{15~\%} & \h{20~\%} & \h{30~\%}\\\sous
+Seuil de score & 0,841 & 0,813 & 0,748 & 0,658 & 0,580 & 0,507 & 0,367\\
+Précision & 0,27 & 0,23 & 0,17 & 0,13 & 0,11 & 0,09 & 0,07\\
+Rappel & 0,10 & 0,17 & 0,33 & 0,50 & 0,59 & 0,68 & 0,81\\\bas
+\end{tabular}
+\end{tableau}
+Le seuil n'est pas une propriété du modèle : il traduit la charge acceptée par l'atelier (tableau~\ref{tab:budgets}).
+\subsection{Score et distance à la réparation}
+En développement, le score médian augmente quand la réparation approche (figure~\ref{fig:distance}). Il est déjà élevé entre 48 et 96 pas, alors que ces véhicules comptent comme négatifs. Une partie des fausses alertes est donc précoce au regard de la définition choisie. Sur le jeu réservé, la relation est moins régulière (figure~\ref{fig:fenetres}). Avec 16 à 47 réparations par fenêtre, ces écarts restent descriptifs.
+\schema[0.94\textwidth]{fig_distance.pdf}{Score médian selon la distance entre le relevé noté et la réparation, 19\,839 véhicules de développement. En foncé, les cas positifs à 48 pas. En gris, les cas négatifs~\cite{protocole}.}{fig:distance}
+\schema[0.76\textwidth]{fig_fenetres.pdf}{Réparations signalées selon leur distance, jeu réservé~\cite{evaluation}.}{fig:fenetres}
+\subsection{Calibration}
+Un score calibré suivrait la diagonale de la figure~\ref{fig:fiab}. C1 s'en écarte nettement : l'ordre est utile, la valeur isolée ne l'est pas. C'est pourquoi l'interface parle toujours d'un score, jamais d'une probabilité.
+\schema[0.8\textwidth]{fig_fiabilite.pdf}{Score moyen et fréquence de réparation observée par décile. Un score calibré suivrait la diagonale~\cite{evaluation,protocole}.}{fig:fiab}
+\subsection{Explication par SHAP}
+Les contributions SHAP répartissent le score brut entre les variables, en log-odds~\cite{treeshap}. L'âge arrive en tête pour les deux véhicules de la figure~\ref{fig:shapdemo}, avec presque la même contribution. L'écart entre leurs scores vient plutôt des familles 459 et 837. Ces facteurs disent ce qui a influencé le calcul. La cause mécanique reste à établir par un technicien.
+\schema{fig_shap.pdf}{Cinq premiers facteurs SHAP au dernier relevé de deux véhicules de démonstration, lus dans la base installée le 22 décembre 2026. Une contribution positive augmente le score.}{fig:shapdemo}
+\subsection{Étude de survie}
+L'étude d'Asmaa EL RHERARI estime le temps avant réparation à partir du deuxième relevé (figure~\ref{fig:rulpipe}). L'apprentissage utilise 15\,872 véhicules et la validation 3\,968. Les véhicules réservés sont exclus~\cite{rul}.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{05_pipeline_rul.pdf}\caption{Pipeline expérimental de la RUL, d'après \code{scania/rul\_train.py} et \code{scania/rul.py}~\cite{rul}}\label{fig:rulpipe}\end{figure}
+\begin{tableau}{Modèles de survie, validation de développement au deuxième relevé~\cite{rul}}{tab:brier}
+\begin{tabular}{lccccc}
+\haut\h{Modèle} & \h{C de Uno, 192 pas} & \h{Brier 48} & \h{Brier 96} & \h{Brier 192} & \h{Brier moyen}\\\sous
+Kaplan--Meier & 0,5000 & 0,00000014 & 0,005563 & 0,047984 & 0,017849\\
+Cox régularisé & 0,6869 & 0,00001063 & 0,006067 & 0,047903 & 0,017993\\\bas
+\end{tabular}
+\end{tableau}
+\schema[0.78\textwidth]{fig_rul.pdf}{Score de Brier pondéré par horizon. Les deux modèles sont pratiquement à égalité~\cite{rul}.}{fig:rul}
+Le modèle de Cox ordonne mieux les véhicules, sans réduire l'erreur moyenne (tableau~\ref{tab:brier}, figure~\ref{fig:rul}). Pour le véhicule 29151, la probabilité estimée de rester sans réparation est de 99,92~\% à 48 pas, 98,21~\% à 96 pas et 87,35~\% à 192 pas, comptés depuis son deuxième relevé. Ces valeurs ne contredisent pas l'alerte de C1 : les deux modèles ne partent pas du même relevé et ne répondent pas à la même question.
+\subsection{Délai entre un relevé et son score}
+La recette du 17 décembre, menée par Asmaa EL RHERARI, a mesuré 46 relevés en un seul passage (figure~\ref{fig:latence}). Le délai comprend l'attente du scoreur, qui consulte la base toutes les cinq secondes.
+\schema{fig_latence.pdf}{Délai entre la publication d'un relevé et son score, 46 relevés, un seul passage, 17 décembre 2026~\cite{recettewin}.}{fig:latence}
+\FloatBarrier

@@ -1,0 +1,58 @@
+\section{Évaluation}\label{sec:evaluation}
+\subsection{Protocole}
+Le modèle, le seuil, les métriques et la règle de tirage ont été enregistrés dans Git avant la première lecture du jeu réservé~\cite{protocole}. Un instant évaluable a ensuite été tiré pour chacun des 3\,710 véhicules, dont 108 connaissent une réparation dans les 48 pas. L'étiquette vient du suivi publié par SCANIA et n'a pas été annotée par l'équipe. L'évaluation a eu lieu une seule fois, le 13 décembre 2026, avec le modèle et le seuil servis par l'application.
+
+Les cas difficiles sont ceux du terrain : historiques courts, relevés incomplets, véhicules âgés jamais réparés. Avec 2,9~\% de positifs, la précision moyenne est la mesure principale, car elle rend mieux compte des fausses alertes que la courbe ROC~\cite{saito}. L'intervalle de confiance vient de 2\,000 rééchantillonnages des véhicules.
+
+\subsection{Résultats chiffrés}\label{sec:reschiffres}
+\begin{tableau}[H]{Résultats de l'évaluation unique sur 3\,710 véhicules réservés~\cite{evaluation}}{tab:resultats}
+\begin{tabularx}{\linewidth}{@{}P{2.9cm}YP{3.7cm}P{4.4cm}@{}}
+\haut\h{Métrique} & \h{Définition} & \h{Cible} & \h{Mesure}\\\sous
+Précision moyenne & Qualité du classement, résumée sur tous les seuils & Au-dessus du hasard, 0,029 & 0,129, IC à 95~\% [0,094 ; 0,189]\\
+ROC AUC & Probabilité de classer un positif avant un négatif & Au-dessus de 0,5 & 0,826\\
+Part d'alertes & Véhicules au-dessus du seuil & 10~\%, budget fixé avant & 403 / 3\,710 = 10,86~\%\\
+Précision au seuil & Alertes suivies d'une réparation & Aucune cible fixée & 44 / 403 = 10,9~\%\\
+Rappel au seuil & Réparations signalées & Aucune cible fixée & 44 / 108 = 40,7~\%\\
+Brier & Écart entre score et issue & Sous 0,028, taux constant & 0,126, donc score non calibré\\\bas
+\end{tabularx}
+\end{tableau}
+{\sffamily\footnotesize\bfseries Relire ces chiffres :} \code{uv run python -m json.tool reports/scania-final-evaluation.json}.\par
+{\sffamily\footnotesize\bfseries Recalculer la figure~\ref{fig:confusion} :} \code{uv run python docs/rapport\_premium/figures/build\_charts.py confusion\_c}.\par
+Ces commandes relisent le résultat enregistré. L'évaluation elle-même n'est volontairement pas rejouable : le module \code{scania.final\_evaluation} refuse une seconde exécution, pour que le jeu réservé ne serve jamais à régler le modèle.
+
+C1 classe donc nettement mieux que le hasard (tableau~\ref{tab:resultats}), mais son apport pratique reste modeste. Environ une alerte sur neuf précède une réparation, et 64 réparations sur 108 passent sous le seuil (figure~\ref{fig:confusion}). Le volume d'alertes dépend du budget accepté par l'atelier. La figure~\ref{fig:operation} montre ce compromis sur les données de développement.
+\begin{figure}[H]
+\begin{minipage}[b]{0.47\textwidth}\centering\includegraphics[width=\linewidth]{fig_confusion_c.pdf}\captionof{figure}{Matrice de confusion au seuil figé, jeu réservé}\label{fig:confusion}\end{minipage}\hfill
+\begin{minipage}[b]{0.51\textwidth}\centering\includegraphics[width=\linewidth]{fig_operation_c.pdf}\captionof{figure}{Précision et rappel selon la part de véhicules signalés, développement}\label{fig:operation}\end{minipage}
+\end{figure}
+\begin{tableau}[H]{RUL expérimentale, validation de développement sur 3\,968 véhicules~\cite{rul}}{tab:rul}
+\begin{tabularx}{\linewidth}{@{}P{4.2cm}YYY@{}}
+\haut\h{Modèle} & \h{Indice C de Uno~\cite{uno}, 192 pas} & \h{Brier moyen (plus bas = mieux)} & \h{Lecture}\\\sous
+Kaplan--Meier, référence & 0,500 & 0,0178 & Même estimation pour tous\\
+Cox régularisé & 0,687 & 0,0180 & Ordonne mieux, ne prédit pas mieux\\\bas
+\end{tabularx}
+\end{tableau}
+La RUL n'atteint pas son objectif (tableau~\ref{tab:rul}). Elle est affichée à titre expérimental et n'annonce aucune durée fiable.
+
+\subsection{Analyse des erreurs}\label{sec:erreurs}
+Le tableau~\ref{tab:erreurs} réunit deux erreurs du modèle et trois défauts du logiciel, tous observés pendant l'évaluation ou la recette. Le véhicule 2745 a servi à l'entraînement. Il illustre un mécanisme et ne mesure pas une performance~\cite{demo}.
+\begin{tableau}[H]{Cinq erreurs réelles}{tab:erreurs}
+\setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}P{0.4cm}P{2.6cm}P{2.5cm}P{2.9cm}YP{3.5cm}@{}}
+\haut\h{Nº} & \h{Entrée} & \h{Attendu} & \h{Obtenu} & \h{Cause probable} & \h{Correction}\\\sous
+1 & Véhicule 2745, 11 relevés, réparé dans les 48 pas & Alerte & Score 0,619 pour un seuil de 0,657 : surveillance & Score 0,038 sous le seuil ; budget limité à 10~\% & Envisagée : choisir le budget avec l'atelier\\\sep
+2 & 819 fausses alertes parmi les 5~\% mieux classés, développement & Pas de réparation prévue & Alerte. 98 véhicules sont réparés plus tard, dont 68 entre 48 et 96 pas & Horizon strict, et poids de l'âge : âge médian de 196 pas contre 78 & Envisagée : étudier le rôle de l'âge, puis calibrer\\\sep
+3 & RUL d'un véhicule du parc, dans l'interface & Estimation affichée & Requête refusée, HTTP~422 & Champ supplémentaire envoyé par la page & Faite : \code{9f81f3a}\\\sep
+4 & Cinq propositions sur cinq créneaux, dont trois closes & Trois créneaux libérés & Cinq créneaux bloqués & Dossiers clos comptés comme occupants & Faite : \code{1d271fd}, test ajouté\\\sep
+5 & Proposition en attente, puis relevé plus récent & Proposition annulée & Toujours en attente & Dépassement contrôlé seulement à l'approbation & Faite : \code{241274f}, test ajouté\\\bas
+\end{tabularx}
+\end{tableau}
+
+\subsection{Limites assumées}\label{sec:limites}
+\begin{itemize}
+\item \textbf{Score non calibré.} Dans le décile le plus élevé, le score moyen est de 0,765 pour 11,1~\% de réparations. L'utilisateur peut comparer des véhicules, pas lire un risque.
+\item \textbf{Peu d'événements.} Avec 108 réparations, l'intervalle de confiance reste large et les sous-groupes ne permettent que des constats descriptifs.
+\item \textbf{Un seul instant par véhicule.} Les alertes répétées et le délai laissé à l'atelier ne sont pas mesurés.
+\item \textbf{Temps et capteurs anonymisés.} 48 pas ne sont pas 48 heures, et un facteur SHAP n'indique pas une cause mécanique.
+\item \textbf{Validation interne.} Le jeu réservé vient de la même population. Aucun résultat n'est annoncé sur le test officiel de SCANIA pour C1.
+\item \textbf{Usage non éprouvé.} Relevés rejoués, GMAO simulée, six véhicules, un seul poste. Aucun gain économique n'est annoncé.
+\end{itemize}

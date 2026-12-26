@@ -1,0 +1,42 @@
+\section{Gestion de projet}\label{sec:gestion}
+\subsection{Déroulé des trois semaines}\label{sec:deroule}
+Le brief ordonne neuf jalons sans les dater. Le tableau~\ref{tab:deroule} les répartit sur les trois semaines d'après l'ordre prévu, et les compare aux dates du dépôt.
+\begin{tableau}[H]{Déroulé du projet en décembre 2026}{tab:deroule}
+\setlength{\tabcolsep}{4pt}\begin{tabularx}{\linewidth}{@{}P{1.5cm}P{3.0cm}YP{4.1cm}P{2.9cm}@{}}
+\haut\h{Semaine} & \h{Livrable prévu} & \h{Réalisé} & \h{Écart et raison} & \h{Trace}\\\sous
+1, du 7 au 13 & Cadrage, données, détection d'anomalies & Infrastructure, chaîne synthétique, audit SCANIA, C1 gelé et évalué le 13 & Passage aux données réelles, demandé par l'encadrant & \code{da3b72b}, \code{6ddb98c}, \code{621ee14}\\\sep
+2, du 14 au 20 & RUL, explicabilité, agent, GMAO & API, agent, chaîne commune, SHAP, \textit{Decision Center}, lanceur, étude RUL & RUL restée expérimentale ; Odoo remplacé par une GMAO simulée & \code{5a0084d}, \code{013a423}, \code{7bdab00}, \code{dad70a0}\\\sep
+3, du 21 au 26 & Tableau de bord, démonstration, rapport & Installateur, intégration, recette Windows, correction de six défauts, rapport & Audit et recette ajoutés après des défauts invisibles aux tests & \code{f897417}, \code{1d271fd}, \code{f19e95c}\\\bas
+\end{tabularx}
+\end{tableau}
+Les fiches de suivi hebdomadaires ne sont pas versées au dépôt. La dernière colonne renvoie donc aux commits.
+
+\subsection{Organisation de l'équipe}
+Le travail a été réparti en trois blocs : données et modèles, infrastructure, application et déploiement. Chaque bloc a avancé sur sa branche, puis a été réuni par demandes de fusion avec contrôles automatiques~\cite{prs}. Les protocoles d'expérience ont été écrits avant les calculs. Des guides de reprise indiquaient à chacun ce qui avait été vérifié, et sur quel poste. La version finale se trouve dans la demande de fusion nº~14.
+
+\subsection{Contributions par membre}\label{sec:contrib}
+Le tableau~\ref{tab:contrib} résume les responsabilités et leurs preuves.
+\begin{tableau}[H]{Contributions par membre}{tab:contrib}
+\begin{tabularx}{\linewidth}{@{}P{2.3cm}YP{3.7cm}P{2.6cm}@{}}
+\haut\h{Membre} & \h{Tâches principales} & \h{Preuves} & \h{Commits\ifdefempty{\PartHind}{}{ · part}}\\\sous
+Hind HILAL & Interface unifiée, \textit{Decision Center}, sécurité des transactions, stabilisation, lanceur et installateur Windows, intégration des branches, recette finale & PR 4, 7, 10, 11, 13 et 14 ; \code{013a423}, \code{79c9cc9}, \code{7bdab00}, \code{f897417} & 23\ifdefempty{\PartHind}{}{ · \PartHind~\%}\\\sep
+Asmaa EL~RHERARI & Audit des données, cible, protocoles, C1, évaluation unique, première API avec agent et GMAO simulée, étude RUL, recette du 17 décembre & PR 3, 8 et 12 ; \code{621ee14}, \code{dad70a0} & 51\ifdefempty{\PartAsmaa}{}{ · \PartAsmaa~\%}\\\sep
+Ismail FAIDA & Compose, MQTT, ingestion, chaîne synthétique, scoreur, SHAP, service agent, Grafana, intégration continue & \code{da3b72b}, \code{6ddb98c}, \code{5a0084d} & 3\ifdefempty{\PartIsmail}{}{ · \PartIsmail~\%}\\\bas
+\end{tabularx}
+\end{tableau}
+Le décompte vient de \code{git shortlog -sn -{}-no-merges} au commit \code{9152405}, en réunissant les signatures d'une même personne. Sept autres commits sont signés par des assistants de code, cinq par Claude et deux par Codex, sous la responsabilité de l'équipe. Le nombre de commits ne mesure pas le travail : les trois commits d'Ismail FAIDA contiennent toute l'infrastructure et la chaîne commune.\ifdefempty{\PartHind}{ Les parts en pourcentage ne sont pas chiffrées ici, car elles relèvent d'un accord entre les trois membres.}{}
+
+Le travail de Hind HILAL a transformé une chaîne capable de calculer un score en un outil qu'un responsable peut utiliser. L'interface relie l'analyse à la décision. Le \textit{Decision Center} permet de la retrouver. Les huit contrôles transactionnels empêchent les ordres en double ou périmés, ce que confirment huit approbations simultanées pour un seul ordre. Le lanceur, puis l'installateur, rendent le tout reproductible. L'annexe~\ref{ann:contrib} détaille chaque réalisation et ses preuves, pour les trois membres.
+
+\subsection{Difficultés rencontrées et solutions}
+Cinq difficultés ont changé la conception ou la façon de tester (tableau~\ref{tab:difficultes}).
+\begin{tableau}[H]{Difficultés et solutions}{tab:difficultes}
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}YY@{}}
+\haut\h{Difficulté} & \h{Impact} & \h{Solution adoptée}\\\sous
+Suivi incomplet des véhicules & Près d'un instant sur cinq sans issue connue & Cible à trois valeurs, découpage par véhicule\\
+Versions incompatibles & 34 tests en échec avec une version plus récente de pandas & Environnement unique, aligné sur l'entraînement de C1\\
+Reprise après interruption & Relevés publiés deux fois, ancienne image conservée & Comparaison avec le jeu attendu, image étiquetée par commit\\
+Mémoire limitée des postes & Quatre installations arrêtées par le contrôle de mémoire & Seuil maintenu, installation reprise avec assez de mémoire\\
+Défauts invisibles aux tests & RUL et refus inutilisables dans l'interface & Parcours rejoué dans un navigateur avec les vrais modèles\\\bas
+\end{tabularx}
+\end{tableau}

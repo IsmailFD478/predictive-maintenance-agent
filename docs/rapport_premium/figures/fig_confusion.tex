@@ -1,0 +1,14 @@
+\documentclass[border=3pt]{standalone}
+\input{style_charts.tex}
+\begin{document}
+\begin{tikzpicture}
+\tikzset{c/.style={minimum width=3.5cm,minimum height=1.6cm,align=center,inner sep=2pt}}
+\node[c,fill=serA,text=white] at (0,0) {{\large\bfseries 44}\\[1pt]vrais positifs};
+\node[c,fill=ctx!22,text=navy] at (3.6,0) {{\large\bfseries 64}\\[1pt]faux négatifs};
+\node[c,fill=ctx!22,text=navy] at (0,-1.7) {{\large\bfseries 359}\\[1pt]faux positifs};
+\node[c,fill=serA,text=white] at (3.6,-1.7) {{\large\bfseries 3\,243}\\[1pt]vrais négatifs};
+\node[val] at (0,1.12) {alerte};\node[val] at (3.6,1.12) {pas d'alerte};
+\node[val,align=right,anchor=east] at (-1.95,0) {réparation\\sous 48 pas\\(108)};
+\node[val,align=right,anchor=east] at (-1.95,-1.7) {pas de réparation\\sous 48 pas\\(3\,602)};
+\end{tikzpicture}
+\end{document}

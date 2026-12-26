@@ -1,0 +1,30 @@
+\section{Introduction}\label{sec:intro}
+\subsection{Contexte et problème}
+{\sffamily\footnotesize\bfseries Sujet 21 :} agent de maintenance prédictive.
+
+Entretenir un parc revient à arbitrer entre deux coûts. Une intervention tardive immobilise un véhicule chargé. Une intervention trop précoce occupe l'atelier et remplace des pièces qui fonctionnaient encore. La maintenance conditionnelle s'appuie sur des mesures pour estimer l'état d'un équipement et intervenir au bon moment~\cite{jardine}.
+
+SCANIA a publié les relevés d'utilisation de camions et l'historique de réparation d'un composant moteur, le Component~X~\cite{scaniadata,scaniaarticle}. Ces données réelles posent deux difficultés. Les réparations sont rares, donc un modèle voit peu d'exemples utiles. Et l'absence de réparation ne prouve pas le bon état du véhicule, car le suivi a pu s'arrêter trop tôt. Avec 105 mesures par relevé, aucune règle simple ne sépare les véhicules à risque. Un modèle appris sur l'historique est donc justifié, à condition de mesurer honnêtement ce qu'il apporte.
+
+\subsection{Utilisateur cible et scénario d'usage}
+{\sffamily\footnotesize\bfseries Utilisateur cible :} le responsable de maintenance d'un parc de camions. Il dispose de peu de créneaux d'atelier, n'est pas spécialiste des données et doit pouvoir justifier chaque intervention.
+\begin{enumerate}
+\item Il ouvre l'interface et voit les véhicules classés par score.
+\item Il choisit un véhicule au-dessus du seuil et lit l'évolution du score et ses principaux facteurs.
+\item L'agent lui propose une inspection, avec une priorité et un créneau libre de l'atelier.
+\item Un approbateur s'identifie avec son jeton personnel, puis approuve ou refuse. Un ordre de travail simulé n'est créé qu'en cas d'accord.
+\item Plus tard, il retrouve la décision, son motif et son auteur dans le \textit{Decision Center}.
+\end{enumerate}
+
+\subsection{Objectifs mesurables}\label{sec:objectifs}
+Les objectifs du tableau~\ref{tab:objectifs} relèvent de trois preuves différentes : une évaluation scientifique pour le modèle, une recette technique pour la chaîne, des tests métier pour les décisions.
+\begin{tableau}[H]{Objectifs du projet, cibles et résultats}{tab:objectifs}
+\begin{tabularx}{\linewidth}{@{}P{0.6cm}YP{3.4cm}P{2.9cm}P{4.4cm}@{}}
+\haut\h{Nº} & \h{Objectif} & \h{Indicateur} & \h{Cible} & \h{Atteint ?}\\\sous
+O1 & Classer les véhicules mieux que le hasard & Précision moyenne (AP), IC à 95~\% & IC entièrement au-dessus de 0,029 & Oui : 0,129 [0,094 ; 0,189]\\
+O2 & Tenir le budget d'alertes fixé en développement & Part de véhicules signalés & 10~\% environ & Oui : 10,86~\% (403 sur 3\,710)\\
+O3 & Noter chaque relevé rejoué & Scores / relevés & 46 / 46 & Oui, sur six véhicules\\
+O4 & Ne créer aucun ordre sans accord humain & Ordres sans approbation, ordres par dossier & 0 et au plus 1 & Oui, même avec huit approbations simultanées\\
+O5 & Estimer le temps avant réparation & Score de Brier moyen & Inférieur à la référence, 0,0178 & Non : 0,0180. Module expérimental\\\bas
+\end{tabularx}
+\end{tableau}

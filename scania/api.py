@@ -31,6 +31,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from common.settings import get_settings
+from scania import rul
 from scania.data import features
 from scania.decision_center import list_decisions
 from scania.explain import explain
@@ -214,6 +215,7 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
         app.state.demo = Path(
             demo_dir or os.environ.get("SCANIA_DEMO_DIR", "data/processed/scania-demo")
         )
+        app.state.rul = rul.load()
         yield
 
     app = FastAPI(title="SCANIA Component X — research prototype", lifespan=lifespan)
@@ -254,6 +256,13 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
             "model_status": "RESEARCH_ONLY",
             "gmao": "LOCAL_TEST_MOCK",
         }
+
+    @app.post("/rul")
+    def remaining(req: PredictRequest):
+        try:
+            return rul.estimate(req.observations, app.state.rul)
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
 
     @app.post("/predict")
     def prediction(req: PredictRequest):
@@ -327,10 +336,15 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
         try:
             with psycopg.connect(get_settings().postgres_dsn) as conn:
                 rows = conn.execute(
+                    "SELECT f.*, s.risk_score, s.threshold, s.alert, s.data_incomplete FROM ("
                     "SELECT v.vehicle_id, count(r.time_step), min(r.time_step), max(r.time_step) "
                     "FROM scania_vehicles v LEFT JOIN scania_readouts r USING (vehicle_id) "
                     "WHERE CAST(v.vehicle_id AS TEXT) LIKE %s "
-                    "GROUP BY v.vehicle_id ORDER BY v.vehicle_id LIMIT %s OFFSET %s",
+                    "GROUP BY v.vehicle_id ORDER BY v.vehicle_id LIMIT %s OFFSET %s) f "
+                    "LEFT JOIN LATERAL (SELECT risk_score, threshold, alert, data_incomplete "
+                    "FROM scania_risk WHERE vehicle_id = f.vehicle_id "
+                    "ORDER BY time_step DESC, scored_at DESC LIMIT 1) s ON true "
+                    "ORDER BY f.vehicle_id",
                     (f"%{search}%", limit, offset),
                 ).fetchall()
         except (psycopg.Error, ValueError) as exc:
@@ -342,9 +356,13 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
                     "readouts": count,
                     "first_time_step": first,
                     "last_time_step": last,
+                    "risk_score": score,
+                    "threshold": threshold,
+                    "alert": alert,
+                    "data_incomplete": incomplete,
                     "source": "operational",
                 }
-                for vid, count, first, last in rows
+                for vid, count, first, last, score, threshold, alert, incomplete in rows
             ],
             "limit": limit,
             "offset": offset,
@@ -366,6 +384,12 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
                     "ORDER BY time_step DESC, scored_at DESC LIMIT 1",
                     (vehicle_id,),
                 ).fetchone()
+                scores = conn.execute(
+                    "SELECT * FROM (SELECT DISTINCT ON (time_step) time_step, risk_score, "
+                    "threshold, alert FROM scania_risk WHERE vehicle_id = %s "
+                    "ORDER BY time_step DESC, scored_at DESC LIMIT 500) h ORDER BY time_step",
+                    (vehicle_id,),
+                ).fetchall()
         except (psycopg.Error, ValueError) as exc:
             raise HTTPException(503, "Operational fleet unavailable") from exc
         if not rows:
@@ -394,6 +418,10 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
             )
             if risk
             else None,
+            "score_history": [
+                {"time_step": step, "risk_score": score, "threshold": threshold, "alert": alert}
+                for step, score, threshold, alert in scores
+            ],
         }
 
     @app.get(
@@ -510,7 +538,7 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
     @app.post("/gmao-mock/drafts/{key}/reject")
     def reject(key: str, approver: str = Depends(approver_access)):
         try:
-            return app.state.store.close(key, "REJECTED")
+            return app.state.store.close(key, "REJECTED", approver)
         except KeyError as exc:
             raise HTTPException(404, "Unknown draft") from exc
         except ValueError as exc:
@@ -519,7 +547,7 @@ def create_app(bundle=None, version=None, db_path=None, demo_dir=None):
     @app.post("/gmao-mock/drafts/{key}/cancel", dependencies=[Depends(write_access)])
     def cancel(key: str):
         try:
-            return app.state.store.close(key, "CANCELLED")
+            return app.state.store.close(key, "CANCELLED", "AGENT")
         except KeyError as exc:
             raise HTTPException(404, "Unknown draft") from exc
         except ValueError as exc:

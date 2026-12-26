@@ -1,0 +1,10 @@
+\documentclass[border=3pt]{standalone}
+\input{style_charts.tex}
+\begin{document}
+\begin{tikzpicture}\begin{axis}[width=14cm,height=5cm,ybar,bar width=0.5cm,bar shift=0pt,ymin=0,ymax=1,xmin=0.4,xmax=14.6,
+xtick={1,...,14},xticklabels={291,459,427,100,370,167,158,397,272,835,666,837,309,171},ylabel={cellules absentes (\%)},xlabel={famille de capteurs (code anonymisé)},legend pos=north east,legend cell align=left,area legend]
+\addplot[fill=serA,draw=none] coordinates {(1,0.8606) (2,0.7214) (6,0.2537) (7,0.0559) (8,0.0526) (9,0.0479)};\addlegendentry{histogramme}
+\addplot[fill=ctx,draw=none] coordinates {(3,0.5585) (4,0.5581) (5,0.558) (10,0.0036) (11,0.0035) (12,0.0033) (13,0.0031) (14,0.0)};\addlegendentry{compteur}
+\node[val,anchor=south] at (axis cs:1,0.8606) {0{,}86};\node[val,anchor=south] at (axis cs:2,0.7214) {0{,}72};\node[val,anchor=south] at (axis cs:3,0.5585) {0{,}56};\node[val,anchor=south] at (axis cs:4,0.5581) {0{,}56};\node[val,anchor=south] at (axis cs:5,0.558) {0{,}56};\node[val,anchor=south] at (axis cs:6,0.2537) {0{,}25};\node[val,anchor=south] at (axis cs:7,0.0559) {0{,}06};\node[val,anchor=south] at (axis cs:8,0.0526) {0{,}05};\node[val,anchor=south] at (axis cs:9,0.0479) {0{,}05};
+\end{axis}\end{tikzpicture}
+\end{document}

@@ -184,30 +184,36 @@ def test_rights_idempotence_and_no_order_before_approval(registry, monkeypatch):
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "artifacts/scania-final-c1"
-PREP = ROOT / "data/processed/scania-dev-consolidated"
+TTE = ROOT / "data/raw/scania/train_tte.csv"
 READOUTS = ROOT / "data/raw/scania/train_operational_readouts.csv"
 PROTOCOL = ROOT / "data/processed/scania-v2/protocol.json"
-REAL = all(p.exists() for p in (MODEL / "model.joblib", PREP / "features.parquet", READOUTS))
+REAL = all(p.exists() for p in (MODEL / "model.joblib", READOUTS, TTE, PROTOCOL))
 
 
 @pytest.mark.skipif(not REAL, reason="final model or development data not available")
 def test_predict_matches_direct_predictions_on_development_vehicles(tmp_path):
+    from scania.consolidated import process_vehicle
     from scania.diagnose import read_csv
 
     meta = json.loads((MODEL / "metadata.json").read_text())
     assert hashlib.sha256((MODEL / "model.joblib").read_bytes()).hexdigest() == meta["model_sha256"]
     b = joblib.load(MODEL / "model.joblib")
     reserved = set(json.loads(PROTOCOL.read_text())["reserved_ids"])
-    ev = pd.read_parquet(PREP / "evaluation.parquet").set_index("vehicle_id")
+    tte = read_csv(TTE).set_index("vehicle_id")
     chunk = read_csv(READOUTS, nrows=30000)
     complete = sorted(set(chunk.vehicle_id) - {chunk.vehicle_id.max()})
-    ids = [v for v in complete if v in ev.index and v not in reserved][:6]
-    assert len(ids) == 6 and not set(ids) & reserved
-    feats = pd.read_parquet(PREP / "features.parquet", filters=[("vehicle_id", "in", ids)])
+    selected = {}  # causal features recomputed from the authentic readouts
+    for vid in (v for v in complete if v not in reserved):
+        end, event = tte.loc[vid, ["length_of_study_time_step", "in_study_repair"]]
+        _, ev, feats = process_vehicle(vid, chunk[chunk.vehicle_id == vid], float(end), int(event))
+        if ev:
+            selected[vid] = next((p, row) for _, p, _, row in feats if p == ev["pos"])
+        if len(selected) == 6:
+            break
+    assert len(selected) == 6 and not set(selected) & reserved
     sensors = sorted({c.split("__")[0] for c in b["columns"] if "__" in c})
     with TestClient(create_app(b, "1", tmp_path / "orders.db")) as c:
-        for vid in ids:
-            pos = int(ev.at[vid, "pos"])
+        for vid, (pos, values) in selected.items():
             h = chunk[chunk.vehicle_id == vid].sort_values("time_step").iloc[: pos + 1]
             obs = [
                 {
@@ -218,7 +224,7 @@ def test_predict_matches_direct_predictions_on_development_vehicles(tmp_path):
             ]
             got = c.post("/predict", json={"vehicle_id": int(vid), "observations": obs})
             assert got.status_code == 200, got.text
-            row = feats[(feats.vehicle_id == vid) & (feats.pos == pos)]
+            row = pd.DataFrame([values])
             direct = float(b["model"].predict_proba(row[b["columns"]])[0, 1])
             r = got.json()
             assert np.isclose(r["risk_score"], direct, rtol=0, atol=1e-12)

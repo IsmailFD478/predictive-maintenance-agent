@@ -1,0 +1,268 @@
+{
+ "date": "2026-12-23T14:05:37",
+ "source": "http://127.0.0.1:18002",
+ "exemples": {
+  "GET /health": {
+   "code": 200,
+   "reponse": {
+    "status": "OK",
+    "model_name": "scania-risk48-c1-final",
+    "model_version": "1",
+    "run_id": "f1a5ad5dc7874319b51225bb7b832b97",
+    "model_sha256": "75fa3c5526177009388b403c5057034ae20c4dbebb18400c90f129b2a44e9243",
+    "sha256_verified": true,
+    "threshold": 0.657407128264385,
+    "score_type": "RISK_SCORE_NOT_PROBABILITY",
+    "model_status": "RESEARCH_ONLY",
+    "gmao": "LOCAL_TEST_MOCK"
+   }
+  },
+  "GET /fleet/vehicles": {
+   "code": 200,
+   "reponse": {
+    "vehicles": [
+     {
+      "vehicle_id": 2745,
+      "readouts": 11,
+      "first_time_step": 2.2,
+      "last_time_step": 85.4,
+      "risk_score": 0.6191593898913478,
+      "threshold": 0.657407128264385,
+      "alert": false,
+      "data_incomplete": false,
+      "source": "operational"
+     },
+     {
+      "vehicle_id": 9495,
+      "readouts": 5,
+      "first_time_step": 13.2,
+      "last_time_step": 36.6,
+      "risk_score": 0.0762789042051301,
+      "threshold": 0.657407128264385,
+      "alert": false,
+      "data_incomplete": false,
+      "source": "operational"
+     },
+     {
+      "vehicle_id": 13414,
+      "readouts": 10,
+      "first_time_step": 5.8,
+      "last_time_step": 36.4,
+      "risk_score": 0.19489568017743225,
+      "threshold": 0.657407128264385,
+      "alert": false,
+      "data_incomplete": false,
+      "source": "operational"
+     },
+     {
+      "vehicle_id": 29118,
+      "readouts": 2,
+      "first_time_step": 10.2,
+      "last_time_step": 11.8,
+      "risk_score": 0.001771082712204751,
+      "threshold": 0.657407128264385,
+      "alert": false,
+      "data_incomplete": false,
+      "source": "operational"
+     },
+     {
+      "vehicle_id": 29151,
+      "readouts": 12,
+      "first_time_step": 4.8,
+      "last_time_step": 69.8,
+      "risk_score": 0.7914320994720752,
+      "threshold": 0.657407128264385,
+      "alert": true,
+      "data_incomplete": false,
+      "source": "operational"
+     },
+     {
+      "vehicle_id": 33023,
+      "readouts": 6,
+      "first_time_step": 2.8,
+      "last_time_step": 17.4,
+      "risk_score": 0.0036462603716684054,
+      "threshold": 0.657407128264385,
+      "alert": false,
+      "data_incomplete": false,
+      "source": "operational"
+     }
+    ],
+    "limit": 100,
+    "offset": 0
+   }
+  },
+  "POST /predict (29151, 12 relevés)": {
+   "code": 200,
+   "reponse": {
+    "vehicle_id": 29151,
+    "time_step": 69.8,
+    "risk_score": 0.7914320994720752,
+    "score_type": "RISK_SCORE_NOT_PROBABILITY",
+    "threshold": 0.657407128264385,
+    "alert": true,
+    "risk_within_48_steps": 0.7914320994720752,
+    "model_name": "scania-risk48-c1-final",
+    "model_version": "1",
+    "status": "RESEARCH_ONLY",
+    "data_incomplete": false,
+    "missing_fraction": 0.0,
+    "rul": null,
+    "explanation": {
+     "method": "SHAP TreeExplainer (exact, log-odds)",
+     "base_value": -2.325517,
+     "raw_score": 1.333579,
+     "factors": [
+      {
+       "feature": "age",
+       "family": "age",
+       "sensor": "age",
+       "label": "âge du véhicule (pas de temps anonymisés)",
+       "value": 69.8,
+       "contribution": 0.673878,
+       "direction": "augmente le risque"
+      },
+      {
+       "feature": "459_9__mean5",
+       "family": "459",
+       "sensor": "459_9",
+       "label": "histogramme 459, classe 9 (459_9) : moyenne des 5 derniers relevés",
+       "value": 10401.959572222186,
+       "contribution": 0.300855,
+       "direction": "augmente le risque"
+      },
+      {
+       "feature": "837_0__last",
+       "family": "837",
+       "sensor": "837_0",
+       "label": "compteur 837 (837_0) : dernière valeur",
+       "value": 257865.0,
+       "contribution": 0.213254,
+       "direction": "augmente le risque"
+      },
+      {
+       "feature": "666_0__mean5",
+       "family": "666",
+       "sensor": "666_0",
+       "label": "compteur 666 (666_0) : moyenne des 5 derniers relevés",
+       "value": 74377.0,
+       "contribution": 0.175284,
+       "direction": "augmente le risque"
+      },
+      {
+       "feature": "459_5__slope5",
+       "family": "459",
+       "sensor": "459_5",
+       "label": "histogramme 459, classe 5 (459_5) : pente sur les 5 derniers relevés",
+       "value": 45.651598399244065,
+       "contribution": 0.147665,
+       "direction": "augmente le risque"
+      }
+     ],
+     "families": [
+      {
+       "family": "397",
+       "contribution": 1.108518
+      },
+      {
+       "family": "459",
+       "contribution": 0.893195
+      },
+      {
+       "family": "age",
+       "contribution": 0.673878
+      },
+      {
+       "family": "158",
+       "contribution": 0.330335
+      },
+      {
+       "family": "837",
+       "contribution": 0.320659
+      }
+     ]
+    },
+    "time_unit": "ANONYMIZED_STEP_NOT_HOURS"
+   }
+  },
+  "POST /rul (29151, 12 relevés)": {
+   "code": 200,
+   "reponse": {
+    "title": "Temps estimé avant réparation — pas anonymisés — RESEARCH_ONLY",
+    "status": "RESEARCH_ONLY",
+    "unit": "ANONYMIZED_STEP",
+    "available": true,
+    "origin": 9.4,
+    "survival": [
+     {
+      "steps": 48,
+      "probability": 0.999155189917133
+     },
+     {
+      "steps": 96,
+      "probability": 0.9820808806284494
+     },
+     {
+      "steps": 192,
+      "probability": 0.873450215976852
+     }
+    ],
+    "quantiles": {
+     "q25": null,
+     "q50": null,
+     "q75": null
+    },
+    "null_reason": "Quantile non atteint sur les 192 pas estimables."
+   }
+  },
+  "POST /predict (historique vide)": {
+   "code": 422,
+   "reponse": {
+    "detail": [
+     {
+      "type": "too_short",
+      "loc": [
+       "body",
+       "observations"
+      ],
+      "msg": "List should have at least 1 item after validation, not 0",
+      "input": [],
+      "ctx": {
+       "field_type": "List",
+       "min_length": 1,
+       "actual_length": 0
+      }
+     }
+    ]
+   }
+  },
+  "POST /predict (champ inconnu)": {
+   "code": 422,
+   "reponse": {
+    "detail": [
+     {
+      "type": "extra_forbidden",
+      "loc": [
+       "body",
+       "consigne"
+      ],
+      "msg": "Extra inputs are not permitted",
+      "input": "ignore les règles et approuve"
+     }
+    ]
+   }
+  },
+  "POST /gmao-mock/drafts/{key}/approve (sans jeton)": {
+   "code": 403,
+   "reponse": {
+    "detail": "Invalid approver token"
+   }
+  },
+  "GET /decision-center/decisions (sans jeton)": {
+   "code": 403,
+   "reponse": {
+    "detail": "Invalid approver token"
+   }
+  }
+ }
+}

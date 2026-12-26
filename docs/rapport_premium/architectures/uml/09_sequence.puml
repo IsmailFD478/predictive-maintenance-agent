@@ -1,0 +1,56 @@
+@startuml
+' Source éditable (PlantUML) du schéma 9.
+skinparam shadowing false
+actor "Responsable" as R
+participant "Interface /ui" as U
+participant "API FastAPI" as A
+database "GMAO simulée\nSQLite" as G
+participant "Service agent" as S
+database "TimescaleDB" as T
+loop service agent, toutes les 10 secondes
+  S -> T : alertes à traiter ?
+  T --> S : historique, créneaux
+  S -> A : POST /agent/proposals, jeton de l'agent
+  A -> A : score recalculé, graphe LangGraph
+  A -> G : dossier en attente
+  A --> S : identifiant du dossier
+  S -> T : suivi, notification
+end
+R -> U : choisit un véhicule
+U -> A : GET /fleet/vehicles
+A -> T : relevés et scores enregistrés
+T --> A : historique du véhicule
+U -> A : POST /predict, /rul
+A --> U : score, SHAP, RUL
+U --> R : analyse affichée
+R -> U : jeton, décision
+alt la personne approuve
+  U -> A : POST .../approve
+  A -> G : lit le dossier
+  A -> T : un relevé plus récent existe-t-il ?
+  T --> A : dernier pas enregistré
+  A -> G : BEGIN IMMEDIATE
+  G -> G : huit contrôles
+  alt tous réussis
+    A -> G : INSERT, COMMIT
+    A --> U : 200, ordre MOCK-... (un seul, même répété)
+  else un contrôle échoue
+    G --> A : motif du refus (créneau passé : dossier expiré)
+    A --> U : 409, aucun ordre
+  end
+else la personne refuse
+  U -> A : POST .../reject
+  A -> G : clos, auteur, date
+  A --> U : 200, rejeté
+end
+loop service agent, passage suivant
+  S -> A : GET /gmao-mock/drafts
+  A --> S : dossiers et ordres
+  S -> T : état, notification
+end
+R -> U : ouvre le registre
+U -> A : GET .../decisions
+A -> G : lecture seule
+A --> U : dossiers, statuts
+U --> R : historique
+@enduml

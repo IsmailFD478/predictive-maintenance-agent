@@ -1,0 +1,57 @@
+\section{Architecture}\label{sec:archi}
+\subsection{Vue d'ensemble}
+L'application observe les véhicules, prépare une décision, puis laisse une personne trancher (figure~\ref{fig:archi}). L'agent prépare et la personne décide : aucun chemin ne relie directement la proposition à l'ordre de travail.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{00_vue_globale.pdf}\caption{Architecture générale de l'application, d'après \code{docker-compose.yml} et le code des services~\cite{depot}}\label{fig:archi}\end{figure}
+\begin{itemize}
+\item \textbf{Replay} : publie dans l'ordre les relevés enregistrés de véhicules de développement.
+\item \textbf{Mosquitto} : transporte ces messages et garde ceux que l'ingestion n'a pas encore lus.
+\item \textbf{Ingestion} : contrôle chaque message, puis enregistre le relevé ou le motif du rejet.
+\item \textbf{TimescaleDB} : conserve relevés, scores et suivi des propositions ; c'est le point d'échange des services.
+\item \textbf{Scoreur} : note chaque nouveau relevé avec C1 et enregistre les facteurs SHAP.
+\item \textbf{Service agent} : surveille les alertes et demande une proposition à l'API.
+\item \textbf{API et interface} : analysent un véhicule, exécutent le graphe LangGraph et contrôlent les droits.
+\item \textbf{GMAO simulée} : base SQLite qui fait foi pour les dossiers et les ordres, écrite par la seule API.
+\item \textbf{MLflow} : fournit la version vérifiée de C1 au démarrage. \textbf{Grafana} : affiche le parc en lisant TimescaleDB.
+\end{itemize}
+Les dix-sept schémas détaillés sont réunis dans le dossier indépendant \code{Architecture\_SCANIA\_PREMIUM.pdf}. Les principaux figurent en annexe~\ref{ann:archi}.
+
+\subsection{Technologies retenues}
+Tous les composants du tableau~\ref{tab:techno} sont gratuits et s'exécutent sur le poste.
+\begin{tableau}{Technologies retenues}{tab:techno}
+\begin{tabularx}{\linewidth}{@{}P{2.3cm}P{4.2cm}P{4.1cm}Y@{}}
+\haut\h{Composant} & \h{Technologie et version} & \h{Rôle} & \h{Pourquoi ce choix}\\\sous
+Messagerie & Mosquitto 2, MQTT~\cite{mqtt} & Transport des relevés & Sépare la source du traitement\\
+Base de suivi & TimescaleDB 2.32, PostgreSQL 17~\cite{timescale} & Relevés, scores, suivi & Séries temporelles en SQL\\
+Modèle & Python 3.12, scikit-learn 1.8.0~\cite{pedregosa} & Entraînement et score C1 & Apprentissage sur processeur, versions identiques partout\\
+Explication & SHAP 0.54.1~\cite{treeshap} & Facteurs de chaque score & Exact pour un modèle à arbres\\
+API et interface & FastAPI 0.166.0~\cite{fastapi}, HTML, CSS, JavaScript & Routes, contrôles, écran & Validation des entrées, aucune ressource externe\\
+Agent & LangGraph 1.3.4~\cite{langgraph} & Cinq étapes tracées & Graphe testable par étape\\
+Registre & MLflow 3.18.1~\cite{mlflow} & Versions du modèle & Identifie le modèle chargé\\
+GMAO simulée & SQLite~\cite{sqlite} & Dossiers et ordres & Transactions locales, sans serveur\\
+Supervision & Grafana 11.6.0~\cite{grafana} & Tableau du parc & Aucun écran à développer\\
+Déploiement & Docker Compose~\cite{compose}, uv~\cite{uv} & Pile et dépendances & Même installation sur chaque poste\\\bas
+\end{tabularx}
+\end{tableau}
+
+\subsection{Alternatives écartées}
+Le tableau~\ref{tab:alternatives} compare quatre choix. Le refus du modèle de langage a une contrepartie : l'agent ne traite que les situations prévues par ses règles.
+\begin{tableau}{Alternatives écartées}{tab:alternatives}
+\begin{tabularx}{\linewidth}{@{}P{2.7cm}P{3.2cm}P{3.3cm}Y@{}}
+\haut\h{Besoin} & \h{Option retenue} & \h{Option écartée} & \h{Raison}\\\sous
+Repérer le risque & Classification à 48 pas & Détection d'anomalies & Suppose une période saine de référence, absente des données réelles\\
+Décider de l'action & Règles dans LangGraph & Modèle de langage & Même situation, même action ; motif vérifiable ; ni coût ni envoi de données à un tiers\\
+Choisir le modèle & Gradient boosting C1 & Régression logistique & Écart d'AP établi : 0,043, intervalle à 97,5~\% [0,022 ; 0,068]\\
+Enregistrer l'ordre & GMAO simulée en SQLite & Odoo & Aurait ajouté un serveur sans rien prouver de plus sur la règle d'approbation\\\bas
+\end{tabularx}
+\end{tableau}
+
+\Needspace{11\baselineskip}
+\subsection{Parcours d'une requête}\label{sec:parcours}
+Voici le trajet réel du véhicule 29151, dont le dernier relevé dépasse le seuil. La figure~\ref{fig:sequence} en donne la séquence complète.
+\begin{enumerate}
+\item Dans \code{/ui}, la personne choisit le véhicule. La page appelle \code{GET /fleet/vehicles/29151}, et l'API lit ses douze relevés dans TimescaleDB.
+\item La page envoie ces relevés à \code{POST /predict}. L'API valide le corps, calcule les 422 variables et répond : score 0,791, seuil 0,657, alerte, facteurs SHAP.
+\item La personne demande une proposition avec le jeton de l'agent. \code{POST /agent/proposals} exécute les cinq étapes du graphe et enregistre un dossier en attente dans SQLite.
+\item L'approbateur valide avec son propre jeton. L'API vérifie dans TimescaleDB qu'aucun relevé plus récent n'existe. Elle ouvre ensuite une transaction SQLite, effectue ses contrôles et crée l'ordre \code{MOCK-...}.
+\item Au passage suivant, le service agent recopie la décision dans TimescaleDB. Grafana affiche alors le même état que l'interface.
+\end{enumerate}

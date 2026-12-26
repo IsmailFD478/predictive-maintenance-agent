@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1150" viewBox="-1.5 -1.5 803 1153"><defs><marker id="full-041E42" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#041E42"/></marker><marker id="open-041E42" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#041E42" stroke-width="1.5"/></marker><marker id="many-041E42" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#041E42" stroke-width="1.4"/></marker><marker id="zmany-041E42" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#041E42" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#041E42" stroke-width="1.4"/></marker><marker id="one-041E42" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#041E42" stroke-width="1.4"/></marker><marker id="zone-041E42" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#041E42" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#041E42" stroke-width="1.4"/></marker><marker id="full-0F766E" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#0F766E"/></marker><marker id="open-0F766E" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#0F766E" stroke-width="1.5"/></marker><marker id="many-0F766E" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#0F766E" stroke-width="1.4"/></marker><marker id="zmany-0F766E" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#0F766E" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#0F766E" stroke-width="1.4"/></marker><marker id="one-0F766E" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#0F766E" stroke-width="1.4"/></marker><marker id="zone-0F766E" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#0F766E" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#0F766E" stroke-width="1.4"/></marker><marker id="full-17212B" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#17212B"/></marker><marker id="open-17212B" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#17212B" stroke-width="1.5"/></marker><marker id="many-17212B" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#17212B" stroke-width="1.4"/></marker><marker id="zmany-17212B" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#17212B" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#17212B" stroke-width="1.4"/></marker><marker id="one-17212B" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#17212B" stroke-width="1.4"/></marker><marker id="zone-17212B" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#17212B" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#17212B" stroke-width="1.4"/></marker><marker id="full-374151" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#374151"/></marker><marker id="open-374151" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#374151" stroke-width="1.5"/></marker><marker id="many-374151" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#374151" stroke-width="1.4"/></marker><marker id="zmany-374151" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#374151" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#374151" stroke-width="1.4"/></marker><marker id="one-374151" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#374151" stroke-width="1.4"/></marker><marker id="zone-374151" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#374151" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#374151" stroke-width="1.4"/></marker><marker id="full-6B7280" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#6B7280"/></marker><marker id="open-6B7280" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#6B7280" stroke-width="1.5"/></marker><marker id="many-6B7280" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#6B7280" stroke-width="1.4"/></marker><marker id="zmany-6B7280" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#6B7280" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#6B7280" stroke-width="1.4"/></marker><marker id="one-6B7280" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#6B7280" stroke-width="1.4"/></marker><marker id="zone-6B7280" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#6B7280" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#6B7280" stroke-width="1.4"/></marker><marker id="full-C8102E" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="10.5" markerHeight="10.5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 .8 L10 5 L0 9.2 z" fill="#C8102E"/></marker><marker id="open-C8102E" viewBox="0 0 10 10" refX="9.4" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1 L9.4 5 L1 9" fill="none" stroke="#C8102E" stroke-width="1.5"/></marker><marker id="many-C8102E" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 7 L13 1 M1 7 L13 13 M1 7 H13" fill="none" stroke="#C8102E" stroke-width="1.4"/></marker><marker id="zmany-C8102E" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M11 7 L23 1 M11 7 L23 13 M11 7 H23" fill="none" stroke="#C8102E" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#C8102E" stroke-width="1.4"/></marker><marker id="one-C8102E" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M5 2 V12 M9 2 V12 M0 7 H13" fill="none" stroke="#C8102E" stroke-width="1.4"/></marker><marker id="zone-C8102E" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M16 2 V12 M11 7 H23" fill="none" stroke="#C8102E" stroke-width="1.4"/><circle cx="6.5" cy="7" r="4" fill="#fff" stroke="#C8102E" stroke-width="1.4"/></marker></defs><rect x="-2" y="-2" width="804" height="1154" fill="#fff"/><rect x="290" y="980" width="510" height="102" fill="#FAFAFB"/>
+<rect x="112" y="692" width="560" height="158" fill="#EEF5F4"/>
+<rect x="112" y="774" width="560" height="76" fill="#FCF1F2"/>
+<rect x="0" y="66" width="800" height="220" fill="#FAFAFB"/>
+<rect x="0.0" y="0" width="104" height="50" rx="0" fill="#FFFFFF" stroke="#17212B" stroke-width="1.2"/>
+<path d="M52 50 V1144" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="5 5"/>
+<rect x="134.0" y="0" width="104" height="50" rx="0" fill="#FFFFFF" stroke="#17212B" stroke-width="1.2"/>
+<path d="M186 50 V1144" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="5 5"/>
+<rect x="288.0" y="0" width="104" height="50" rx="0" fill="#FFFFFF" stroke="#17212B" stroke-width="1.2"/>
+<path d="M340 50 V1144" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="5 5"/>
+<rect x="446.0" y="0" width="104" height="50" rx="0" fill="#FFFFFF" stroke="#17212B" stroke-width="1.2"/>
+<path d="M498 50 V1144" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="5 5"/>
+<rect x="588.0" y="0" width="104" height="50" rx="0" fill="#FFFFFF" stroke="#17212B" stroke-width="1.2"/>
+<path d="M640 50 V1144" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="5 5"/>
+<rect x="705.0" y="0" width="90" height="50" rx="0" fill="#FFFFFF" stroke="#17212B" stroke-width="1.2"/>
+<path d="M750 50 V1144" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="5 5"/>
+<rect x="0" y="66" width="800" height="220" fill="none" stroke="#17212B" stroke-width="1.4"/><path d="M0 66 h46 v13 l-9 9 h-37 z" fill="#fff" stroke="#17212B" stroke-width="1.4"/>
+<rect x="745" y="108" width="10" height="168" fill="#fff" stroke="#17212B" stroke-width="1.2"/>
+<rect x="335" y="144" width="10" height="104" fill="#fff" stroke="#17212B" stroke-width="1.2"/>
+<path d="M745 116 H646" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M645 140 H744" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<path d="M745 168 H346" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M345 180 h22 v14 h-16" fill="none" stroke="#17212B" stroke-width="1.5" marker-end="url(#full-17212B)"/>
+<path d="M345 220 H492" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M345 244 H744" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<path d="M745 272 H646" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M57 312 H180" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<rect x="181" y="306" width="10" height="146" fill="#fff" stroke="#17212B" stroke-width="1.2"/>
+<rect x="335" y="332" width="10" height="114" fill="#fff" stroke="#17212B" stroke-width="1.2"/>
+<path d="M191 340 H334" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M345 366 H634" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M635 390 H346" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<path d="M191 416 H334" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M335 442 H192" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<path d="M181 464 H58" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<path d="M57 494 H180" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<rect x="0" y="510" width="800" height="456" fill="none" stroke="#17212B" stroke-width="1.4"/><path d="M0 510 h46 v13 l-9 9 h-37 z" fill="#fff" stroke="#17212B" stroke-width="1.4"/>
+<path d="M0 862 h800" stroke="#17212B" stroke-width="1.3" stroke-dasharray="8 5"/>
+<rect x="181" y="540" width="10" height="418" fill="#fff" stroke="#17212B" stroke-width="1.2"/>
+<rect x="335" y="540" width="10" height="310" fill="#fff" stroke="#17212B" stroke-width="1.2"/>
+<path d="M191 552 H334" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M345 578 H492" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M345 604 H634" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M635 628 H346" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<rect x="493" y="646" width="10" height="198" fill="#fff" stroke="#17212B" stroke-width="1.2"/>
+<path d="M345 654 H492" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M503 664 h22 v14 h-16" fill="none" stroke="#17212B" stroke-width="1.5" marker-end="url(#full-17212B)"/>
+<rect x="112" y="692" width="560" height="158" fill="none" stroke="#17212B" stroke-width="1.4"/><path d="M112 692 h46 v13 l-9 9 h-37 z" fill="#fff" stroke="#17212B" stroke-width="1.4"/>
+<path d="M112 774 h560" stroke="#17212B" stroke-width="1.3" stroke-dasharray="8 5"/>
+<path d="M345 730 H492" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M335 760 H192" stroke="#0F766E" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-0F766E)"/>
+<path d="M493 824 H346" stroke="#C8102E" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-C8102E)"/>
+<path d="M335 824 H192" stroke="#C8102E" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-C8102E)"/>
+<rect x="335" y="888" width="10" height="70" fill="#fff" stroke="#17212B" stroke-width="1.2"/>
+<path d="M191 898 H334" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M345 924 H492" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M335 950 H192" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<rect x="290" y="980" width="510" height="102" fill="none" stroke="#17212B" stroke-width="1.4"/><path d="M290 980 h46 v13 l-9 9 h-37 z" fill="#fff" stroke="#17212B" stroke-width="1.4"/>
+<path d="M745 1022 H346" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M345 1046 H744" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<path d="M745 1070 H646" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M57 1108 H180" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M191 1108 H334" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M345 1108 H492" stroke="#17212B" stroke-width="1.5" fill="none" stroke-dasharray="" marker-end="url(#full-17212B)"/>
+<path d="M335 1136 H192" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+<path d="M181 1136 H58" stroke="#374151" stroke-width="1.5" fill="none" stroke-dasharray="6 4" marker-end="url(#open-374151)"/>
+
+<text x="52.0" y="20.2" font-family="Plex" font-size="15" font-weight="600" fill="#17212B" text-anchor="middle">Personne</text>
+<text x="52.0" y="40.1" font-family="Plex" font-size="13.5" font-weight="400" fill="#374151" text-anchor="middle">responsable</text>
+<text x="186.0" y="20.2" font-family="Plex" font-size="15" font-weight="600" fill="#17212B" text-anchor="middle">Page /ui</text>
+<text x="186.0" y="40.1" font-family="Plex" font-size="13.5" font-weight="400" fill="#374151" text-anchor="middle">navigateur</text>
+<text x="340.0" y="20.2" font-family="Plex" font-size="15" font-weight="600" fill="#17212B" text-anchor="middle">API</text>
+<text x="340.0" y="40.1" font-family="Plex" font-size="13.5" font-weight="400" fill="#374151" text-anchor="middle">FastAPI</text>
+<text x="498.0" y="20.2" font-family="Plex" font-size="15" font-weight="600" fill="#17212B" text-anchor="middle">GMAO</text>
+<text x="498.0" y="40.1" font-family="Plex" font-size="13.5" font-weight="400" fill="#374151" text-anchor="middle">SQLite</text>
+<text x="640.0" y="20.2" font-family="Plex" font-size="15" font-weight="600" fill="#17212B" text-anchor="middle">Timescale</text>
+<text x="640.0" y="40.1" font-family="Plex" font-size="13.5" font-weight="400" fill="#374151" text-anchor="middle">PostgreSQL</text>
+<text x="750.0" y="20.2" font-family="Plex" font-size="15" font-weight="600" fill="#17212B" text-anchor="middle">Agent</text>
+<text x="750.0" y="40.1" font-family="Plex" font-size="13.5" font-weight="400" fill="#374151" text-anchor="middle">service</text>
+<text x="20.0" y="82.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="middle">loop</text>
+<rect x="51" y="69" width="203.0" height="18" fill="#FAFAFB"/>
+<text x="54.0" y="83.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="start">[service agent, toutes les 10 s]</text>
+<rect x="666.25" y="98" width="57.5" height="15" fill="#FAFAFB"/>
+<text x="695.0" y="110.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">alertes ?</text>
+<rect x="661.3" y="122" width="67.4" height="15" fill="#FAFAFB"/>
+<text x="695.0" y="134.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">historique</text>
+<rect x="418.0" y="150" width="254.0" height="15" fill="#FAFAFB"/>
+<text x="545.0" y="162.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">POST /agent/proposals, jeton de l&#x27;agent</text>
+<rect x="373" y="178" width="192.6" height="18" fill="#FAFAFB"/>
+<text x="376.0" y="192.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="start">score, puis graphe LangGraph</text>
+<rect x="360.15" y="202" width="117.7" height="15" fill="#FAFAFB"/>
+<text x="419.0" y="214.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">dossier en attente</text>
+<rect x="476.7" y="226" width="136.6" height="15" fill="#FAFAFB"/>
+<text x="545.0" y="238.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">identifiant du dossier</text>
+<rect x="678.65" y="254" width="32.7" height="15" fill="#FAFAFB"/>
+<text x="695.0" y="266.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">suivi</text>
+<rect x="74.3" y="294" width="89.4" height="15" fill="#fff"/>
+<text x="119.0" y="306.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">choisit un cas</text>
+<rect x="201.0" y="322" width="124.0" height="15" fill="#fff"/>
+<text x="263.0" y="334.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">GET /fleet/vehicles</text>
+<rect x="397.95" y="348" width="184.1" height="15" fill="#fff"/>
+<text x="490.0" y="360.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">relevés et scores enregistrés</text>
+<rect x="418.65" y="372" width="142.7" height="15" fill="#fff"/>
+<text x="490.0" y="384.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">historique du véhicule</text>
+<rect x="202.5" y="398" width="121.0" height="15" fill="#fff"/>
+<text x="263.0" y="410.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">POST /predict, /rul</text>
+<rect x="206.2" y="424" width="113.6" height="15" fill="#fff"/>
+<text x="263.0" y="436.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">score, SHAP, RUL</text>
+<rect x="92.85" y="446" width="52.3" height="15" fill="#fff"/>
+<text x="119.0" y="458.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">analyse</text>
+<rect x="71.3" y="476" width="95.4" height="15" fill="#fff"/>
+<text x="119.0" y="488.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">jeton, décision</text>
+<text x="20.0" y="526.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="middle">alt</text>
+<rect x="51" y="513" width="155.8" height="18" fill="#fff"/>
+<text x="54.0" y="527.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="start">[la personne approuve]</text>
+<rect x="7" y="867" width="135.7" height="18" fill="#fff"/>
+<text x="10.0" y="881.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="start">[la personne refuse]</text>
+<rect x="208.2" y="534" width="109.6" height="15" fill="#fff"/>
+<text x="263.0" y="546.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">POST …/approve</text>
+<rect x="378.95" y="560" width="80.1" height="15" fill="#fff"/>
+<text x="419.0" y="572.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">lit le dossier</text>
+<rect x="384.85" y="586" width="210.3" height="15" fill="#fff"/>
+<text x="490.0" y="598.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">un relevé plus récent existe-t-il ?</text>
+<rect x="418.95" y="610" width="142.1" height="15" fill="#fff"/>
+<text x="490.0" y="622.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">dernier pas enregistré</text>
+<rect x="355.7" y="636" width="126.6" height="15" fill="#fff"/>
+<text x="419.0" y="648.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">BEGIN IMMEDIATE</text>
+<rect x="531" y="662" width="92.6" height="18" fill="#fff"/>
+<text x="534.0" y="676.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="start">huit contrôles</text>
+<text x="132.0" y="708.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="middle">alt</text>
+<rect x="163" y="695" width="93.2" height="18" fill="#EEF5F4"/>
+<text x="166.0" y="709.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="start">[tous réussis]</text>
+<rect x="119" y="779" width="139.1" height="18" fill="#EEF5F4"/>
+<text x="122.0" y="793.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="start">[un contrôle échoue]</text>
+<rect x="361.55" y="712" width="114.9" height="15" fill="#EEF5F4"/>
+<text x="419.0" y="724.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">INSERT, COMMIT</text>
+<rect x="198.45" y="742" width="129.1" height="15" fill="#EEF5F4"/>
+<text x="263.0" y="754.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">200, ordre MOCK-…</text>
+<text x="512.0" y="736.0" font-family="Plex" font-size="14" font-weight="400" fill="#374151" text-anchor="start">un seul ordre,</text>
+<text x="512.0" y="753.9" font-family="Plex" font-size="14" font-weight="400" fill="#374151" text-anchor="start">même répété</text>
+<rect x="373.15" y="806" width="91.7" height="15" fill="#FCF1F2"/>
+<text x="419.0" y="818.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">motif du refus</text>
+<rect x="207.05" y="806" width="111.9" height="15" fill="#FCF1F2"/>
+<text x="263.0" y="818.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">409, aucun ordre</text>
+<text x="512.0" y="812.0" font-family="Plex" font-size="14" font-weight="400" fill="#374151" text-anchor="start">créneau passé :</text>
+<text x="512.0" y="829.9" font-family="Plex" font-size="14" font-weight="400" fill="#374151" text-anchor="start">dossier expiré</text>
+<rect x="215.85" y="880" width="94.3" height="15" fill="#fff"/>
+<text x="263.0" y="892.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">POST …/reject</text>
+<rect x="362.5" y="906" width="113.0" height="15" fill="#fff"/>
+<text x="419.0" y="918.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">clos, auteur, date</text>
+<rect x="226.55" y="932" width="72.9" height="15" fill="#fff"/>
+<text x="263.0" y="944.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">200, rejeté</text>
+<text x="310.0" y="996.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="middle">loop</text>
+<rect x="341" y="983" width="163.6" height="18" fill="#FAFAFB"/>
+<text x="344.0" y="997.0" font-family="Plex" font-size="14" font-weight="600" fill="#17212B" text-anchor="start">[agent, passage suivant]</text>
+<rect x="467.1" y="1004" width="155.8" height="15" fill="#FAFAFB"/>
+<text x="545.0" y="1016.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">GET /gmao-mock/drafts</text>
+<rect x="486.8" y="1028" width="116.4" height="15" fill="#FAFAFB"/>
+<text x="545.0" y="1040.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">dossiers et ordres</text>
+<rect x="680.5" y="1052" width="29.0" height="15" fill="#FAFAFB"/>
+<text x="695.0" y="1064.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">état</text>
+<rect x="66.1" y="1090" width="105.8" height="15" fill="#fff"/>
+<text x="119.0" y="1102.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">ouvre le registre</text>
+<rect x="208.5" y="1090" width="109.0" height="15" fill="#fff"/>
+<text x="263.0" y="1102.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">GET …/decisions</text>
+<rect x="376.25" y="1090" width="85.5" height="15" fill="#fff"/>
+<text x="419.0" y="1102.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">lecture seule</text>
+<rect x="209.25" y="1118" width="107.5" height="15" fill="#fff"/>
+<text x="263.0" y="1130.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">dossiers, statuts</text>
+<rect x="85.3" y="1118" width="67.4" height="15" fill="#fff"/>
+<text x="119.0" y="1130.0" font-family="Plex" font-size="14" font-weight="400" fill="#17212B" text-anchor="middle">historique</text></svg>

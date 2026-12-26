@@ -16,6 +16,7 @@ mlartifacts/
 __pycache__/
 *.py[cod]
 .venv/
+.venv-installer/
 .pytest_cache/
 .ruff_cache/
 .ipynb_checkpoints/

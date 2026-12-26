@@ -1,0 +1,85 @@
+\section{Réalisation}\label{sec:realisation}
+\subsection{Organisation du dépôt}
+Le code~\ref{code:arbre} présente les dossiers utiles et leur contenu.
+\Needspace{13\baselineskip}
+\begin{lstlisting}[language={},caption={Arborescence du dépôt sur deux niveaux, dossiers utiles au système SCANIA},label={code:arbre}]
+predictive-maintenance-agent/
+  scania/         données, modèles, replay, scoreur, agent, API et GMAO simulée
+    static/       interface web et Decision Center (HTML, CSS, JavaScript)
+  ingestion/      contrôle des messages MQTT et journal des rejets
+  db/             schéma initial (init/) et migrations SQL (migrations/)
+  config/scania/  capteurs attendus et calendrier de l'atelier
+  infra/          configuration de mosquitto/ et de grafana/
+  scripts/        lanceur, contrôle du paquet, installateur Windows, recettes
+  tests/          tests unitaires et d'intégration
+  .github/        workflows/ d'intégration continue
+  docs/, reports/ protocoles, guides, rapport, résultats enregistrés
+  simulator/, preprocessing/, ml/   première chaîne synthétique, historique
+\end{lstlisting}
+
+\subsection{API}\label{sec:api}
+Le tableau~\ref{tab:routes} donne les routes principales. L'annexe~\ref{ann:endpoints} montre de vraies requêtes et leurs réponses.
+\begin{tableau}[H]{Routes principales de l'API}{tab:routes}
+\begin{tabularx}{\linewidth}{@{}P{1.3cm}P{6.1cm}YP{3.3cm}@{}}
+\haut\h{Méthode} & \h{Route} & \h{Rôle} & \h{Codes de réponse}\\\sous
+GET & \code{/health} & État du modèle chargé & 200\\
+GET & \code{/fleet/vehicles}, \code{/fleet/vehicles/\{id\}} & Parc, dernier score, historique & 200, 404, 503\\
+POST & \code{/predict} & Score C1 et facteurs SHAP, sans écriture & 200, 422\\
+POST & \code{/rul} & Estimation expérimentale, sans écriture & 200, 422\\
+POST & \code{/agent/proposals} & Exécuter le graphe, enregistrer un dossier & 200, 403, 422\\
+POST & \code{/gmao-mock/drafts/\{key\}/approve} & Créer l'ordre simulé & 200, 403, 404, 409, 503\\
+POST & \code{/gmao-mock/drafts/\{key\}/reject} & Refuser la proposition & 200, 403, 404, 409\\
+GET & \code{/decision-center/decisions} & Lire le registre & 200, 403, 422\\\bas
+\end{tabularx}
+\end{tableau}
+
+\subsection{Interface}
+L'interface suit cinq étapes : choisir, analyser, proposer, décider, retrouver. La figure~\ref{fig:interface} montre l'écran d'analyse. On y lit le score, le seuil, la qualité des données, les facteurs et la RUL expérimentale. L'écran rappelle que le score n'est pas une probabilité, et annonce qu'aucun délai n'est estimable plutôt que d'en afficher un.
+\begin{figure}[H]\centering\cadre{0.86\textwidth}{01_interface/01_04_analyse_c1_shap_rul.png}\caption{Écran principal : analyse du véhicule 29151 avec les modèles authentiques, 22 décembre 2026}\label{fig:interface}\end{figure}
+Le \textit{Decision Center} complète ce parcours. Il présente les dossiers sous sept statuts, avec des filtres, une fiche détaillée, le calendrier de l'atelier et un export CSV de la page affichée. Il lit la GMAO simulée sans jamais la modifier~\cite{registre}. Les autres écrans figurent en annexe~\ref{ann:captures}.
+
+\subsection{Cœur intelligent de l'application}
+L'agent ne reçoit aucune consigne en langage naturel. Son entrée est un historique validé par un schéma Pydantic~\cite{pydantic}, et sa sortie un dossier JSON de structure fixe : action, diagnostic, priorité, créneau, trace. Trois actions sont possibles.
+\begin{itemize}
+\item \code{DATA\_REVIEW} : plus de 20~\% de valeurs manquantes, ou un seul relevé. La qualité des données est examinée avant le score.
+\item \code{MONITOR} : score sous le seuil. Le véhicule reste surveillé, sans créneau.
+\item \code{INSPECTION\_REVIEW} : score au seuil ou au-dessus. Un créneau est réservé dans l'attente d'une décision.
+\end{itemize}
+Le calendrier de l'atelier est saisi à la main. Il n'est jamais déduit du modèle, puisque le score ne donne aucune durée. Une erreur bloque l'action au lieu d'être masquée : un modèle non conforme empêche l'API de démarrer, et une explication dont la somme ne redonne pas le score est rejetée.
+
+\subsection{Extraits de code commentés}
+\Needspace{6\baselineskip}
+\begin{lstlisting}[language=Python,caption={Construction de la cible, \code{scania/data.py}},label={code:cible}]
+if event == 1:
+    return int(end - t <= HORIZON)
+return 0 if end - t >= HORIZON else None
+\end{lstlisting}
+Ces trois lignes portent le choix scientifique principal. \code{None} écarte un instant dont l'issue est inconnue. Le modèle n'apprend donc jamais qu'un véhicule perdu de vue était en bon état (code~\ref{code:cible}).
+\Needspace{6\baselineskip}
+\begin{lstlisting}[language=Python,caption={Choix de l'action, \code{scania/workflow.py}},label={code:action}]
+risk = p.get("risk_score", p["risk_within_48_steps"])
+action = (
+    "DATA_REVIEW"
+    if p["data_incomplete"]
+    else ("INSPECTION_REVIEW" if risk >= p["threshold"] else "MONITOR")
+)
+\end{lstlisting}
+Un score élevé calculé sur des données insuffisantes ne déclenche pas d'inspection. Le seuil vient du modèle chargé : aucune constante n'est écrite dans l'agent (code~\ref{code:action}).
+\Needspace{6\baselineskip}
+\begin{lstlisting}[language=Python,caption={Début de la transaction d'approbation, \code{scania/workflow.py}},label={code:transaction}]
+with closing(self.connect()) as c, c:
+    c.execute("BEGIN IMMEDIATE")
+    row = c.execute("SELECT payload FROM drafts WHERE id=?", (key,)).fetchone()
+    if not row:
+        raise KeyError(key)
+    p = json.loads(row[0])
+    slot = p["plan"]["slot"]
+    existing = c.execute("SELECT payload FROM orders WHERE draft_id=?", (key,)).fetchone()
+    if existing:
+        order = json.loads(existing[0])
+        self._mark_approved(c, key, order)
+        return order
+    if p.get("status") in CLOSED_STATUSES:
+        raise ValueError("Proposal is no longer approvable")
+\end{lstlisting}
+\code{BEGIN IMMEDIATE} prend le verrou d'écriture dès l'ouverture~\cite{sqlite}. Deux approbations simultanées passent l'une après l'autre, et la seconde retrouve l'ordre déjà créé au lieu d'en produire un autre (code~\ref{code:transaction}).

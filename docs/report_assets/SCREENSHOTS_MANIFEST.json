@@ -1,0 +1,660 @@
+{
+  "projet": "SCANIA Component X",
+  "genere_le": "2026-12-23",
+  "traitement": "Captures réduites, recompressées ou recadrées, sans retouche du contenu",
+  "synthese_captures_demandees": {
+    "PRODUITE": 25,
+    "SANS_CAPTURE_DEDIEE": 3
+  },
+  "fichiers": [
+    {
+      "fichier": "screenshots/01_interface/01_02_vue_flotte.png",
+      "scenario": "Vue du parc",
+      "source": "Application installée sous Windows 11, modèles authentiques",
+      "resultat": "6 véhicules, 46 relevés",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "e02ca5c579ac394b7e4c378e569598a793063bdfd648a926d062052864ab3484"
+    },
+    {
+      "fichier": "screenshots/01_interface/01_03_vehicule_29151.png",
+      "scenario": "Évolution du score, 29151",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
+      "resultat": "12 relevés, seuil franchi sur les deux derniers",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "ad256a000a476f520fd7cd27a3f3259dabb20c5b60ee0d4abccb3899cb23546e"
+    },
+    {
+      "fichier": "screenshots/01_interface/01_04_analyse_c1_shap_rul.png",
+      "scenario": "Score, SHAP et RUL, 29151",
+      "source": "Application installée sous Windows 11, modèles authentiques",
+      "resultat": "0,791, au-dessus du seuil ; RUL affichée",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "ae55b0f749b2e66f40cdd6d20fd819a836867e30dc4196a0b140bfb80d5234fc"
+    },
+    {
+      "fichier": "screenshots/01_interface/01_05_analyse_2745_surveillance.png",
+      "scenario": "Analyse, 2745",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
+      "resultat": "0,619, sous le seuil, surveillance",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "477b86adaed21c2a8b8f114a2452d150cc4ab4b67bab97a00d521a8a4f86f0df"
+    },
+    {
+      "fichier": "screenshots/01_interface/01_06_mobile_analyse.png",
+      "scenario": "Analyse sur écran étroit",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
+      "resultat": "Lisible sans débordement",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "edde2548471c7c91ec5b8e6ea12d4b39027c9016a591cce2e4b77e35982c8817"
+    },
+    {
+      "fichier": "screenshots/04_decision_center/04_02_proposition.png",
+      "scenario": "Proposition en attente",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
+      "resultat": "Créneau proposé",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "91b3c2aef4f5ec4ef9e1d8cc5c30cee643421d8fa230b419ace385f90bcdc898"
+    },
+    {
+      "fichier": "screenshots/04_decision_center/04_03_droit_refuse.png",
+      "scenario": "Proposition avec un jeton d'approbateur",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
+      "resultat": "Refus 403",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "169f21286e1404375dd344b73ba2f3d3a26f928206d1bce34d49d67bbf6ec21e"
+    },
+    {
+      "fichier": "screenshots/04_decision_center/04_04_confirmation_refus.png",
+      "scenario": "Refus d'une proposition",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
+      "resultat": "Confirmation demandée",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "f3835611b3d93d742ae058dc737e0d53558b12d61b17d1aba02bb241833b1f4d"
+    },
+    {
+      "fichier": "screenshots/04_decision_center/04_05_ordre_cree.png",
+      "scenario": "Ordre simulé créé",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
+      "resultat": "Un ordre MOCK",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "aeafa94a11536e6487d1b8bac5f890363ec011c35e43e1690d25e38b8886bafe"
+    },
+    {
+      "fichier": "screenshots/04_decision_center/04_06_registre_agenda.png",
+      "scenario": "Registre et agenda",
+      "source": "Pile Docker isolée, Windows 11, modèle authentique",
+      "resultat": "Un refus, une approbation",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "987876fe997acf22fe773e6666e3462fca677e910c47907beaccc9553ad18bd4"
+    },
+    {
+      "fichier": "screenshots/04_decision_center/04_07_detail_ordre_21dec.png",
+      "scenario": "Ordre du 21 décembre",
+      "source": "Application installée sous Windows 11, modèles authentiques",
+      "resultat": "Conservé après réinstallation",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "ba17da88161ca0dab16465d6d5b0d6a0b6e6ea3c1ef989f72c3cacdf289e8cb3"
+    },
+    {
+      "fichier": "screenshots/05_monitoring/05_01_timescaledb_tables.png",
+      "scenario": "Tables TimescaleDB",
+      "source": "psql, base initialisée",
+      "resultat": "7 objets SCANIA",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": false,
+      "sha256": "55c4bd6f66a1d978939da763c75c93419314f4341a08b301b6c26bb842b8bb6d"
+    },
+    {
+      "fichier": "screenshots/05_monitoring/05_03_grafana_parc.png",
+      "scenario": "Grafana",
+      "source": "Application installée sous Windows 11, modèles authentiques",
+      "resultat": "6 véhicules, 46 relevés, 1 au-dessus du seuil",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "49661784b79a8e8962b505e6bb60933bc82a82709e6ec95043b3d75e4f4dc890"
+    },
+    {
+      "fichier": "screenshots/05_monitoring/05_04_mlflow_c1.png",
+      "scenario": "MLflow",
+      "source": "Application installée sous Windows 11, modèles authentiques",
+      "resultat": "C1 vérifié dans le registre",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "e1a303f8b620f53b86f6392673623d1f5ab6300022e58627d12e07dc3fb422e9"
+    },
+    {
+      "fichier": "screenshots/05_monitoring/05_05_swagger.png",
+      "scenario": "Swagger",
+      "source": "Application installée sous Windows 11, modèles authentiques",
+      "resultat": "Routes de l'API",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "425a62def9b91f2667d0eaec42466c31b02c5313f6aee353430fab4837270e0f"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_05_api_refus_sans_modele.png",
+      "scenario": "API sans modèle",
+      "source": "docker compose logs",
+      "resultat": "Démarrage refusé",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "2b894fe3f98e153166b4dd94786a5f44b8116fcf48a9eb2ce9a27d4e8ee3ef4e"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_10_windows_accueil.png",
+      "scenario": "Installateur, accueil",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "Dossier du projet choisi",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "16ebfd9c94695855e49f3d4bad0cb42ad9812317d0ece98fd3ae770201b47cf0"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_11_windows_prerequis.png",
+      "scenario": "Installateur, prérequis",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "Contrôles réussis",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "1e28aed8988b72a20b9f0cf2c069bf8d49b57056c3558fc454483c0d16286106"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_12_windows_paquet_refuse.png",
+      "scenario": "Installateur, archive étrangère",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "Refus avant écriture",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "24ad1cd4321826ad05942228e5e4376e07333e9522cd64cf81f86a9e2ab34cce"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_13_windows_paquet_c1_rul.png",
+      "scenario": "Installateur, paquet C1 et RUL",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "Contenu conforme aux empreintes attendues",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "8a2dab526bc0f56039e4b1f03a897da83a45dd582a4eb370e862ae5745adcb49"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_14_windows_progression.png",
+      "scenario": "Installateur, progression",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "Étapes annoncées par le lanceur",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": false,
+      "sha256": "6c2aac1c5be23427ef2edc139bab99ffbd9d2159f4cf3d695b0edb6ad9ed1a35"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_15_windows_installation_reussie.png",
+      "scenario": "Installateur, installation réussie",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "9 étapes sur 9",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "2269b68d2db7146a7068395440482fc20162a5b2a65a6778e79537331dd44486"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_16_windows_huit_services.png",
+      "scenario": "Installateur, services",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "8 services opérationnels",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "82fc519831bb0af7721da3b37390da71dd1bee42ff6bc376e6c8b93030713c2d"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_17_windows_termine.png",
+      "scenario": "Installateur, fin",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "6 véhicules, 46 relevés, 46 scores",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "30ea7dbcb9df99844448de82981a484ce9d2056ef6320bec1e421646ffecaad5"
+    },
+    {
+      "fichier": "screenshots/06_deployment/06_18_windows_memoire_insuffisante.png",
+      "scenario": "Installateur, mémoire insuffisante",
+      "source": "Installateur réel, Windows 11",
+      "resultat": "Arrêt réel et expliqué",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "cf33fa8a97a75ae81d8a63d264da359fc0bdd27f5e09b2125ed9cbeea82deb41"
+    },
+    {
+      "fichier": "screenshots/07_validation/07_05_creneaux_avant_apres.png",
+      "scenario": "Créneaux libérés",
+      "source": "Même test sur TimescaleDB",
+      "resultat": "Échec avant correction, réussite après",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "d0c5e3e puis 1d271fd",
+      "dans_le_rapport": true,
+      "sha256": "835f52704a58c0dfaf5fd06c2f434f862443bc1be1ab005512eb7e38005fdc1c"
+    },
+    {
+      "fichier": "screenshots/07_validation/07_06_tests_finaux.png",
+      "scenario": "Tests finaux",
+      "source": "Console Windows réelle",
+      "resultat": "322 unitaires, 9 intégration, 1 ignoré",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "0f012eacb1e98a0c608ac8d4f9e17612626dc48b2ec967a2aa52e5c80d739904"
+    },
+    {
+      "fichier": "screenshots/07_validation/07_07_persistance.png",
+      "scenario": "Persistance",
+      "source": "Console Windows réelle",
+      "resultat": "Ordre conservé après redémarrage",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "e7aa34df160166ddbf424d97d4598e857b4168d054763a188af5254d8bd3992a"
+    },
+    {
+      "fichier": "screenshots/07_validation/07_08_github_actions.png",
+      "scenario": "GitHub Actions",
+      "source": "Page publique du dépôt GitHub",
+      "resultat": "Exécutions réussies",
+      "statut": "OK",
+      "date": "2026-12-22",
+      "commit": "f19e95c",
+      "dans_le_rapport": true,
+      "sha256": "660f26d349d65ab7ecc7e283df2422b9a6cabdad6a23a619293d24b12eba2a6e"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_confusion.png",
+      "scenario": "confusion",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": false,
+      "sha256": "df87c4cbd442f9823c544600981d14313f20931ab31e8344e8fda4f7b9be0666"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_distance.png",
+      "scenario": "distance",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "8b4877cd121403f473596d3d021a73b7c744a73729e6344f8cdcd4aa893745a8"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_ecarts.png",
+      "scenario": "ecarts",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "2f86effebc790e546e0329da34f656f57400ce17186dccaf5eecdbd15978d126"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_fenetres.png",
+      "scenario": "fenetres",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "a4349935af132f73d7a3b95e75f621eb115451fe4cac44fdc22eefb9c3f950fd"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_fiabilite.png",
+      "scenario": "fiabilite",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "390ebc0b20269b4dd78b43418a23cda477e162c49917eea82eba12fd8c56e38d"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_generalisation.png",
+      "scenario": "generalisation",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "60146f1000a8d3af51cab0c9c6134eec2fca3d1a9ce616ebc2cb51a512b00bbb"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_latence.png",
+      "scenario": "latence",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "3818140ed3459d89445ab6d650b0362bf36ed1f085ff3933bafe67c162bd9dee"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_manquants.png",
+      "scenario": "manquants",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "2bb199d1f41220e3851359a034fc12e00c0ae5cd3d62a0cdabf628b583692f42"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_modeles.png",
+      "scenario": "modeles",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "cc456f21bb516e0ec8cbc5a543c3c508d868487beb37f7cc235344475150dc0c"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_operation.png",
+      "scenario": "operation",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": false,
+      "sha256": "f18ced82ef81f361b22111d1d386c47718141a8d36d121c09adbb17ec1710119"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_rul.png",
+      "scenario": "rul",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "d061acb73c925980b5a27a560d15830e097e1ff95534103fa4ce2922a305d6bf"
+    },
+    {
+      "fichier": "screenshots/08_scientific_results/08_shap.png",
+      "scenario": "shap",
+      "source": "Figure produite depuis les résultats gelés",
+      "resultat": "Aucun calcul de modèle",
+      "statut": "FIGURE",
+      "date": "2026-12-22",
+      "commit": "données gelées",
+      "dans_le_rapport": true,
+      "sha256": "e2c6bd6e4aff2b4dc647d15cdca8121df2fdca04eab02a46450311c7dc2d1e55"
+    }
+  ],
+  "captures_demandees": [
+    {
+      "numero": 1,
+      "capture": "Accueil avec véhicules disponibles",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/01_interface/01_02_vue_flotte.png",
+      "remarque": ""
+    },
+    {
+      "numero": 2,
+      "capture": "Sélection d'un véhicule réel",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/01_interface/01_03_vehicule_29151.png",
+      "remarque": ""
+    },
+    {
+      "numero": 3,
+      "capture": "Analyse avec score et seuil",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/01_interface/01_04_analyse_c1_shap_rul.png",
+      "remarque": ""
+    },
+    {
+      "numero": 4,
+      "capture": "Explication SHAP",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/01_interface/01_04_analyse_c1_shap_rul.png",
+      "remarque": ""
+    },
+    {
+      "numero": 5,
+      "capture": "Véhicule à inspecter",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/01_interface/01_04_analyse_c1_shap_rul.png",
+      "remarque": ""
+    },
+    {
+      "numero": 6,
+      "capture": "Véhicule sous le seuil",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/01_interface/01_05_analyse_2745_surveillance.png",
+      "remarque": ""
+    },
+    {
+      "numero": 7,
+      "capture": "RUL expérimentale",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/01_interface/01_04_analyse_c1_shap_rul.png",
+      "remarque": ""
+    },
+    {
+      "numero": 8,
+      "capture": "Proposition d'inspection",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/04_decision_center/04_02_proposition.png",
+      "remarque": ""
+    },
+    {
+      "numero": 9,
+      "capture": "Priorité et créneau",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/04_decision_center/04_02_proposition.png",
+      "remarque": ""
+    },
+    {
+      "numero": 10,
+      "capture": "Validation humaine",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/04_decision_center/04_05_ordre_cree.png",
+      "remarque": ""
+    },
+    {
+      "numero": 11,
+      "capture": "Ordre de travail créé",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/04_decision_center/04_05_ordre_cree.png",
+      "remarque": ""
+    },
+    {
+      "numero": 12,
+      "capture": "Refus ou annulation",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/04_decision_center/04_04_confirmation_refus.png",
+      "remarque": ""
+    },
+    {
+      "numero": 13,
+      "capture": "Idempotence",
+      "statut": "SANS_CAPTURE_DEDIEE",
+      "fichier": null,
+      "remarque": "Vérifiée par test et recette (huit approbations, un ordre), sans capture dédiée."
+    },
+    {
+      "numero": 14,
+      "capture": "Registre authentifié avec décisions",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/04_decision_center/04_06_registre_agenda.png",
+      "remarque": ""
+    },
+    {
+      "numero": 15,
+      "capture": "Filtrage",
+      "statut": "SANS_CAPTURE_DEDIEE",
+      "fichier": null,
+      "remarque": "Vérifié dans le navigateur, sans capture dédiée."
+    },
+    {
+      "numero": 16,
+      "capture": "Détail d'un dossier",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/04_decision_center/04_07_detail_ordre_21dec.png",
+      "remarque": ""
+    },
+    {
+      "numero": 17,
+      "capture": "Historique des ordres",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/04_decision_center/04_06_registre_agenda.png",
+      "remarque": ""
+    },
+    {
+      "numero": 18,
+      "capture": "Pagination et export CSV",
+      "statut": "SANS_CAPTURE_DEDIEE",
+      "fichier": null,
+      "remarque": "Vérifiés dans le navigateur, sans capture dédiée."
+    },
+    {
+      "numero": 19,
+      "capture": "Décisions après redémarrage",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/07_validation/07_07_persistance.png",
+      "remarque": ""
+    },
+    {
+      "numero": 20,
+      "capture": "Installateur exécuté sous Windows",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/06_deployment/06_10_windows_accueil.png",
+      "remarque": ""
+    },
+    {
+      "numero": 21,
+      "capture": "Contenu du paquet vérifié",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/06_deployment/06_13_windows_paquet_c1_rul.png",
+      "remarque": ""
+    },
+    {
+      "numero": 22,
+      "capture": "Installation réussie",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/06_deployment/06_17_windows_termine.png",
+      "remarque": ""
+    },
+    {
+      "numero": 23,
+      "capture": "Huit services opérationnels",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/06_deployment/06_16_windows_huit_services.png",
+      "remarque": ""
+    },
+    {
+      "numero": 24,
+      "capture": "Grafana actualisé",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/05_monitoring/05_03_grafana_parc.png",
+      "remarque": ""
+    },
+    {
+      "numero": 25,
+      "capture": "MLflow avec C1",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/05_monitoring/05_04_mlflow_c1.png",
+      "remarque": ""
+    },
+    {
+      "numero": 26,
+      "capture": "Swagger",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/05_monitoring/05_05_swagger.png",
+      "remarque": ""
+    },
+    {
+      "numero": 27,
+      "capture": "Comptages TimescaleDB",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/07_validation/07_07_persistance.png",
+      "remarque": ""
+    },
+    {
+      "numero": 28,
+      "capture": "Tests finaux",
+      "statut": "PRODUITE",
+      "fichier": "screenshots/07_validation/07_06_tests_finaux.png",
+      "remarque": "Un test d'intégration ignoré : modèle synthétique historique absent."
+    }
+  ]
+}

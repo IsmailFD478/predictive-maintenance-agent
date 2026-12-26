@@ -1,0 +1,35 @@
+\section{Tests et qualité}\label{sec:tests}
+\subsection{Stratégie de test}
+Les tests unitaires vérifient chaque règle, les tests d'intégration les services réels, et la recette le parcours complet avec les modèles authentiques (tableau~\ref{tab:strategie}). Aucun ne mesure la qualité scientifique de C1, traitée en section~\ref{sec:evaluation}.
+\begin{tableau}[H]{Stratégie de test}{tab:strategie}
+\begin{tabularx}{\linewidth}{@{}P{2.3cm}YP{5.4cm}P{1.9cm}@{}}
+\haut\h{Niveau} & \h{Ce qui est testé} & \h{Fichiers} & \h{Nombre}\\\sous
+Unitaire & Cible, variables, messages, droits, transitions, capacité, lanceur & \code{tests/test\_*.py}, hors marqueur \code{integration} & 322\\
+Intégration & MQTT, TimescaleDB, ingestion, scoreur, agent & \code{test\_infra.py}, \code{test\_ingestion\_service.py}, \code{test\_scania\_integration\_chain.py} et deux autres & 10\\
+Bout en bout, navigateur & Du choix du véhicule à l'export, sur ordinateur, tablette et téléphone & \code{parcours.json}, dossier de preuves & 19 contrôles\\
+Bout en bout, API & Règles métier sur une pile isolée & \code{recette\_metier.json}, dossier de preuves & 13 contrôles\\\bas
+\end{tabularx}
+\end{tableau}
+
+\subsection{Résultats}
+Le tableau~\ref{tab:qualite} porte sur le commit \code{\CommitRecette}, vérifié sous Windows~11 le 22 décembre 2026. Les commits suivants ne modifient que la documentation.
+\begin{tableau}[H]{Résultats des contrôles de qualité, commit \code{f19e95c}}{tab:qualite}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}P{6.6cm}Y@{}}
+\haut\h{Contrôle} & \h{Commande} & \h{Résultat}\\\sous
+Tests unitaires & \code{uv run pytest -q} & 322 réussis en quatre lots, aucun échec\\
+Tests d'intégration & \code{uv run pytest -m integration -v} & 9 réussis, 1 ignoré : il demande le modèle synthétique historique\\
+Style & \code{uv run ruff check .} & Réussi\\
+Format & \code{uv run ruff format -{}-check .} & Réussi\\
+Installation complète & \code{SCANIA-Installer.exe} & 9 étapes sur 9 ; 8 services, 46 relevés, 46 scores\\
+Couverture & \code{pytest -{}-cov} & 51~\% des lignes, mesurée le 19 décembre au commit \code{dad70a0} ; non remesurée depuis\\
+Typage statique & Non utilisé & Sans objet\\\bas
+\end{tabularx}
+\end{tableau}
+
+\subsection{Intégration continue}
+Deux workflows GitHub Actions se déclenchent à chaque \textit{push} et à chaque demande de fusion. \code{ci.yml} installe les dépendances verrouillées, contrôle le style, lance pytest, vérifie que l'interface est servie par le paquet Python installé, valide la configuration Compose et construit l'image Docker, en huit minutes environ. \code{windows-installer.yml} fabrique l'exécutable Windows et ouvre son interface, en 39~secondes.
+
+Les deux exécutions du commit \code{\CommitRecette} ont réussi : \begin{itemize}
+\item CI : \href{https://github.com/IsmailFD478/predictive-maintenance-agent/actions/runs/51199926254}{\code{github.com/IsmailFD478/predictive-maintenance-agent/actions/runs/51199926254}} ;
+\item Windows installer : \href{https://github.com/IsmailFD478/predictive-maintenance-agent/actions/runs/51199926107}{\code{.../actions/runs/51199926107}}~\cite{ci}.
+\end{itemize} La CI ne dispose ni des données SCANIA ni des modèles, livrés hors de Git. Les tests qui en dépendent y sont ignorés et listés. La recette locale avec C1 reste donc nécessaire avant chaque livraison.

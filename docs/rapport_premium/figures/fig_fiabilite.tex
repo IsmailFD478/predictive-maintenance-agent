@@ -1,0 +1,12 @@
+\documentclass[border=3pt]{standalone}
+\input{style_charts.tex}
+\begin{document}
+\begin{tikzpicture}\begin{axis}[width=11.5cm,height=6cm,xmin=0,xmax=0.85,ymin=0,ymax=0.85,
+xlabel={score moyen du décile},ylabel={fréquence de réparation observée},legend pos=north west,legend cell align=left,xmajorgrids]
+\addplot[ctx,dashed,forget plot] coordinates {(0,0) (0.85,0.85)};
+\node[val,text=slate,rotate=27,anchor=south] at (axis cs:0.52,0.52) {score égal à une probabilité};
+\addplot[serA,line width=1.2pt,mark=*,mark size=2.2pt,mark options={draw=white}] coordinates {(0.0018,0.0) (0.0066,0.0) (0.0247,0.003) (0.0564,0.0071) (0.1088,0.0045) (0.1897,0.0161) (0.3008,0.0212) (0.436,0.0333) (0.5809,0.0494) (0.7543,0.1331)};\addlegendentry{développement (19 839 véhicules)}
+\addplot[serB,line width=1.2pt,mark=square*,mark size=2pt,mark options={draw=white}] coordinates {(0.0015379883794938408,0.0) (0.006508094436356955,0.0) (0.027358304242248044,0.008086253369272238) (0.06082356410270396,0.0) (0.11639800152930103,0.01078167115902965) (0.19653110500891185,0.016172506738544475) (0.31262496473392726,0.02425876010781671) (0.44479166534042636,0.04043126684636118) (0.594481301853441,0.08086253369272237) (0.7652616764046314,0.1105121293800539)};\addlegendentry{évaluation unique (3 710 véhicules)}
+\node[val,anchor=south west] at (axis cs:0.70,0.125) {0{,}133};
+\end{axis}\end{tikzpicture}
+\end{document}

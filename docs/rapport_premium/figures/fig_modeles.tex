@@ -1,0 +1,9 @@
+\documentclass[border=3pt]{standalone}
+\input{style_charts.tex}
+\begin{document}
+\begin{tikzpicture}\begin{axis}[width=12.2cm,height=4.3cm,xmin=0,xmax=0.185,ymin=0.4,ymax=3.6,
+ytick={1,2,3},yticklabels={Variante régularisée,C1 (retenu),Régression logistique},xlabel={précision moyenne (AP), données de développement},
+ymajorgrids=false,xmajorgrids,xtick={0,0.05,0.10,0.15},scaled x ticks=false,xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},clip=false]
+\draw[ctx,dashed] (axis cs:0.026765461968849238,0.4)--(axis cs:0.026765461968849238,3.6) node[val,text=slate,anchor=south] {taux de base};
+\addplot[only marks,mark=*,mark size=2pt,draw=white,fill=ctx!55] coordinates {(0.1291403355542779,3) (0.11794327912279473,3) (0.10981180146788508,3) (0.12207249375358152,3) (0.09534161730707552,3)};\addplot[only marks,mark=|,mark size=6.5pt,line width=1.8pt,draw=ctx] coordinates {(0.10864761988667063,3)};\node[val,anchor=west] at (axis cs:0.172,3) {\textbf{0{,}109}};\addplot[only marks,mark=*,mark size=2pt,draw=white,fill=serA!55] coordinates {(0.1604193813729831,2) (0.15760587143642135,2) (0.14647327278835273,2) (0.16189510706590085,2) (0.15688983235352988,2)};\addplot[only marks,mark=|,mark size=6.5pt,line width=1.8pt,draw=serA] coordinates {(0.1516780320524277,2)};\node[val,anchor=west] at (axis cs:0.172,2) {\textbf{0{,}152}};\addplot[only marks,mark=*,mark size=2pt,draw=white,fill=ctx!55] coordinates {(0.15076038322557064,1) (0.15953877281732196,1) (0.14136547868335256,1) (0.15481852974993768,1) (0.14504933112224386,1)};\addplot[only marks,mark=|,mark size=6.5pt,line width=1.8pt,draw=ctx] coordinates {(0.14429951469555696,1)};\node[val,anchor=west] at (axis cs:0.172,1) {\textbf{0{,}144}};\end{axis}\end{tikzpicture}
+\end{document}
